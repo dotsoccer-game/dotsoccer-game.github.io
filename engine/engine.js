@@ -8579,7 +8579,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
 
     // 反則：場所によって直接FKかPK。悪質さに応じて審判がカードを出す
     function commitFoul(q, own, sev) {
-      if (R.next() < (own && fx(own.team, own.x) > L - 16.5 && Math.abs(own.y - GOAL_Y) < 20.16 ? (globalThis.__Kfoulb ?? 0.7) : own && fx(own.team, own.x) > L - (globalThis.__Kfvz ?? 40) ? (globalThis.__Kfoulv ?? 0.6) : (globalThis.__Kfoul ?? 0.5))) return;   // 版1384：ゴール前（40m以内）の反則が多すぎた：反則になるのを減らす（PKはさらに減らす）   // 版1365：反則を半分に（当たりが反則にならず、そのまま流れる）   // 版1374：ただしゴール前（ゴールから32m以内）の反則は、ちゃんと全部取る（ゴール前のFKを見せる）
+      if (R.next() < (own && fx(own.team, own.x) > L - 16.5 && Math.abs(own.y - GOAL_Y) < 20.16 ? (globalThis.__Kfoulb ?? 0.7) : own && fx(own.team, own.x) > L - (globalThis.__Kfvz ?? 32) && Math.abs(own.y - GOAL_Y) < (globalThis.__Kfvy ?? 22) ? (globalThis.__Kfoulv ?? 0.3) : (globalThis.__Kfoul ?? 0.5))) return;   /* 版1385：バイタルエリア（ゴールから32m・中央寄り）の反則は、ほかより取る（FKの名手が活きる） */   // 版1384：ゴール前（40m以内）の反則が多すぎた：反則になるのを減らす（PKはさらに減らす）   // 版1365：反則を半分に（当たりが反則にならず、そのまま流れる）   // 版1374：ただしゴール前（ゴールから32m以内）の反則は、ちゃんと全部取る（ゴール前のFKを見せる）
       stats[q.team].fouls++;
       const att = own.team, xf = fx(att, own.x);
       const inBox = xf > L - 16.5 && Math.abs(own.y - GOAL_Y) < 20.16;
