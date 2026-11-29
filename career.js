@@ -334,7 +334,7 @@
     const p = { number: q.no, name: q.name, position: q.pos, type: q.type, role: q.role, age: q.age, skills: (q.skills || []).slice(), hair: q.looks[0], hairColor: q.looks[1], skin: q.looks[2],
       zone_man: h.zone_man + wob(1), press: clamp(h.press + wob(2), 0, 100), support: clamp(h.support + wob(3), 0, 100), overlap: clamp(h.overlap + wob(4), 0, 100), run_space: clamp(h.run_space + wob(5), 0, 100), goal_wait: clamp(h.goal_wait + wob(6), 0, 100) };
     for (const k2 of KEYS) p[k2] = q[k2];
-    if (q.uq && D.UNIQ && D.UNIQ[q.uq] && !(q.gen > 0)) { p.uniq = q.uq; p.uniqLv = q.uqLv || 1; }   // 版1315：ドリームリーグのスーパースター（引退したら、後継ぎには引き継がない）
+    if (q.uq && D.UNIQ && D.UNIQ[q.uq] && !(q.gen > 0)) { p.uniq = q.uq; p.uniqLv = q.uqLv || 1; if (D.UNIQ[q.uq].hair) p.topHair = D.UNIQ[q.uq].hair; if (D.UNIQ[q.uq].skin != null) p.skin = D.UNIQ[q.uq].skin; }   /* 版1379：試合のドット絵の髪と肌も、顔の絵に合わせる */   // 版1315：ドリームリーグのスーパースター（引退したら、後継ぎには引き継がない）
     if (q.top && D.UNIQ_BY_TOP && D.UNIQ_BY_TOP[q.top]) { p.uniq = D.UNIQ_BY_TOP[q.top]; p.uniqLv = 1; p.topHair = D.UNIQ[p.uniq].hair; if (D.UNIQ[p.uniq].skin != null) p.skin = D.UNIQ[p.uniq].skin; }   // 顔を入れ替えた選手は、肌も顔に合わせる   // 国内屈指：その選手だけの固有スキル
     if (p.uniq && ngOf(p).length && p.skills) p.skills = p.skills.filter((k) => !ngOf(p).includes(k));   // 版1377
     return p;
@@ -2397,7 +2397,7 @@
         Object.assign(np, { gNew: 1, number: p.number, star: 5, totsu: p.totsu || 0, gsrc: 'satsuma_8', faceKey: faceKeyOf('satsuma', q) || undefined, fatigue: p.fatigue || 10, cond: 0, injury: 0, games: p.games || 0, foot: np.foot || 'R' }); delete np.age;
         { const h2 = hc || (np.faceKey && root.STAR_HAIR && root.STAR_HAIR[np.faceKey]); if (h2 != null) np.hairColor = h2; }
         np.gweak = 0; gachaWeak(np); L[i] = np; }
-    } catch (_) {} for (const p of [...save.team.players, ...(save.reserve || [])]) { if (p.gsrc && (p.gweak || 0) < 2) gachaWeak(p); if (p.gsrc && p.uniq && D.UNIQ[p.uniq] && D.UNIQ[p.uniq].hair) p.hairColor = D.UNIQ[p.uniq].hair; } }   // 版555：前に来た国内屈指級の髪の色も直す
+    } catch (_) {} for (const p of [...save.team.players, ...(save.reserve || [])]) { if (p.gsrc && (p.gweak || 0) < 2) gachaWeak(p); if (p.gsrc && p.uniq && D.UNIQ[p.uniq] && D.UNIQ[p.uniq].hair) p.hairColor = D.UNIQ[p.uniq].hair; if (p.gsrc && p.uniq && D.UNIQ[p.uniq] && D.UNIQ[p.uniq].skin != null) p.skin = D.UNIQ[p.uniq].skin; if (p.gsrc && !p.faceKey && !(p.gen > 0) && root.STAR_FACES && p.gsrc in root.STAR_FACES) p.faceKey = p.gsrc; }   /* 版1379：前に来たドリームの選手にも顔の絵 */ }   // 版555：前に来た国内屈指級の髪の色も直す
   function gachaPull(save, n, r) {
     r = r || Math.random; const bn = gachaBanner(), cost = n >= 10 ? GACHA_COST.ten : GACHA_COST.one * n;
     if (bn.all && !gachaReady(save)) return null;   // 版981：ピックアップを4人選ぶまでは引けない

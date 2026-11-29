@@ -169,7 +169,7 @@ const VIEWS = {
     const shirt = hex(o.shirt || '#1e64e6'), shorts = hex(o.shorts || '#ffffff'), socks = hex(o.socks || '#d23c3c'), shoe = hex(o.shoe || '#2c2c30');
     const skin = hex(o.skin || '#f2b27a'), hair = hex(o.hair || '#8a5426');
     const P = { shirt, shirtD: mul(shirt, 0.78), shorts, shortsD: mul(shorts, 0.82), socks, socksD: mul(socks, 0.8),
-      shirtL: mul(shirt, 1.3), shoe, shoeD: mul(shoe, 0.7), skin, skinD: mul(skin, 0.88), hair, hairD: mul(hair, 0.72), glove: o.glove ? hex(o.glove) : null, eye: [34, 20, 14] };
+      shirtL: mul(shirt, 1.3), shoe, shoeD: mul(shoe, 0.7), skin, skinD: mul(skin, 0.88), hair, hairD: hair.join() === skin.join() ? mul(skin, 0.88) : mul(hair, 0.72), glove: o.glove ? hex(o.glove) : null, eye: [34, 20, 14] };
     P.ch = { o: OUT, h: P.hair, H: P.hairD, L: P.shirtL, s: P.skin, S: P.skinD, e: P.eye, b: P.shirt, B: P.shirtD, p: P.shorts, P: P.shortsD };
     return P;
   }
