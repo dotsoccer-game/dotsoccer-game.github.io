@@ -585,6 +585,7 @@
       let k = -1, worst = 1e9;
       tm.players.forEach((p, i) => {
         if (p.gk) return;
+        if (p.uniq && p.cpuTid && (globalThis.__Kcpf ?? 1)) return;   // 版1383：CPUのチームの☆5（固有スキル持ち）は、交代させずにフル出場
         if (p.uniq === 'midori' && (tm.mdStack || 0) < 4 && (p.curV ?? p.cur) > 18) return;   // 翠の起点：4段たまるまでは替えない（へとへとなら替える）
         let sc = p.curV ?? p.cur;   // 版985：交代は見た目のスタミナ（電池）で決める
         if (want === 'FW' && p.position === 'DF') sc -= 6;      // 攻めたいときは守りの選手から外す
