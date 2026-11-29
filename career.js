@@ -74,7 +74,9 @@
   const SKILL_LIST = Object.keys(D.SKILLS).filter((k) => k !== 'feint');
   const isGKSkill = (k) => (D.SKILLS[k] || {}).group === 'gk';
 
+  const ngOf = (p) => (p && p.uniq && D.UNIQ_NG && D.UNIQ_NG[p.uniq]) || [];   // 版1377：固有スキルと中身が同じ通常スキルは覚えない
   function skillChance(team, p, k) {
+    if (ngOf(p).includes(k)) return 0;
     const ps = skillParams(k);
     const avg = ps.reduce((a, q) => a + p[q], 0) / ps.length;
     let c = 0.1 + (avg - 50) * 0.008;
@@ -204,6 +206,7 @@
   // スキル習得：枠が空いていれば入る。いっぱいなら忘れるスキルを選んでもらう
   function learnSkill(p, k, forget) {
     p.skills = p.skills || [];
+    if (ngOf(p).includes(k)) return false;
     if (p.skills.includes(k)) return true;
     const kind = skKind(k);
     if (skillsOf(p, kind).length < slotsOf(p, kind)) { p.skills.push(k); return true; }
@@ -333,6 +336,7 @@
     for (const k2 of KEYS) p[k2] = q[k2];
     if (q.uq && D.UNIQ && D.UNIQ[q.uq] && !(q.gen > 0)) { p.uniq = q.uq; p.uniqLv = q.uqLv || 1; }   // 版1315：ドリームリーグのスーパースター（引退したら、後継ぎには引き継がない）
     if (q.top && D.UNIQ_BY_TOP && D.UNIQ_BY_TOP[q.top]) { p.uniq = D.UNIQ_BY_TOP[q.top]; p.uniqLv = 1; p.topHair = D.UNIQ[p.uniq].hair; if (D.UNIQ[p.uniq].skin != null) p.skin = D.UNIQ[p.uniq].skin; }   // 顔を入れ替えた選手は、肌も顔に合わせる   // 国内屈指：その選手だけの固有スキル
+    if (p.uniq && ngOf(p).length && p.skills) p.skills = p.skills.filter((k) => !ngOf(p).includes(k));   // 版1377
     return p;
   }
   // CPUの選手の顔（faces/star）：専用の顔（チームID_背番号）か、チームの中で重ならないモブの顔（career-ui.js の顔と同じ決め方）
@@ -360,7 +364,7 @@
   //  ロスターにある元のスキル（その選手らしさ）を残し、足りない分をポジションに合うスキルから選ぶ（選手ごとに決まった乱数。理想の組み合わせとは限らない）
   //  地域2部：なし。地域1部：エースか中心選手のどちらか1人だけ、スキルを1つ
   const CPU_POOL = {
-    FW: { tech: ['nearPost', 'controlShot', 'volley', 'knuckle', 'driveShot', 'powerMid', 'lob', 'toeKick', 'divingHeader', 'speedDribble', 'cutIn', 'kickFeint', 'bodyFeint', 'scissors', 'doubleTouch', 'throughPass', 'oneTouchPass', 'aerial', 'heelPass', 'bicycle'],
+    FW: { tech: ['nearPost', 'controlShot', 'volley', 'knuckle', 'driveShot', 'powerMid', 'lob', 'toeKick', 'speedDribble', 'cutIn', 'kickFeint', 'bodyFeint', 'scissors', 'doubleTouch', 'throughPass', 'oneTouchPass', 'aerial', 'heelPass', 'bicycle'],
       trait: ['behindRun', 'looseBall', 'postPlay', 'nearRun', 'farWait', 'calm', 'clutch', 'ironMan', 'fighting', 'pkMaster', 'oneTwo', 'bigStage'] },
     MF: { tech: ['throughPass', 'loftedThrough', 'oneTouchPass', 'switchPlay', 'longFeed', 'earlyCross', 'pinpointCross', 'controlShot', 'knuckle', 'curve', 'powerMid', 'intercept', 'pressMonster', 'slide', 'doubleTouch', 'roulette', 'bodyFeint', 'cutIn', 'noLook', 'superLong'],
       trait: ['ironMan', 'captaincy', 'calm', 'oneTwo', 'overlap', 'looseBall', 'fk', 'ckMaster', 'lateGrit', 'moodMaker', 'fighting', 'wallPass'] },
@@ -1614,7 +1618,6 @@
     ['ニア上ぶち抜き', 'shoot kickTr dash', { skill: 'nearPost', up: { kick: 18, speed: 7, dash: 4 } }],
     ['ボレーシュート', 'shoot heading lifting', { skill: 'volley', up: { kick: 10, technique: 8, jump: 6 } }],
     ['バイシクル', 'heading lifting stretch', { skill: 'bicycle', up: { technique: 12, physical: 2, jump: 15 } }],
-    ['ダイビングヘッド', 'heading dash stretch', { skill: 'divingHeader', up: { speed: 5, dash: 12, jump: 20 } }],
     ['ループシュート', 'shoot image video', { skill: 'lob', up: { kick: 10, vision: 10 } }],
     ['トゥーキック', 'shoot agility kickTr', { skill: 'toeKick', up: { kick: 16, dash: 10 } }],
     ['ドライブシュート', 'shoot kickTr lifting', { skill: 'driveShot', up: { kick: 18, technique: 10 } }],
@@ -1979,7 +1982,7 @@
   };
   const SKILL_RATE = 0.20;   // スペシャルメニューでスキルを覚える確率（基本）
   // 失敗するたびに、その選手・そのスキルは+10%ずつ覚えやすくなる（覚えたら元に戻る）
-  const skillRate = (p, k) => Math.min(1, SKILL_RATE + 0.10 * ((p.skTry || {})[k] || 0));
+  const skillRate = (p, k) => ngOf(p).includes(k) ? 0 : Math.min(1, SKILL_RATE + 0.10 * ((p.skTry || {})[k] || 0));
   const wkKey = (save) => save.season + '-' + save.week;
   // ---------- 合宿：リーグ前半が終わったら4週間の中断期間 ----------
   // 試合はなし。特訓は週2回まで・カードの効果1.5倍・全体練習は少し強め
@@ -2231,6 +2234,8 @@
     if (n) save.fix1164n = n;
   }
   function migrate(save) {
+    try { for (const p of [...((save.team && save.team.players) || []), ...(save.reserve || []), ...(save.bench || [])]) if (p && p.skills) p.skills = p.skills.filter((k) => k !== 'divingHeader'); } catch (_) {}   // 版1377：ダイビングヘッドはゲームからなくした（覚えていた選手は外す。枠が空く）
+    try { for (const p of [...((save.team && save.team.players) || []), ...(save.reserve || []), ...(save.bench || [])]) { if (!p || !p.uniq || !p.skills) continue; if (p.uniq === 'storm') p.skills = p.skills.filter((k) => k !== 'earlyCross'); const ng = ngOf(p); if (ng.length) p.skills = p.skills.filter((k) => !ng.includes(k)); } } catch (_) {}   // 版1377：固有スキルと被る通常スキルを外す（枠が空く）。カルロッソのアーリークロスも外す
     try { gachaFixOld(save); } catch (_) {}
     try { for (const p of [...((save.team && save.team.players) || []), ...(save.reserve || [])]) while ((p.capUp || 0) > 0 && (p.totsu || 0) < 3) { p.capUp--; p.totsu = (p.totsu || 0) + 1; } } catch (_) {}   // 版1271：今までの限界突破を、凸に数え直す
     try { fix980(save); } catch (_) {}
