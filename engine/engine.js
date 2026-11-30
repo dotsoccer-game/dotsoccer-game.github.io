@@ -8469,7 +8469,9 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
         S.passStreak[prevTeam] = 0;
         // 奪った瞬間、相手の守備が整っていなければカウンター（前へのパス・裏への走りが増える）
         const behind = opps(p).filter((q) => !q.gk && fx(p.team, q.x) > fx(p.team, p.x)).length;
-        S.counter = behind <= 6 && fx(p.team, p.x) > 15 ? 6 : 0;   // 版841：4→6秒、少し自陣寄りで奪っても
+        const ctT = (globalThis.__Kmct ?? 1) && T[p.team].players.filter((m) => !m.off && ['lastmin', 'trivela', 'doublenine'].includes(m.uniq)).length >= 2;   // 版1396：マドリード（ラモレス・モドリャン・ベンゼールのうち2人以上）は、カウンターのチーム
+        S.counter = ctT ? (behind <= 9 && fx(p.team, p.x) > 5 ? 8 : 0) : behind <= 6 && fx(p.team, p.x) > 15 ? 6 : 0;   // 版841：4→6秒、少し自陣寄りで奪っても
+        if (ctT && S.counter && !p.gk && how !== 'save') p.mtCounter = S.t + 0.6;   // 奪った瞬間、前の空いた味方へ縦に出す
         if (S.counter && globalThis.__ctDbg) globalThis.__ctDbg.start.push({ t: S.t, team: p.team });
         if (S.counter) { ctLaunch(p); if (globalThis.__scnLog) globalThis.__scnLog.push(['ctr', +S.t.toFixed(1), p.team]); }   // 版842：奪った瞬間、前の選手が一斉にゴールへスプリント（中は斜めに裏へ、サイドは外のレーンを駆け上がる。ボールの後ろの中盤も追い越す）
         if (T[p.team].urg && fx(p.team, p.x) > L / 2) stats[p.team].high_wins++;
