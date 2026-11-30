@@ -139,13 +139,13 @@
           return (m.actions || []).some((a) => a.i === u.i && a.a === 'skill' && a.k === cmb && a.t <= u.t + 0.1 && u.t - a.t < win);
         });
       };
-      for (let s = 1; s <= (cmb ? 24 : 10); s++) {
+      for (let s = 1; s <= (cmb ? 24 : key === 'maestro' && lv2 >= 2 ? 40 : 10); s++) {   /* 版1423：マレデッタ（直接FK）は少ないので、多めに探す */
         const m = cmb ? D.simulateMatch(team(o.id, key, true, lv2, null, 'own'), team(opp, key, false, false, null, 'opp'), 500 + s * 17) : sim(team(o.id, key, true, lv2, null, 'own'), team(opp, key, false, false, null, 'opp'), 500 + s * 17);
         const sk = !cmb && SPK[key] && lv2 >= SPK[key][2] ? m.events.filter((e) => e.type === 'shot' && e.sk === SPK[key][0]).length : 0;   // 版1320：凸で増えるシュート（シャープカーブ・トリベーラ・ミドル）が出る試合を優先
         const spN = !cmb ? (m.events || []).filter((e) => (e.type === 'uniq' && e.k === key && e.sp) || (key === 'zerog' && lv2 >= 1 && e.type === 'shot' && e.fk && e.sk === 'sharpCurve')).length : 0;   // 版1332：CK・FKで出る固有スキルは、その場面がある試合を優先
         const n = hits(m).length + sk * 10 + spN * 4;
         if (!best || n > best.n) best = { s: 500 + s * 17, n, ts: hits(m).map((u) => u.t) };
-        if (n >= (cmb ? 2 : SPK[key] && lv2 >= SPK[key][2] ? 13 : 3) && (cmb || !({ pinpoint: 1, rocket: 1, zerog: 1 })[key] || lv2 < 1 || spN)) break;
+        if (n >= (cmb ? 2 : SPK[key] && lv2 >= SPK[key][2] ? 13 : 3) && (cmb || !(({ pinpoint: 1, rocket: 1, zerog: 1 })[key] || (key === 'maestro' && lv2 >= 2)) || lv2 < 1 || spN)) break;
       }
       if (!best.n) { msg(cmb ? 'この組み合わせは24試合回しても出ませんでした（ボレー・バイシクルなどはクロスが必要で、出にくいです）。相手を変えてみてください。' : '10試合回しても、この相手では1回も出ませんでした。相手を変えてみてください。'); return; }
       const a = team(o.id, key, true, lv2, null, 'own'), b = team(opp, key, false, false, null, 'opp');
