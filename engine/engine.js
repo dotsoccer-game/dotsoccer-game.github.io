@@ -768,7 +768,7 @@
     const setOff = (p, q) => { const b = S.ball, oL = offsideLine(p.team); b.offside = !!q && !q.off && fx(p.team, q.x) > oL + 0.3 && fx(p.team, q.x) > fx(p.team, p.x) && fx(p.team, q.x) > L / 2; if (q) { b.offX = q.x; b.offY = q.y; } b.passT = S.t; b.offLineX = fx(p.team, Math.max(oL, fx(p.team, p.x))); };   // 版1397：ヘディングのパス・GKのスロー・FKの放り込みにも、オフサイドを付ける
     const dd0 = (p, q) => hyp(q.x - p.x, q.y - p.y);
     const fwd0 = (p, tx) => fx(p.team, tx) > fx(p.team, p.x) + 4;
-    const tkFree = (p) => (p.uniq === 'croqueta' && fx(p.team, p.x) > L * 0.3) || (p.uniq === 'zerog' && uOn(p, 'zerog') && fx(p.team, p.x) > L / 2 - 10);   // 版1391：ルナは、ゼログラビティ中は仕掛け、それ以外はティキタカの正確なパス回しにも入る   // 版1389：ティキタカ中でも、相手陣のイニエスト・ルナは自由に仕掛ける（崩すのは2人）
+    const tkFree = (p) => (p.uniq === 'croqueta' && fx(p.team, p.x) > L * 0.3) || (p.uniq === 'zerog' && !(p.lnTk === p.recvT) && uOn(p, 'zerog') && fx(p.team, p.x) > L / 2 - 10);   // 版1391：ルナは、ゼログラビティ中は仕掛け、それ以外はティキタカの正確なパス回しにも入る   // 版1389：ティキタカ中でも、相手陣のイニエスト・ルナは自由に仕掛ける（崩すのは2人）
     const tkOn = (ti) => T[ti].players.some((m) => m.uniq === 'tikitaka' && m.uOn > S.t && !m.off);   // 版1388：ティキタカ中のチーム
     const uOn = (p, k) => !!p && (p.uniq === k || (k === 'shiden' && p.uniq === 'zerog')) && p.uOn > S.t;
     // 版850：固有スキルは「国内屈指級の選手」の特権。本人の総合力（12能力の平均）が低いうちは、発動しにくく・効き目も弱い（総合50で約半分、80で満点）
@@ -801,6 +801,7 @@
       if (p.uOn > S.t) return true;
       if (p.uCd > S.t) return false;
       if (k === 'minato' && p.cdRem > 0) return false;
+      if (k === 'zerog' && p.lnTk === p.recvT && S.ball.owner === p.idx) return false;
       if (k === 'zerog' && tkOn(p.team) && fx(p.team, p.x) < L - 30 && opps(p).filter((o) => !o.gk && !o.off && hyp(o.x - p.x, o.y - p.y) < 4).length < 2) return false;   // 版1392：ティキタカ中のルナは、中盤ではパス回しに入る（ゴール前か囲まれたらゼログラビティ）
       if (k === 'sakurajima') { const o = ownerP(); if (o && o.team !== p.team && !o.gk) { const xs = T[p.team].players.filter((m) => !m.off).map((m) => fx(o.team, m.x)).sort((a, c) => c - a); if (fx(o.team, o.x) > xs[1] - 1.5) return false; } }   // 桜島の号令：ボールを持った相手がもう最終ラインを越えている（GKと1対1）なら、号令をかけても意味がない
       if (k === 'miyabi') { const r = miyabiTarget(p), own0 = ownerP(); if ((own0 && own0.team === p.team) || !r) return false; const dr = hyp(r.x - p.x, r.y - p.y); if (dr > 25) return false; if (dr > 14 && T[p.team].players.filter((m) => m !== p && !m.gk && !m.off && hyp(r.x - m.x, r.y - m.y) < dr).length >= 3) return false; }   // 雅の後始末：守備の時だけ。奪いに行ける距離・近い順で2番目までの時だけ（持ち場を捨てて遠くへは行かない）   // 雅の後始末：守備の時だけ。遠すぎる所へは行かない（近くの味方に任せる）
@@ -6303,6 +6304,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
     }
 
     function decide(p) {
+      if (p.uniq === 'zerog' && p.lnTk === p.recvT && S.ball.owner === p.idx && !S.setPiece && !S.restart && S.t - p.recvT > 0.2 && tkOn(p.team)) { const ok9 = (m) => m !== p && !m.gk && !m.off && hyp(m.x - p.x, m.y - p.y) < 24 && laneMargin(p.team, p.x, p.y, m.x, m.y, -1) > 0.8; const tri = mates(p).filter((m) => ok9(m) && (m.tkTri || 0) > S.t - 0.5), c9 = (tri.length ? tri : mates(p).filter((m) => ok9(m) && nearestOpp(m, m.x, m.y).d > 2.2)).sort((a, c) => nearestOpp(c, c.x, c.y).d - nearestOpp(a, a.x, a.y).d)[0]; if (c9) { p.lnTk = -1; startPass(p, c9, false, false, null); return; } }   // 版1409：ティキタカに入ったルナは、三角形の味方へはたいて、パス回しに加わる
       if (p.dsk === 'raum' && S.forceShot != null && S.ball.owner === p.idx && S.t - (p.bzDirect ?? -9) < 0.8) { const a9 = S.forceShot; S.forceShot = null; S.forceHow = null; shoot(p, a9, null); return; }
       if (p.dsk === 'cannon' && S.forceShot != null && S.ball.owner === p.idx && S.t - (p.bzDirect ?? -9) < 0.8) { const a9 = S.forceShot; S.forceShot = null; S.forceHow = null; p.lwOT = S.t; shoot(p, a9, null); return; }   // 版1407：ワンタッチゴール（レヴァンドフ1凸）
       if (p.dsk === 'raum' && p.dt >= 2 && S.ball.owner === p.idx && !S.setPiece && !S.restart && !((p.rmArT || 0) > S.t - 4)) { const dg9 = hyp(fx(p.team, L) - p.x, GOAL_Y - p.y); if (dg9 < 24 && (nearestOpp(p, p.x, p.y).d < 3.5 || dg9 > 15)) { const gd = (m) => hyp(fx(p.team, L) - m.x, GOAL_Y - m.y), m9 = mates(p).filter((m) => m !== p && !m.gk && !m.off && gd(m) < 17 && nearestOpp(m, m.x, m.y).d > 2.4 && fx(p.team, m.x) <= offsideLine(p.team) - 0.3 && laneMargin(p.team, p.x, p.y, m.x, m.y, -1) > 0.9).sort((a, c) => gd(a) - gd(c))[0]; if (m9) { p.rmArT = S.t; p.rmArGo = true; startPass(p, m9, false, false, null); return; } } }   // 版1407：アシストラン（ミュラール2凸）：ゴール前で寄せられたら、止めずにフリーの味方へ落とす
@@ -8389,6 +8391,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       if (globalThis.__byLog && b.byP) globalThis.__byLog.push([+S.t.toFixed(2), p.idx, b.intended, b.kind, how, +b.z.toFixed(1)]);
       if (globalThis.__scLog && b.kind === 'shot' && p.team === b.lastTeam && p.idx !== b.lastPlayer) globalThis.__scLog.push(['gain', S.t, how]);
       p.recvT = S.t;
+      if (p.uniq === 'zerog' && (globalThis.__Klntk ?? 0.5) && tkOn(p.team) && fx(p.team, p.x) < L - 22 && R.next() < (globalThis.__Klntk ?? 0.5)) { p.lnTk = S.t; if (p.uOn > S.t) { p.uOn = S.t; act(p, 'uend', 0.1, { k: 'zerog' }); } }   /* 版1409：ティキタカ中のルナは、半分くらいはパス回しに入る（受けた時に決める。その間はゼログラビティを出さない） */
       if (how === 'save' && p.gk) { p.catchT = S.t; p.catchLow = (S.ball.z || 0) < 0.45; }   // 版1050：低いボールは片ひざのキャッチ   // 版1047：シュートをキャッチした瞬間（キャッチの絵を出す）
       if (globalThis.__kcut && b.kicker >= 0 && P[b.kicker] && P[b.kicker].uniq === 'aonoouza' && P[b.kicker].team !== p.team && S.t - (b.passT ?? -9) < 3) globalThis.__kcut.push([+S.t.toFixed(1), how, b.kind, b.uSafe, b.lastPlayer === b.kicker ? 'direct' : 'touched:' + b.lastPlayer, b.intended, +(S.t - b.passT).toFixed(2), b.z.toFixed(1), b.style || '']);
       if (globalThis.__aoLost && b.lastPlayer >= 0 && P[b.lastPlayer] && P[b.lastPlayer].uniq === 'aonoouza' && P[b.lastPlayer].team !== p.team && uOn(P[b.lastPlayer], 'aonoouza')) globalThis.__aoLost.push([+S.t.toFixed(1), how, b.kind, P[b.lastPlayer].aoLastPick || '-', +(S.t - (P[b.lastPlayer].aoHoldT || S.t)).toFixed(1), +(L - fx(1 - p.team, P[b.lastPlayer].x)).toFixed(0)]);
