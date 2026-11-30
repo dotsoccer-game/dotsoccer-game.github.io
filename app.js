@@ -267,7 +267,7 @@
   const slowAt = (t) => { for (const w of bySlow) if (t >= w[0] && t < w[1]) return 0.3; return 1; };
   const viewHold = [];
   // 動きの印だけで、姿勢には使わないもの
-  const MARK = { thb: 1, nsm: 1, ansh: 1, lhd: 1, pfaura: 1, anaura: 1, airbump: 1, ovrun: 1, recrun: 1, icpt: 1, capcall: 1, capbuf: 1, pppass: 1, skill: 1, win: 1, beat: 1, dmode: 1, dshot: 1, uniq: 1, uend: 1, tact: 1, tactbuf: 1, lcread: 1, gkplay: 1, myb: 1, sweep: 1, sjline: 1, taiko: 1, mthit: 1, mtrush: 1, mtslow: 1, mtpush: 1, kgon: 1, kgpin: 1, kgsew: 1, kgsh: 1, kgoff: 1, sdzap: 1, hrpass: 1, hrbuf: 1, cdon: 1, cdoff: 1, bycalm: 1, bypass: 1, bybuf: 1, byrun: 1, ksrun: 1, aopull: 1, uzpull: 1, aorun: 1, uzrun: 1, upoff: 1, aopost: 1, aopostend: 1, aoflash: 1, aopass: 1, kmfire: 1, kmshade: 1, kmshot: 1, kmrun: 1, kmpass: 1, ttgate: 1, ttwolf: 1, ttsteal: 1, ttpass: 1, mdfire: 1, mdlure: 1, mdpull: 1, mdrun: 1, mdpass: 1, mdfree: 1, mdguard: 1, mdbuff: 1 };
+  const MARK = { bzmode: 1, cqrun: 1, thb: 1, nsm: 1, ansh: 1, lhd: 1, pfaura: 1, anaura: 1, airbump: 1, ovrun: 1, recrun: 1, icpt: 1, capcall: 1, capbuf: 1, pppass: 1, skill: 1, win: 1, beat: 1, dmode: 1, dshot: 1, uniq: 1, uend: 1, tact: 1, tactbuf: 1, lcread: 1, gkplay: 1, myb: 1, sweep: 1, sjline: 1, taiko: 1, mthit: 1, mtrush: 1, mtslow: 1, mtpush: 1, kgon: 1, kgpin: 1, kgsew: 1, kgsh: 1, kgoff: 1, sdzap: 1, hrpass: 1, hrbuf: 1, cdon: 1, cdoff: 1, bycalm: 1, bypass: 1, bybuf: 1, byrun: 1, ksrun: 1, aopull: 1, uzpull: 1, aorun: 1, uzrun: 1, upoff: 1, aopost: 1, aopostend: 1, aoflash: 1, aopass: 1, kmfire: 1, kmshade: 1, kmshot: 1, kmrun: 1, kmpass: 1, ttgate: 1, ttwolf: 1, ttsteal: 1, ttpass: 1, mdfire: 1, mdlure: 1, mdpull: 1, mdrun: 1, mdpass: 1, mdfree: 1, mdguard: 1, mdbuff: 1 };
   const SKILL_NAME = { oneTouch: 'ダイレクトシュート', sharpCurve: 'シャープカーブ', offTrap: 'オフサイドトラップ', lineDrop: 'ラインを下げろ', gkPass: 'つなぐ', gkClear: 'クリア', dfClear: 'クリア', knuckle: '無回転シュート', curve: 'カーブキック', fk: 'FKマイスター', ckMaster: 'CKマイスター', longThrow: 'ロングスロー', pkMaster: 'PKの名手', wallPass: '壁パス', slide: 'スライディング', feint: 'ボディフェイント', scissors: 'シザース', doubleScissors: 'ダブルシザース', cutTate: '縦への突破', roulette: 'マルセイユルーレット', elastico: 'エラシコ', doubleTouch: 'ダブルタッチ', bodyFeint: 'ボディフェイント', nutmeg: '股抜き', speedDribble: '高速ドリブル', cutback: '切り返し', cutIn: 'カットイン', heelLift: 'ヒールリフト', kickFeint: 'キックフェイント', dribbleShot: 'ドリブルシュート', driveShot: 'ドライブシュート', volley: 'ボレー', lob: 'ループ', direct: 'ダイレクト', bicycle: 'バイシクル', divingHeader: 'ダイビングヘッド', toeKick: 'トゥーキック', nearPost: 'ニア上ぶち抜き', powerMid: '強烈ミドル', controlShot: 'コントロールショット', superLong: '超ロングシュート', throughPass: 'スルーパス', loftedThrough: '浮き球スルーパス', noLook: 'ノールックパス', oneTouchPass: 'ワンタッチパス', heelPass: 'ヒールパス', longFeed: 'ロングフィード', earlyCross: 'アーリークロス', pinpointCross: 'ピンポイントクロス', switchPlay: 'サイドチェンジ', intercept: 'インターセプト', manMark: 'マンマーク', cover: 'カバーリング', shoulder: 'ショルダーチャージ', aerial: '空中戦の鬼', shotBlock: 'シュートブロック', pressMonster: 'プレスの鬼', recovery: '帰陣ダッシュ', superReflex: '超反応', punching: 'パンチング', rushOut: '飛び出し', pkStopper: 'PKストッパー', oneOnOne: '1対1の鬼', lowThrow: '低弾道スロー', lowPunt: '低弾道パントキック', coaching: 'コーチング', behindRun: '裏への抜け出し', postPlay: 'ポストプレー', nearRun: 'ニアに飛び込む', farWait: 'ファーで待つ', overlap: 'オーバーラップ', looseBall: 'こぼれ球の嗅覚', oneTwo: 'ワンツーの名手', captaincy: 'キャプテンシー', bigStage: '大舞台に強い', lateGrit: '終盤の粘り', clutch: '勝負強さ', moodMaker: 'ムードメーカー', fighting: '闘志', calm: '冷静', ironMan: '鉄人' };
   // いま進行中の動き（ヘディング・スライディングなど）。u は 0〜1 の進み具合
   function actionAt(i) {
@@ -1767,8 +1767,9 @@
   }
 
   const POS_TAG = { GK: '#8e5bd6', DF: '#d83a3a', MF: '#f08a1c', FW: '#2f7fe0' };
-  function bzMode(i) { let md = 'ストライカー'; for (const a of (match && match.actions) || []) { if (a.t > simT) continue; if (a.a === 'uniq' && a.k === 'doublenine' && a.i === i && (a.nm === '偽9番' || a.nm === 'ストライカー')) md = a.nm; } return md; }   // 版1388：ベンゼールの今のモード
-  function bzTag(info, i) { return info && info.uniq === 'doublenine' && match ? { ...info, name: info.name + '【' + bzMode(i) + '】' } : info; }
+  function bzMode(i) { let md = 'ストライカー'; for (const a of (match && match.actions) || []) { if (a.t > simT) continue; if (a.a === 'bzmode' && a.i === i) md = a.md === 'f9' ? '偽9番' : 'ストライカー'; } return md; }   // 版1388：ベンゼールの今のモード
+  function bzTag(info, i) { if (!(info && info.uniq === 'doublenine' && match)) return info; const md = bzMode(i); return { ...info, name: info.name + '【' + md + '】', type: md }; }
+  function bzType(info, i) { if (!(info && info.uniq === 'doublenine' && match)) return info; return { ...info, type: bzMode(i) }; }   // 版1389：選手一覧のタイプも、今のモードに
   function nameTag(x, y, info, team, wide, card) {
     ctx.font = `700 ${wide ? 19 : 18}px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif`;   // 版496：名前の札を大きく
     const num = String(info.number), nm = info.name + (wide ? '｜' + info.type : '');
@@ -3374,6 +3375,7 @@
         // ヒールパス：前を向いたまま、かかとで後ろへ
         if (ac && ac.a === 'heel') { const fw = (Math.sign(proj(p.x + ac.dx, p.y + ac.dy).x - q.x) || facing); facing = fw; view = 'side'; pokePose = ac.u < 0.6 ? 'bigWindup' : null; kp = null; }
         // ノールックパス：顔（体）は別の方向を向いたまま、足だけでパスを出す
+        if (ac && ac.a === 'pausa') { pokePose = 'sole'; kp = null; }   // 版1389：ラ・パウサ：足の裏でボールを止めて、相手を引きつける
         if (ac && ac.a === 'nolook') { const fk = Math.sign(proj(p.x + ac.lx, p.y + ac.ly).x - q.x) || -facing; facing = fk; view = 'side'; pokePose = ac.u < 0.5 ? 'sole' : null; kp = null; }
         if (ac && ac.a === 'throwgk' && ac.dx != null) {   // 版959：GKのスロー：上手投げ＝前の腕を高く振りかぶる→投げ終わり／下手で転がす＝腰を落として腕を低く
           const tx2 = proj(p.x + ac.dx, p.y + ac.dy).x - q.x; if (Math.abs(tx2) > 0.1) facing = Math.sign(tx2); view = 'side'; kp = null;
@@ -3583,6 +3585,11 @@
       // 版1326：タイタンプレッシャー：威圧している間、ケーニヒのまわりに金色のゆらめき。ボールを持った相手の足もとには、締めつける金色の輪
       { const ttA = (j) => { const L0 = actsOf[j]; if (L0) for (let k = L0.length - 1; k >= 0; k--) { const a = L0[k]; if (a.t > simT) continue; if (simT - a.t > 120) break; if (a.a === 'ttoff') return -1; if (a.a === 'tton') return simT - a.t; } return -1; };
         const el = ttA(i); if (el >= 0) defFx.push(['ttaura', q.x, q.y, r.px || q.s * 2.6, r.top, el]);
+        { const L0 = actsOf[i]; if (L0) for (let k = L0.length - 1; k >= 0; k--) { const a = L0[k]; if (a.t > simT) continue; if (a.a === 'bzmode') { defFx.push(['bzaura', q.x, q.y, r.px || q.s * 2.6, r.top, simT - a.t, a.md]); break; } } }   // 版1389：ベンゼールのモードのオーラ（偽9番：青／ストライカー：水色）
+        { const L0 = actsOf[i]; let tkU = -1; if (L0) for (let k = L0.length - 1; k >= 0; k--) { const a = L0[k]; if (a.t > simT) continue; if (simT - a.t > 13) break; if (a.a === 'uniq' && a.k === 'tikitaka' && !a.nm) { const dur = 10 * ((a.lv || 1) >= 2 ? 1.25 : 1); if (simT - a.t < dur) tkU = (simT - a.t) / dur; break; } }   // 版1389：ティキタカ中：シャビエルと近くの味方2人を結ぶ金の三角形
+          if (tkU >= 0) { const tm = i < 11 ? 0 : 1, me = st.players[i], near = []; for (let j = tm * 11; j < tm * 11 + 11; j++) { if (j === i || !st.players[j]) continue; const o = st.players[j]; near.push([Math.hypot(o.x - me.x, o.y - me.y), j]); } near.sort((a, c) => a[0] - c[0]);
+            const pts = [i, ...near.slice(0, 2).filter((n) => n[0] < 26).map((n) => n[1])].map((j) => proj(st.players[j].x, st.players[j].y)); const uu = Math.min(0.5, tkU < 0.1 ? tkU * 5 : tkU > 0.9 ? (1 - tkU) * 5 : 0.5);
+            for (let a2 = 0; a2 < pts.length; a2++) for (let b2 = a2 + 1; b2 < pts.length; b2++) tactFx.push(['dfline', pts[a2].x, pts[a2].y, pts[b2].x, pts[b2].y, '255,214,70', (r.px || q.s * 2.6) * 0.45, 1 - uu * 0.3, 1]); } }
         if (st.owner === i) { const ob = i < 11 ? 11 : 0; for (let j = ob; j < ob + 11; j++) { const e2 = ttA(j); if (e2 >= 0) { defFx.push(['ttpress', q.x, q.y, r.px || q.s * 2.6, r.top, e2]); break; } } } }
       // 版1319：ゼログラビティ：発動している間、体のまわりに黒いオーラが立ちのぼる
       { const L9 = actsOf[i]; if (L9) for (let k = L9.length - 1; k >= 0; k--) { const a = L9[k]; if (a.t > simT) continue; if (simT - a.t > 90) break;
@@ -3648,6 +3655,7 @@
           const px0 = r.px || q.s * 2.6, el = simT - a.t;
           if (a.a === 'ovrun' && st.owner !== i) { seen.ovrun = 1; tactFx.push(['urun', q.x, q.y, '80,205,255', px0, el / a.d]); }
           else if (a.a === 'recrun') { seen.recrun = 1; tactFx.push(['urun', q.x, q.y, '255,160,60', px0, el / a.d]); }
+          else if (a.a === 'cqrun') { seen.cqrun = 1; tactFx.push(['urun', q.x, q.y, '255,140,40', px0, el / a.d]); }   // 版1389：クロケッタ：すり抜けて運ぶ足もとの橙の流れ
           else if (a.a === 'icpt') { seen.icpt = 1; tactFx.push(['ring2', q.x, q.y, px0, el / a.d, '90,170,255', 1]); }
           /* 版1306：守備スキル：吹き出しは出さず、効果そのものを絵で見せる */
           else if (a.a === 'icread' && st.owner === a.o && st.players[a.q]) { seen.icread = 1; const m1 = proj(st.players[a.o].x, st.players[a.o].y), m2 = proj(st.players[a.q].x, st.players[a.q].y); tactFx.push(['dfline', m1.x, m1.y, m2.x, m2.y, '90,170,255', px0, el / a.d, 1]); }
@@ -3660,7 +3668,7 @@
           else if (a.a === 'capbuf') { seen.capbuf = 1; tactFx.push(['gbuf', q.x, q.y, px0, el, a.d, a.c]); }
           else if (a.a === 'pppass' && el < a.d) { seen.pppass = 1; const pts = [], t1 = Math.min(simT, a.t + a.d); let ended = false, tEnd = 0;
             let pbx = null, pby = null, pdx = 0, pdy = 0; for (let k2 = 0; k2 <= 24; k2++) { const tt = a.t + (t1 - a.t) * k2 / 24, s2 = k2 === 24 ? st : stateAt(tt), rp = a.r != null ? s2.players[a.r] : null; const ddx = pbx == null ? 0 : s2.ball.x - pbx, ddy = pbx == null ? 0 : s2.ball.y - pby, dl2 = Math.hypot(ddx, ddy), pl2 = Math.hypot(pdx, pdy), turn = k2 > 3 && dl2 > 0.05 && pl2 > 0.05 && (ddx * pdx + ddy * pdy) / (dl2 * pl2) < 0.8; pbx = s2.ball.x; pby = s2.ball.y; if (dl2 > 0.05) { pdx = ddx; pdy = ddy; } if (k2 > 2 && (turn || (s2.owner >= 0 && s2.owner !== i) || s2.code || (rp && Math.hypot(rp.x - s2.ball.x, rp.y - s2.ball.y) < 1.6))) { ended = true; tEnd = tt; break; }   /* 版1371：誰かに当たって向きが変わったら、尾はそこで終わる（終わった後も、光の尾がチカチカ出ていた） */ const bq = P3(s2.ball.x, s2.ball.y, (s2.ball.z || 0) + 0.11); pts.push([bq.x, bq.y]); }
-            if (!ended || simT - tEnd < 0.25) { tactFx.push(['ctrail', pts, el, a.d, px0, a.cp ? '255,170,60' : a.an ? '140,210,255' : a.h === 2 ? '180,255,90' : a.h ? '255,96,56' : '255,214,70', ended ? simT - tEnd : -1]); if (false && !ended && a.lx != null) { const g = proj(a.lx, a.ly); tactFx.push(['pptgt', g.x, g.y, px0, el, a.d]); }   /* 版1362：落ちる所の印は出さない（クロス・ハリウッドパスなど全部） */ } }
+            if (!ended || simT - tEnd < 0.25) { tactFx.push(['ctrail', pts, el, a.d, px0, a.col ? a.col : a.cp ? '255,170,60' : a.an ? '140,210,255' : a.h === 2 ? '180,255,90' : a.h ? '255,96,56' : '255,214,70', ended ? simT - tEnd : -1]); if (false && !ended && a.lx != null) { const g = proj(a.lx, a.ly); tactFx.push(['pptgt', g.x, g.y, px0, el, a.d]); }   /* 版1362：落ちる所の印は出さない（クロス・ハリウッドパスなど全部） */ } }
         } }
       // 翠の起点（むらおか・翠）：発動で翠の輪が弾け、晒している間は足もとへ吸い寄せる翠の輪。食いついた相手へ翠の点線、走り出す仲間に翠の風、裏返す1本は翠の光の尾
       { const LM = actsOf[i]; let gM1 = false, gM2 = false, gM3 = false, gM4 = false, gM5 = false; if (LM) for (let k = LM.length - 1; k >= 0; k--) { const a = LM[k]; if (a.t > simT) continue; if (simT - a.t > 8) break;
@@ -3790,6 +3798,13 @@
         ctx.save(); ctx.lineCap = 'round'; ctx.shadowColor = 'rgba(255,112,112,1)'; ctx.shadowBlur = px * 2;
         for (let k = 0; k < (lv >= 2 ? 4 : 3); k++) { const seed = Math.floor(simT * 14) + k * 7, an = (seed * 2.399) % 6.283, r0 = px * 1.2, r1 = px * (3 + (seed % 3)); ctx.strokeStyle = k % 2 ? 'rgba(255,224,224,0.95)' : 'rgba(255,112,112,0.95)'; ctx.lineWidth = Math.max(1.5, px * 0.45);
           ctx.beginPath(); ctx.moveTo(x + Math.cos(an) * r0, y + Math.sin(an) * r0 * 0.5 - px); for (let j = 1; j <= 3; j++) { const rr = r0 + (r1 - r0) * j / 3, jt = ((seed + j) % 3 - 1) * 0.35; ctx.lineTo(x + Math.cos(an + jt) * rr, y + Math.sin(an + jt) * rr * 0.5 - px); } ctx.stroke(); }
+        ctx.restore();
+      } else if (f[0] === 'bzaura') {   // 版1389：ベンゼール：モードの色のゆらめき（偽9番：青／ストライカー：水色）。切り替わった直後は強く
+        const [, x, y, , top, el, md] = f, hgt = Math.max(12, y - top), u = hgt / 10, cy = y - hgt * 0.5, c = md === 'f9' ? '60,110,255' : '120,225,255', boost = el < 1.5 ? 1 + (1.5 - el) * 0.6 : 1, pl = 0.85 + Math.sin(simT * 5) * 0.15;
+        ctx.save();
+        { const gr = ctx.createRadialGradient(x, cy, u * 2, x, cy, u * 9 * pl * boost); gr.addColorStop(0, `rgba(${c},0)`); gr.addColorStop(0.45, `rgba(${c},${0.32 * Math.min(1.6, boost)})`); gr.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, cy, u * 9 * pl * boost, 0, 7); ctx.fill(); }
+        ctx.strokeStyle = `rgba(${c},0.75)`; ctx.lineWidth = Math.max(1.5, u * 0.4); ctx.beginPath(); ctx.ellipse(x, y, u * 4.5 * pl, u * 1.5 * pl, 0, 0, 7); ctx.stroke();
+        for (let k = 0; k < 8; k++) { const ph = (simT * 1.2 + k / 8) % 1, sd = k % 2 ? 1 : -1, sx = x + sd * u * (2.8 + (k % 3) * 0.8), sy = y - hgt * 1.2 * ph; ctx.fillStyle = `rgba(${c},${(1 - ph) * 0.7})`; ctx.beginPath(); ctx.arc(sx, sy, u * 0.45, 0, 7); ctx.fill(); }
         ctx.restore();
       } else if (f[0] === 'ttaura') {   // 版1326：タイタンプレッシャー：ケーニヒの体から立ちのぼる金色のゆらめき（威圧）
         const [, x, y, , top, el] = f, hgt = Math.max(12, y - top), u = hgt / 10, cy = y - hgt * 0.5, fin = Math.min(1, el / 0.3), pl = 0.85 + Math.sin(simT * 6) * 0.15;
@@ -4137,7 +4152,7 @@
       // スキル発動の表示（選手の頭上に小さく）
       ctx.font = `900 18px ${JP}`; const w = ctx.measureText(k).width + 18;   // 版1362：スキルの吹き出しを少し小さく（24→18）
       // 固有スキル：スキルごとの色（engine の UNIQ の chip：地・ふち・文字）。覚醒（凸）は、ふちが太く光る
-      const uq = k.includes('【'), kk = k.includes('・覚醒'), U2 = uq && D.UNIQ ? Object.values(D.UNIQ).find((u) => k.includes('【' + u.name) || (u.alias || []).some((n) => k.includes('【' + n))) : null, cc = U2 && U2.chip ? U2.chip : ['#c8141e', '#ffd23a', '#ffe45a'];
+      const uq = k.includes('【'), kk = k.includes('・覚醒'), U2 = uq && D.UNIQ ? Object.values(D.UNIQ).find((u) => k.includes('【' + u.name) || (u.alias || []).some((n) => k.includes('【' + n))) : null, BZ_F9 = ['偽9番', 'ワンタッチレイオフ', 'サイドドリフト', 'アシストキング'], BZ_ST = ['ストライカー', 'ゴールセンス', 'ダイレクトフィニッシュ', 'クラッチショット'], cc = BZ_F9.some((n) => k.includes('【' + n)) ? ['#0a2a9a', '#6a9aff', '#ffffff'] : BZ_ST.some((n) => k.includes('【' + n)) ? ['#0a6a8a', '#9ff0ff', '#ffffff'] : U2 && U2.chip ? U2.chip : ['#c8141e', '#ffd23a', '#ffe45a'];   // 版1389：ベンゼールは、偽9番の技は青・ストライカーの技は水色
       if (kk) { ctx.save(); ctx.shadowColor = cc[1]; ctx.shadowBlur = 14; }
       const oc = !uq && ov ? ov : null;
       ctx.fillStyle = uq ? cc[0] : oc ? oc[0] : '#ffd400'; rrect(x - w / 2, y - 22, w, 27, 13); ctx.fill(); ctx.strokeStyle = uq ? cc[1] : oc ? oc[1] : '#3a2a00'; ctx.lineWidth = kk ? 3.5 : 2; ctx.stroke();
@@ -4572,7 +4587,7 @@
     const order = [...Array(11).keys()].sort((a, b) => ['GK', 'DF', 'MF', 'FW'].indexOf(rinfo(team, a).position) - ['GK', 'DF', 'MF', 'FW'].indexOf(rinfo(team, b).position) || a - b);
     const icons = detail ? `<span class="pv-ico"><em class="pv-oh">総合</em>${D.PARAMS.map((q) => `<img src="icons/${q.k}.png" alt="" title="${q.name}">`).join('')}</span>` : '';
     const rows = order.map((k) => {
-      const i = team * 11 + k, info = rinfo(team, k), p = st.players[i];
+      const i = team * 11 + k, info = bzType(rinfo(team, k), i), p = st.players[i];
       const pv0 = info.params || info, ovr = Math.round(D.PARAMS.reduce((a, q) => a + (+pv0[q.k] || 0), 0) / D.PARAMS.length), ovG = D.grade(ovr);   // 版856：総合力（12能力の平均）
       const gr = detail ? `<span class="pv-ov g-${ovG}" title="総合力 ${ovr}">${ovr}</span><span class="pv-gr">${D.PARAMS.map((q) => { const pv = info.params || info, g = mctx && mctx.opts.grade ? mctx.opts.grade(info, q.k, team) : D.grade(pv[q.k]); return `<b class="g-${g}">${g}</b>`; }).join('')}</span><span class="pv-ty"><em class="tbadge ${PLV_TYPE[info.type] || 'ty-bal'}${String(info.type || '').length >= 8 ? ' tlong' : ''}">${plvEsc(info.type)}</em></span>` : '';
       const cs = (cardsOf[i] || []).filter((c) => c.t <= simT && c.number === info.number), red = cs.some((c) => c.color === 'red'), yel = cs.filter((c) => c.color !== 'red').length;
