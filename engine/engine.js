@@ -7981,7 +7981,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
           }
         } else if ((globalThis.__Kdfk ?? 1) && r.type === 'free' && tk.gk && fx(tk.team, r.x) < 35) {
           // 版1304：GKが蹴る自陣のFK：前線のFWめがけて大きく蹴る（飛ぶ距離はゴールキックと同じ決まり）
-          const kp = (tk.kick || 50) * 0.7 + (tk.physical || 50) * 0.3, dist0 = Math.min(21 + kp * 0.63 + R.gauss() * 2.5, L - 20.5 - fx(tk.team, tk.x));
+          const kp = (tk.kick || 50) * 0.7 + (tk.physical || 50) * 0.3, dist0 = Math.min(21 + kp * 0.63 + R.gauss() * 2.5, (globalThis.__Kgkmx ?? L / 2 + 10.2) - fx(tk.team, tk.x))   /* 版1401：遠くても相手のセンターサークルの向こう側まで */;
           const fwds = mates(tk).filter((m) => !m.off && !m.gk).sort((a2, c2) => fx(tk.team, c2.x) - fx(tk.team, a2.x)).slice(0, 3);
           const tgt = fwds.reduce((best, m) => (Math.abs(fx(tk.team, m.x) - fx(tk.team, tk.x) - dist0) < Math.abs(fx(tk.team, best.x) - fx(tk.team, tk.x) - dist0) ? m : best), fwds[0]);
           const dist = Math.min(dist0, fx(tk.team, tgt.x) - fx(tk.team, tk.x) + 3), tx = clamp(tk.x + sgn(tk.team) * dist, 5, L - 5), ty = clamp(tgt.y + R.gauss() * 4, 6, W - 6);
@@ -7990,7 +7990,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
           S.lastPass[tk.team] = { from: tk.idx, t: S.t };
         } else if (r.type === 'goalkick' && R.next() < 0.75) {
           // ゴールキック：キック力があるほど遠くへ
-          const kp = (globalThis.__Kgkd2 ?? 1) ? (tk.kick || 50) * 0.7 + (tk.physical || 50) * 0.3 : 0, dist = (globalThis.__Kgkd2 ?? 1) ? Math.min(21 + kp * 0.63 + R.gauss() * 2.5, L - 20.5 - fx(tk.team, tk.x)) : Math.min(26 + tk.kick * 0.38 + R.gauss() * 3, L / 2 + 9.15 - fx(tk.team, tk.x));   /* 版1303：オールEでもハーフウェーラインの手前まで（約43m）、オールSで相手のペナルティアークまで（約79m） */   // 届いても相手のセンターサークルの終わりくらいまで。版1302：キック7割・フィジカル3割で決める。キックD・フィジカルCで約40m（ハーフウェーラインの手前）、オールSでやっと相手のセンターサークルまで（前はキックDでもセンターサークルの先まで飛んでいた）
+          const kp = (globalThis.__Kgkd2 ?? 1) ? (tk.kick || 50) * 0.7 + (tk.physical || 50) * 0.3 : 0, dist = (globalThis.__Kgkd2 ?? 1) ? Math.min(21 + kp * 0.63 + R.gauss() * 2.5, (globalThis.__Kgkmx ?? L / 2 + 10.2) - fx(tk.team, tk.x))   /* 版1401：遠くても相手のセンターサークルの向こう側まで */ : Math.min(26 + tk.kick * 0.38 + R.gauss() * 3, L / 2 + 9.15 - fx(tk.team, tk.x));   /* 版1303：オールEでもハーフウェーラインの手前まで（約43m）、オールSで相手のペナルティアークまで（約79m） */   // 届いても相手のセンターサークルの終わりくらいまで。版1302：キック7割・フィジカル3割で決める。キックD・フィジカルCで約40m（ハーフウェーラインの手前）、オールSでやっと相手のセンターサークルまで（前はキックDでもセンターサークルの先まで飛んでいた）
           const fwds = mates(tk).filter((m) => m.slot.last || m.slot.line === 1);
           const tgt = fwds.reduce((best, m) => (Math.abs(fx(tk.team, m.x) - fx(tk.team, tk.x) - dist) < Math.abs(fx(tk.team, best.x) - fx(tk.team, tk.x) - dist) ? m : best), fwds[0]);
           const tx = clamp(tk.x + sgn(tk.team) * dist, 5, L - 5), ty = clamp(tgt.y + R.gauss() * 5, 6, W - 6);
@@ -10383,6 +10383,8 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
           const R9 = globalThis.__Ktktr ?? 10, sh = o.y < 12 ? 12 - o.y : o.y > W - 12 ? (W - 12) - o.y : 0;
           near.forEach((m, k) => { const sd = k === 0 ? -1 : 1; m.tkTri = S.t; targets[m.idx] = [clamp(o.x + sgn(o.team) * R9 * 0.866, 2, L - 2), clamp(o.y + sh + sd * R9 * 0.5, 3, W - 3)]; });
         } } }
+      { const g9 = ownerP(); if ((globalThis.__Kgkon ?? 1) && g9 && g9.gk && !S.celebrate) { const t9 = g9.team, ol9 = offsideLine(t9) - (globalThis.__Kgkom ?? 1.2);   /* 版1401：GKがボールを持っている間（パントキックの前）は、前の選手はオフサイドにならない所で待つ */
+          for (const m of T[t9].players) { if (m.off || m.gk) continue; const tg = targets[m.idx] || [m.x, m.y]; if (fx(t9, tg[0]) > ol9) targets[m.idx] = [fx(t9, ol9), tg[1]]; } } }
       { const b9 = S.ball, o = !ownerP() && !S.restart && !S.setPiece && S.celebrate <= 0 && b9.kind === 'pass' && b9.intended >= 0 && P[b9.intended] && b9.lastTeam === P[b9.intended].team ? P[b9.intended] : null;   /* 版1400：ティキタカのパスが飛んでいる間も、受ける味方を頂点に次の三角形を作っておく（受けてすぐ出す時に、三角形がまだできていなかった） */
         if ((globalThis.__Ktkfl ?? 1) && o && !o.gk && tkOn(o.team) && fx(o.team, o.x) < L - 16) {
           const ax = b9.x + (o.x - b9.x) * 0.6, ay = b9.y + (o.y - b9.y) * 0.6;
