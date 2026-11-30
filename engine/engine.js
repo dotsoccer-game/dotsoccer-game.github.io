@@ -795,7 +795,7 @@
     }
     const U21 = () => !!(globalThis.__Ku21 ?? 1);   // 版921：発動の少ない固有スキルの条件を少しゆるめる（設計一覧22章）
     function lmArm(p) { if (!(p.uCd <= S.t || p.uCd == null)) return false; p.lmArm = S.t + 15; return true; }   // 版1318：ラストミニッツヘッダー：セットプレーの時点では「上がる」だけ。発動は頭で合わせる瞬間
-    function uBn(p, k, nm, dur) { act(p, 'uniq', dur || 1.8, { k, lv: p.uniqLv || 1, nm }); ev('uniq', { team: p.team, player: p.name, number: p.number, k, name: UNIQ[k].name, nm, lv: p.uniqLv || 1, face: UNIQ[k].face, gk: p.gk ? 1 : 0 }); uniqLog.push({ t: +S.t.toFixed(2), i: p.idx, team: p.team, k: p.dsk || k, nm }); }   // 版1388：凸の技の帯（確認画面の「○回目○分・技名」にも出る）
+    function uBn(p, k, nm, dur) { act(p, 'uniq', dur || 1.8, { k, lv: p.uniqLv || 1, nm }); ev('uniq', { team: p.team, player: p.name, number: p.number, k: p.dsk || k, name: UNIQ[p.dsk || k].name, nm, lv: p.uniqLv || 1, face: UNIQ[k].face, gk: p.gk ? 1 : 0 }); uniqLog.push({ t: +S.t.toFixed(2), i: p.idx, team: p.team, k: p.dsk || k, nm }); }   // 版1388：凸の技の帯（確認画面の「○回目○分・技名」にも出る）
     function uFire(p, k, chMul) {
       if (!p || p.uniq !== k || p.off || S.celebrate > 0) return false;
       if (p.uOn > S.t) return true;
@@ -808,7 +808,7 @@
       if (R.next() > Math.min(1, u.ch * (chMul ?? 1) * (lv2 ? 1.25 : 1) * (uOv2 ? 0.35 + 0.65 * uEF(p) : 0.5 + 0.5 * uEF(p)) * Math.sqrt(uLgF(p)) * uCrowd(p.team))) {   /* 版850：総合力が低いほど発動しにくい（版851：下のリーグほど） */ p.uCd = S.t + 1.5; return false; }
       p.uOn = S.t + u.dur * (lv2 ? 1.25 : 1); p.uCd = p.uOn + (lv2 && u.cd2 != null ? u.cd2 : u.cd * (lv2 ? 0.8 : 1)) * (k === 'kage' && (globalThis.__Ku22 ?? 1) ? 0.7 : 1) * (k === 'byakuya' && (globalThis.__Kby4 ?? 1) ? 0.7 : 1) * (k === 'harinoana' && (globalThis.__Khr3 ?? 1) ? 0.75 : 1);   /* 版986：白夜の視界のロングフィードをもう少し多く */   /* 版922：影の一刺しは間隔を短く */
       if (k === 'midori' && (T[p.team].mdStack || 0) < 3) p.uCd = p.uOn + 4;   /* 版468：積み重ねが4回になるまでは、間隔を短く */
-      if (!(k === 'kinshachi' && p.ksShownT && S.t - p.ksShownT < 60)) { p.ksShownT = k === 'kinshachi' ? S.t : p.ksShownT; act(p, 'uniq', 2.2, { k, lv: p.uniqLv || 1, ...((p.uNm || p.dsk) ? { nm: p.uNm || UNIQ[p.dsk].name } : {}) }); } /* 金鯱の心臓は何度も出るので、吹き出しは1分に1回だけ */ ev('uniq', { team: p.team, player: p.name, number: p.number, k, name: p.dsk ? UNIQ[p.dsk].name : u.name, ...((p.uNm || p.dsk) ? { nm: p.uNm || UNIQ[p.dsk].name } : {}), ...(p.uSp ? { sp: p.uSp } : S.setPiece && (S.spType === 'corner' || S.spType === 'free') ? { sp: S.spType } : {}), lv: p.uniqLv || 1, face: u.face, gk: p.gk ? 1 : 0 });
+      if (!(k === 'kinshachi' && p.ksShownT && S.t - p.ksShownT < 60)) { p.ksShownT = k === 'kinshachi' ? S.t : p.ksShownT; act(p, 'uniq', 2.2, { k, lv: p.uniqLv || 1, ...((p.uNm || p.dsk) ? { nm: p.uNm || UNIQ[p.dsk].name } : {}) }); } /* 金鯱の心臓は何度も出るので、吹き出しは1分に1回だけ */ ev('uniq', { team: p.team, player: p.name, number: p.number, k: p.dsk || k, name: p.dsk ? UNIQ[p.dsk].name : u.name, ...((p.uNm || p.dsk) ? { nm: p.uNm || UNIQ[p.dsk].name } : {}), ...(p.uSp ? { sp: p.uSp } : S.setPiece && (S.spType === 'corner' || S.spType === 'free') ? { sp: S.spType } : {}), lv: p.uniqLv || 1, face: u.face, gk: p.gk ? 1 : 0 });
       uniqLog.push({ t: +S.t.toFixed(2), i: p.idx, team: p.team, k: p.dsk || k, ...(p.uNm ? { nm: p.uNm } : {}) });
       if (k === 'zerog' && p.uniqLv >= 3) p.uCd = p.uOn + 0.5;
       if (k === 'croqueta' && p.dt >= 2) p.uCd = p.uOn;
@@ -1287,6 +1287,7 @@
     // 白夜の視界の1本を、受け手以外が触れない間：飛んでいる間と、落ちた後も受け手がすぐそばまで来ている間だけ（短くなって転がった球は、誰でも拾える。置き去りにしない）
     function byLock(b) { if (!b.byP) return false; if (S.t - (b.byT0 ?? S.t) > 4.5) return false; if (b.z >= 0.6) return true; const q = P[b.intended]; return hyp(b.vx, b.vy) > 3 && !!q && !q.off && hyp(q.x - b.x, q.y - b.y) < 7; }
     function passOk(p, b) {
+      if (b.tkP && S.t < b.tkP && b.kind === 'pass' && p.team !== b.lastTeam && !p.gk && hyp(p.x - b.x, p.y - b.y) > (globalThis.__Ktkpr ?? 0.25)) return false;
       if (b.ndK && b.kind === 'pass' && p.team !== b.lastTeam && !p.gk) return false;   // 版1391：ニードルパスは、相手に当たらない
       if (b.bnK && b.kind === 'shot' && !p.gk && p.team !== b.lastTeam) return false;   // 版1373：バナナキックは壁の外を回る：壁の選手には届かない
       if (b.stOvP && b.stLsk && b.kind === 'pass' && S.t < (b.stOvT || 0) && p.team !== b.lastTeam && !p.gk) return false;   // 版1375：浮き玉スルーパスの技がある選手のパスは、相手に触らせない
@@ -5852,6 +5853,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       if (hrNow && globalThis.__hrLog) globalThis.__hrLog.push({ t: +S.t.toFixed(2), q: q.idx, qo: +(fx(p.team, q.x) - offsideLine(p.team)).toFixed(1), tx: +(fx(p.team, tx) - offsideLine(p.team)).toFixed(1), st: style || 'gr', d: +hyp(tx - p.x, ty - p.y).toFixed(1), via: through ? 'thr' : skill || '' });
       if (hrNow) { act(p, 'hrpass', 2.8, { st: style || '', x0: +p.x.toFixed(2), y0: +p.y.toFixed(2), x1: +tx.toFixed(2), y1: +ty.toFixed(2), r: q.idx, lv: p.uniqLv || 1 }); p.uOn = Math.min(p.uOn, S.t + 1.6); }   // 金の糸（どこからどこへ通したか）   // 港の指揮者の1本（受けた味方に指揮の余韻）
       if (globalThis.__psLog) globalThis.__psLog.push({ t: S.t, p: p.idx, q: q.idx, st: style || '', ao: !!b.aoP, on: uOn(p, 'aonoouza'), fw: fx(p.team, tx) - fx(p.team, p.x) });
+      b.tkP = (globalThis.__Ktkp ?? 1) && tkOn(p.team) && !S.setPiece ? S.t + hyp(tx - p.x, ty - p.y) / 5 + 1.5 : 0;   /* 版1408：ティキタカのパスは、コースのど真ん中に立っていないと触れない（途中でつつかれて取られていた） */
       b.intended = q.idx; b.offside = off; b.offX = q.x; b.offY = q.y; b.passT = S.t; if (S.ts) S.ts.lastPass = { t: S.t, gain: fx(p.team, q.x) - fx(p.team, p.x), v: hyp(b.vx, b.vy), from: p.idx, to: q.idx }; b.offLineX = trapLine != null ? fx(p.team, trapLine) : fx(p.team, Math.max(offL, fx(p.team, b.x)));
       b.offSet = (globalThis.__Kofs ?? 1) ? mates(p).filter((m) => m !== q && m !== p && !m.off && !m.gk && fx(p.team, m.x) > offL + 0.3 && fx(p.team, m.x) > fx(p.team, p.x) && fx(p.team, m.x) > L / 2).map((m) => [m.idx, m.x, m.y]) : null;   // 版952：パスの瞬間にオフサイドの位置にいた味方（受け手以外）。その選手が先に触ったら、オフサイド
       b.otRet = otRet; if (otRet && q.otRun) q.otRun.until = S.t + 2.5;   // 版1363：受け手の走り（otRun）を消した時に止まっていた
@@ -10121,7 +10123,8 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
           prob *= 1 - wk * (globalThis.__Kdfl ?? 0.35);
         }
         if (globalThis.__tfLog && p.team === b.lastTeam && b.intended === p.idx) globalThis.__tfLog.push({ t: S.t, q: p.idx, prob: +prob.toFixed(3), sp: +sp.toFixed(1), z: +b.z.toFixed(2), tec: p.technique });
-        if (p.uniq === 'perfect' && (p.pfRun || 0) > S.t && b.kind === 'pass' && p.team !== b.lastTeam && !p.gk) prob = 1;   // 版1353：パーフェクトカットで飛び出した球は、必ず収める
+        if (p.uniq === 'perfect' && (p.pfRun || 0) > S.t && b.kind === 'pass' && p.team !== b.lastTeam && !p.gk) prob = 1;
+        if ((globalThis.__Ktkc ?? 1) && b.kind === 'pass' && b.tkP && S.t < b.tkP + 0.5 && p.team === b.lastTeam && !p.gk) prob = 1;   // 版1408：ティキタカのパスは、受ける味方がぴたりと止める（トラップがこぼれて取られていた）   // 版1353：パーフェクトカットで飛び出した球は、必ず収める
         if (R.next() < prob) { const icp = b.kind === 'pass' && b.lastTeam !== p.team && !gkHands && p.sk.has('intercept'); gainBall(p, 'control'); if (icp) { act(p, 'icpt', 0.9);   /* 版846：インターセプトは吹き出しなし（青い輪だけ） */ if (globalThis.__tyDbg) globalThis.__tyDbg.icpt = (globalThis.__tyDbg.icpt || 0) + 1; } if (gkHands && b.z > 1.1) ev('gk', { team: p.team, player: p.name, act: 'claim' }); return; }   // 版838：インターセプトで奪ったら、頭の上に技の名前と青い輪
         p.touchCd = 0.45;
         if (p.team !== b.lastTeam && b.kind === 'pass' && (b.uSafe || 0) > 0 && !((globalThis.__Kopf ?? 1) && (dGk < 0.8 || (b.z > 0.5 && dGk < 0.9)))   /* 版948：足もと・胸に来た球は、すり抜けない */ && R.next() < b.uSafe) { p.touchCd = 0.8; continue; }   // うまいパスは、出した足をすり抜けていく（触れずに通る。はじいてこぼさない）
