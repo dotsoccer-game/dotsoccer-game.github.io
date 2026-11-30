@@ -1767,6 +1767,8 @@
   }
 
   const POS_TAG = { GK: '#8e5bd6', DF: '#d83a3a', MF: '#f08a1c', FW: '#2f7fe0' };
+  function bzMode(i) { let md = 'ストライカー'; for (const a of (match && match.actions) || []) { if (a.t > simT) continue; if (a.a === 'uniq' && a.k === 'doublenine' && a.i === i && (a.nm === '偽9番' || a.nm === 'ストライカー')) md = a.nm; } return md; }   // 版1388：ベンゼールの今のモード
+  function bzTag(info, i) { return info && info.uniq === 'doublenine' && match ? { ...info, name: info.name + '【' + bzMode(i) + '】' } : info; }
   function nameTag(x, y, info, team, wide, card) {
     ctx.font = `700 ${wide ? 19 : 18}px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif`;   // 版496：名前の札を大きく
     const num = String(info.number), nm = info.name + (wide ? '｜' + info.type : '');
@@ -3689,7 +3691,7 @@
         ctx.strokeStyle = '#fff35a'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.ellipse(q.x, q.y, 6.5 * r.px, 2.2 * r.px, 0, 0, Math.PI * 2); ctx.stroke();
       }
-      if (tagged.has(i) || i === selected) { const cs = cardsOf[i] ? cardsOf[i].filter((c) => (c.up ?? c.t + 1) <= simT && c.number === info.number) : []; tags.push([q.x, r.top - 4, info, team, i === selected, cs.some((c) => c.color === 'red') ? 'red' : cs.length ? 'yellow' : null]); }
+      if (tagged.has(i) || i === selected) { const cs = cardsOf[i] ? cardsOf[i].filter((c) => (c.up ?? c.t + 1) <= simT && c.number === info.number) : []; tags.push([q.x, r.top - 4, bzTag(info, i), team, i === selected, cs.some((c) => c.color === 'red') ? 'red' : cs.length ? 'yellow' : null]); }
     }
     dmFacing = null; dmRunPh = null;   // 選手ループの外（入場・ベンチなど）は、view と facing から向きを決める
     tags.forEach((t) => nameTag(...t));
@@ -4545,7 +4547,7 @@
     let html = '<h2>選手の状況</h2><div class="squad-grid">';
     for (let i = 0; i < 22; i++) {
       const team = i < 11 ? 0 : 1, info = rinfo(team, i % 11);
-      html += `<div class="squad-row"><b>${info.position}</b><span>${info.number} ${info.name}<small> ${info.type}</small></span><div class="stamina"><i style="width:${st.players[i].st}%"></i></div></div>`;
+      html += `<div class="squad-row"><b>${info.position}</b><span>${info.number} ${bzTag(info, i).name}<small> ${info.type}</small></span><div class="stamina"><i style="width:${st.players[i].st}%"></i></div></div>`;
     }
     html += '</div>';
     if (kind === 'subs') html = '<h2>選手交代</h2><p>交代は次の段階で使えるようになります。今は疲れ具合を確認できます。</p>' + html;
