@@ -1916,7 +1916,7 @@
     if (!pfOn) ballTrail.push({ x: p.x, y: p.y - r * 0.6, sp: speed });
     if (ballTrail.length > 10) ballTrail.shift();
     // シュート技のエフェクト（強烈ミドル・ニア上ぶち抜き・コントロールショット・無回転・ドリブルシュート）
-    const shs = ballOwned ? null : curShot(), sfx = shs && shs.sk && SHOT_FX[shs.sk] ? shs.sk : null, red = !!(shs && shs.guren), kaku = red && shs.guren >= 2;   // kaku：凸（覚醒）した紅蓮の牙
+    const shs = ballOwned ? null : curShot(), sfx = shs && shs.sk && SHOT_FX[shs.sk] ? shs.sk : null, red = !!(shs && shs.guren), cn = red && shs.gsk === 'cannon', kaku = red && shs.guren >= 2 && !cn;   /* 版1407：キャノンシュート（レヴァンドフ）は白と赤の風 */   // kaku：凸（覚醒）した紅蓮の牙
     if (shs && shs.rocket) {   /* 版1338：ヴァレンテのロケット：ボールの後ろに、白〜青く光る噴射と橙の炎の尾（ナックルは揺れる尾） */
       if (!shs.rpath || simT < shs.rpathT) shs.rpath = []; shs.rpathT = simT; shs.rpath.push([b.x, b.y, b.z]); if (shs.rpath.length > 60) shs.rpath.shift();
       const RP = shs.rpath.map((w) => { const v = P3(w[0], w[1], w[2] + 0.11); return [v.x, v.y - r * 0.6]; }), n = Math.min(RP.length, 16), wob = shs.rocket === 2;
@@ -1935,13 +1935,13 @@
       if (red) {   // 紅蓮の牙：ボールが赤い風（炎のような帯）をまとう。ほかのシュート技の絵はその上に重ねる
         const n = Math.min(P.length, 14);
         for (let k = 1; k < n; k++) { const a = 1 - k / n, A = P[P.length - k], B2 = P[P.length - k - 1] || A, w0 = r * (0.7 + 1.9 * a);
-          ctx.strokeStyle = kaku ? `rgba(150,${4 + 16 * a | 0},12,${0.75 * a})` : `rgba(200,${20 + 40 * a | 0},20,${0.55 * a})`; ctx.lineWidth = w0 * 1.5; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B2[0], B2[1]); ctx.stroke();
-          ctx.strokeStyle = kaku ? `rgba(225,${20 + 60 * a | 0},16,${0.95 * a})` : `rgba(255,${60 + 120 * a | 0},40,${0.9 * a})`; ctx.lineWidth = w0 * 0.7; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B2[0], B2[1]); ctx.stroke(); }
+          ctx.strokeStyle = cn ? `rgba(255,255,255,${0.6 * a})` : kaku ? `rgba(150,${4 + 16 * a | 0},12,${0.75 * a})` : `rgba(200,${20 + 40 * a | 0},20,${0.55 * a})`; ctx.lineWidth = w0 * 1.5; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B2[0], B2[1]); ctx.stroke();
+          ctx.strokeStyle = cn ? `rgba(220,5,45,${0.95 * a})` : kaku ? `rgba(225,${20 + 60 * a | 0},16,${0.95 * a})` : `rgba(255,${60 + 120 * a | 0},40,${0.9 * a})`; ctx.lineWidth = w0 * 0.7; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B2[0], B2[1]); ctx.stroke(); }
         // 風の筋：ボールのうしろで揺れる赤い線
         const L0 = P[P.length - 1], L1 = P[Math.max(0, P.length - 6)], dx0 = L0[0] - L1[0], dy0 = L0[1] - L1[1], dl = Math.hypot(dx0, dy0) || 1, nx = -dy0 / dl, ny = dx0 / dl;
-        ctx.strokeStyle = 'rgba(255,40,30,0.85)'; ctx.lineWidth = Math.max(1.5, r * 0.25);
+        ctx.strokeStyle = cn ? 'rgba(255,255,255,0.9)' : 'rgba(255,40,30,0.85)'; ctx.lineWidth = Math.max(1.5, r * 0.25);
         for (let k = -2; k <= 2; k++) { const off = k * r * 0.7 + Math.sin(simT * 40 + k) * r * 0.3, len = r * (3 + (2 - Math.abs(k)) * 1.6); ctx.beginPath(); ctx.moveTo(L0[0] + nx * off - dx0 / dl * r, L0[1] + ny * off - dy0 / dl * r); ctx.lineTo(L0[0] + nx * off - dx0 / dl * (r + len), L0[1] + ny * off - dy0 / dl * (r + len)); ctx.stroke(); }
-        if (age < 0.25) { const u = age / 0.25, Q = P[0], R0 = r * (1.5 + u * 6); ctx.globalAlpha = 1 - u; ctx.strokeStyle = kaku ? '#ffc020' : '#ff3020'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(Q[0], Q[1], R0, R0 * 0.45, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+        if (age < 0.25) { const u = age / 0.25, Q = P[0], R0 = r * (1.5 + u * 6); ctx.globalAlpha = 1 - u; ctx.strokeStyle = cn ? '#dc052d' : kaku ? '#ffc020' : '#ff3020'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(Q[0], Q[1], R0, R0 * 0.45, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
         if (kaku) {   // 覚醒：帯の大きさは同じのまま、芯に細い金色の筋が通り、火の粉が散る
           const m2 = Math.min(P.length, 9);
           for (let k = 1; k < m2; k++) { const a = 1 - k / m2, A = P[P.length - k], B2 = P[P.length - k - 1] || A; ctx.strokeStyle = `rgba(255,${225 + 30 * a | 0},${100 + 110 * a | 0},${0.9 * a})`; ctx.lineWidth = r * (0.2 + 0.35 * a); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B2[0], B2[1]); ctx.stroke(); }
@@ -2430,7 +2430,7 @@
       if (simT > sh.endT + 0.12) return null;   // 版1344：止められた・外れた・決まったら、シュートのエフェクトはすぐ消す（余韻を残さない）
       if (sh.sk === undefined) { let sk = null, dsh = false; for (const a of actsOf[sh.i] || []) if (a.a === 'skill' && SHOT_SKILL.has(a.k) && a.t <= sh.t + 0.2 && a.t > sh.t - (a.k === 'powerMid' || a.k === 'nearPost' || a.k === 'superLong' ? 2.5 : 0.3)) { if (a.k !== 'dribbleShot') sk = a.k; }
         if (sh.chip) sk = 'lob'; if (sh.knuckle) sk = 'knuckle'; { const ta = (actsOf[sh.i] || []).find((a) => (a.a === 'thb' || a.a === 'nsm' || a.a === 'ansh' || a.a === 'lhd') && Math.abs(a.t - sh.t) < 0.3); if (ta) sk = ta.a === 'thb' ? 'thunder' : ta.a === 'ansh' ? 'angelsh' : ta.a === 'lhd' ? 'latehd' : 'powerMid'; } sh.sk = sk;   /* 版1359：ライトニングショット・ノンストップミドルにも、強烈ミドルの太い弾道 */
-        { const ga = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && a.k === 'guren' && Math.abs(a.t - sh.t) < 0.35); sh.guren = ga ? ga.lv || 1 : 0; }
+        { const ga = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && a.k === 'guren' && Math.abs(a.t - sh.t) < 0.35); sh.guren = ga ? ga.lv || 1 : 0; sh.gsk = ga ? ga.sk || null : null; }
         { const ra = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && a.k === 'rocket' && Math.abs(a.t - sh.t) < 0.45); sh.rocket = ra ? (ra.nm === 'ロケットナックル' ? 2 : 1) : 0;
           if (!sh.rocket) { const ya = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && ((a.k === 'royal' && a.nm === 'ロイヤルミドル') || (a.k === 'pinpoint' && a.nm === 'ピンポイントFK')) && Math.abs(a.t - sh.t) < 0.7); if (ya) sh.rocket = ya.k === 'royal' ? 3 : 4; } } }   // 版1343：ロイヤルミドル（紫の光の尾）・ピンポイントFK（赤と金の尾）   // 紅蓮の牙：赤い風   // 版1338：ロケット（ショット・ナックル・スカイロケットの頭）：白く光る噴射の尾
       return sh; }
@@ -3626,7 +3626,7 @@
       { const LU = actsOf[i]; let gU = false, gR = false; if (LU) for (let k = LU.length - 1; k >= 0; k--) { const a = LU[k]; if (a.t > simT) continue; if (simT - a.t > 10) break;
           if (a.a === 'upoff') gU = true;
           if (!gU && (a.a === 'aopull' || a.a === 'uzpull' || a.a === 'mdpull') && simT - a.t < a.d && st.players[a.to]) { gU = true; const tp = st.players[a.to], m = proj(tp.x, tp.y); tactFx.push(['upull', q.x, q.y, m.x, m.y, a.a === 'aopull' ? '42,140,255' : a.a === 'mdpull' ? '40,220,120' : '255,115,0', r.px || q.s * 2.6, (simT - a.t) / a.d]); }
-          if (!gR && (a.a === 'aorun' || a.a === 'uzrun') && simT - a.t < a.d && st.owner !== i) { gR = true; tactFx.push(['urun', q.x, q.y, a.a === 'aorun' ? '42,140,255' : '255,115,0', r.px || q.s * 2.6, (simT - a.t) / a.d]); } } }
+          if (!gR && (a.a === 'aorun' || a.a === 'uzrun') && simT - a.t < a.d && st.owner !== i) { gR = true; tactFx.push(['urun', q.x, q.y, a.sk && D.UNIQ[a.sk] && D.UNIQ[a.sk].col ? D.UNIQ[a.sk].col : a.a === 'aorun' ? '42,140,255' : '255,115,0', r.px || q.s * 2.6, (simT - a.t) / a.d]); } } }
       // 蒼の王座（くもい）：縦パスが出た瞬間に青い光が弾け、キープ中は足もとに青い王座の輪。裏へのスルーパスは青い光の尾
       { const LA = actsOf[i]; let gF = false, gA = false, gT = false; if (LA) for (let k = LA.length - 1; k >= 0; k--) { const a = LA[k]; if (a.t > simT) continue; if (simT - a.t > 6) break;
           if (!gF && a.a === 'aoflash' && simT - a.t < a.d) { gF = true; tactFx.push(['aoflash', q.x, q.y, r.top, r.px || q.s * 2.6, (simT - a.t) / a.d, a.lv || 1]); }
