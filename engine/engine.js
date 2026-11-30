@@ -762,6 +762,7 @@
     const ppInv = (p) => (p.foot === 'L') === ((p.y - GOAL_Y) * sgn(p.team) > 0);
     const ppDepth = (p) => (ppInv(p) ? (globalThis.__Kppd2 ?? 48) : 40), ppWide = (p) => (ppInv(p) ? (globalThis.__Kppw2 ?? 7) : 11);
     const oneV1 = (p, far) => { if (p.gk) return false; const gx = fx(p.team, L), dG = hyp(gx - p.x, GOAL_Y - p.y); if (dG > (far ? 38 : 22) || Math.abs(p.y - GOAL_Y) > (far ? 16 : 13)) return false; const ux = (gx - p.x) / dG, uy = (GOAL_Y - p.y) / dG; return !opps(p).some((o) => { if (o.gk || o.off) return false; const t9 = (o.x - p.x) * ux + (o.y - p.y) * uy; if (t9 < -1 || t9 > dG) return false; return Math.abs((o.x - p.x) * uy - (o.y - p.y) * ux) < 4 + t9 * 0.15 || hyp(o.x - p.x, o.y - p.y) < 2.5; }); };   // 版1391：GKと1対1（ゴールへの道に相手がいない）
+    const setOff = (p, q) => { const b = S.ball, oL = offsideLine(p.team); b.offside = !!q && !q.off && fx(p.team, q.x) > oL + 0.3 && fx(p.team, q.x) > fx(p.team, p.x) && fx(p.team, q.x) > L / 2; if (q) { b.offX = q.x; b.offY = q.y; } b.passT = S.t; b.offLineX = fx(p.team, Math.max(oL, fx(p.team, p.x))); };   // 版1397：ヘディングのパス・GKのスロー・FKの放り込みにも、オフサイドを付ける
     const dd0 = (p, q) => hyp(q.x - p.x, q.y - p.y);
     const fwd0 = (p, tx) => fx(p.team, tx) > fx(p.team, p.x) + 4;
     const tkFree = (p) => (p.uniq === 'croqueta' && fx(p.team, p.x) > L * 0.3) || (p.uniq === 'zerog' && uOn(p, 'zerog') && fx(p.team, p.x) > L / 2 - 10);   // 版1391：ルナは、ゼログラビティ中は仕掛け、それ以外はティキタカの正確なパス回しにも入る   // 版1389：ティキタカ中でも、相手陣のイニエスト・ルナは自由に仕掛ける（崩すのは2人）
@@ -3222,7 +3223,7 @@
         if ((globalThis.__Kpkt ?? 1) && (p.wantShot || 0) > S.t && dGoal < 20) v += 2.0;   // 版962：折り返しを受けたら、そのまま打つ
         if (bTy(p, 'ストライカー')) v += 0.4;   // 版906：ストライカーは打てる所では迷わず打つ
         if (p.uniq === 'trivela' && p.dt >= 2 && !(p.uCd > S.t) && dGoal > 19 && dGoal < 30 && Math.abs(p.y - GOAL_Y) < 16) v += globalThis.__Ktvsh ?? 1.2;   // 版1319：トリベーラ・ミドル：遠めからでも、外へ逃げて曲がるシュートを狙う
-        if (uOn(p, 'zerog')) v += dGoal < (globalThis.__Kzg5d ?? 19) ? (globalThis.__Kzg5 ?? 2.0) : dGoal > 22 ? (p.zgSharp && dGoal < (globalThis.__Kzscr ?? 33) && Math.abs(p.y - GOAL_Y) < 14 ? (globalThis.__Kzsc1 ?? 0.6) : -1.0) : 0;   // 遠くからは打たず、運んでゴール前で決める   // 版1315：ゼログラビティ：ゴール前で前を向いたら、自分で決めにいく
+        if (uOn(p, 'zerog')) v += dGoal < (globalThis.__Kzg5d ?? 19) ? (globalThis.__Kzg5 ?? 2.0) : dGoal > 22 ? (p.zgSharp && dGoal < (globalThis.__Kzscr ?? 34) && Math.abs(p.y - GOAL_Y) < 18 ? (globalThis.__Kzsc1 ?? 2) : -1.0) : 0;   // 遠くからは打たず、運んでゴール前で決める   // 版1315：ゼログラビティ：ゴール前で前を向いたら、自分で決めにいく
         { const tg = foes.find((o) => o.gk && o.uniq === 'titan' && !o.off && o.dt >= 1); if (tg && dGoal < 20 && ttOn(tg, p)) v -= (globalThis.__Ktth ?? 0) * uP(tg); }   /* 版1340：打つのはためらわない（打っても外れやすいだけ） */   // 版1315：タイタンプレッシャー：ゴール前で、打つのをためらう
         opts.push({ kind: 'shot', v });
       }
@@ -5902,7 +5903,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       // シュート技：場面ごとに出せるものから選ぶ（ボレー等の「来た球に合わせる技」は how で指定）
       const ctx = shotCtx(p), can = S.pk ? new Set() : S.fkDirect ? new Set(p.sk.has('fk') ? ['knuckle', 'driveShot', 'controlShot'].filter((k) => p.sk.has(k)) : []) : shotSkillsFor(p, ctx);
       if (S.fkDirect && p.uniq === 'rocket' && p.dt >= 1) { can.clear(); can.add('knuckle'); } if (S.fkDirect && p.uniq === 'pinpoint' && p.dt >= 3) { can.clear(); }   /* 版1341：ピンポイントFKは、FKの名手の蹴り方（壁の上を巻いて落とす） */ if (S.fkDirect && p.uniq === 'zerog' && p.dt >= 1) { can.clear(); can.add('sharpCurve'); }   /* 版1335：ルナの直接FKはシャープカーブ */   // 版1330：スカイロケットは無回転、ピンポイントライトは巻くFK   // FKマイスターは、持っているシュート技（無回転・ドライブ・コントロール）を直接FKでも使える
-      { const dg0 = hyp(gx - p.x, GOAL_Y - p.y); if (p.zgSharp && !S.pk && dg0 > 16 && dg0 < (globalThis.__Kzscd ?? 36) && (p.y < GOAL_Y ? -1 : 1) * (Math.sign(gx - p.x) || 1) * (p.foot === 'L' ? 1 : -1) > 0 && (S.fkDirect || !(globalThis.__Kzsb ?? 1) || (() => { const fdx = gx - p.x, fdy = GOAL_Y - p.y, fl = hyp(fdx, fdy) || 1, bx = S.ball.x - p.x, by = S.ball.y - p.y; return (bx * fdy / fl - by * fdx / fl) * (p.foot === 'L' ? 1 : -1) > -0.05; })())) can.add('sharpCurve');   /* 版1341：ボールが利き足（左）の側にある時だけ */ /* 版1322：シャープカーブは利き足（ルナは左足）で巻ける側からだけ */ if (p.uniq === 'trivela' && p.dt >= 2 && !S.pk && (!S.fkDirect || p.dt >= 3) && dg0 > 17 && dg0 < 37 && !(p.uCd > S.t)) can.add('trivelaShot'); }   // 版1318：シャープカーブ（ルナ1凸）：PAの外から、曲げながら落とす
+      { const dg0 = hyp(gx - p.x, GOAL_Y - p.y); if (p.zgSharp && !S.pk && dg0 > 16 && dg0 < (globalThis.__Kzscd ?? 36) && ((!S.fkDirect && (globalThis.__Kzsany ?? 1)) || (p.y < GOAL_Y ? -1 : 1) * (Math.sign(gx - p.x) || 1) * (p.foot === 'L' ? 1 : -1) > 0) && (S.fkDirect || (globalThis.__Kzsany ?? 1) || !(globalThis.__Kzsb ?? 1) || (() => { const fdx = gx - p.x, fdy = GOAL_Y - p.y, fl = hyp(fdx, fdy) || 1, bx = S.ball.x - p.x, by = S.ball.y - p.y; return (bx * fdy / fl - by * fdx / fl) * (p.foot === 'L' ? 1 : -1) > -0.05; })())) can.add('sharpCurve');   /* 版1341：ボールが利き足（左）の側にある時だけ */ /* 版1322：シャープカーブは利き足（ルナは左足）で巻ける側からだけ */ if (p.uniq === 'trivela' && p.dt >= 2 && !S.pk && (!S.fkDirect || p.dt >= 3) && dg0 > 17 && dg0 < 37 && !(p.uCd > S.t)) can.add('trivelaShot'); }   // 版1318：シャープカーブ（ルナ1凸）：PAの外から、曲げながら落とす
       if ((p.uniq === 'royal' || p.uniq === 'acro' || p.uniq === 'rocket') && how === 'volley') can.add('volley');  if ((p.uniq === 'acro' || p.uniq === 'rocket') && how === 'bicycle') can.add('bicycle');   // 版1328：ジダールのボレー
       let skill = how && can.has(how) && !(!charged && (p.skLock || 0) > S.t) ? how : null;
       if (!skill && !charged && can.has('sharpCurve') && fx(p.team, p.x) < L - 16.5) skill = 'sharpCurve';   // 版1320：シャープカーブ（ルナ1凸）：PAの手前から打つシュートは、全部シャープカーブ（ファーへ）
@@ -6117,7 +6118,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
     function gkFeet(p) {
       if (p.rollKick) { const rk = p.rollKick, q = rk.q >= 0 ? P[rk.q] : null;
         if (S.t < rk.at && fx(p.team, p.x) < 14.5 && nearestOpp(p, p.x, p.y).d > 6) { S.dribbleMode = 'carry'; S.dribbleDir = [sgn(p.team), 0]; S.decision = 0.1; return true; }   // 転がしながら前へ
-        p.rollKick = null; p.recvT = S.t - 3; if (q && !q.off) { act(p, 'gkplay', 1.0, { k: 'gkClear' }); kick(p, q.x + sgn(p.team) * 2, q.y, 'pass', 'high', { landFrac: 0.95 }); const b = S.ball; b.intended = q.idx; b.offside = false; return true; } }
+        p.rollKick = null; p.recvT = S.t - 3; if (q && !q.off) { act(p, 'gkplay', 1.0, { k: 'gkClear' }); kick(p, q.x + sgn(p.team) * 2, q.y, 'pass', 'high', { landFrac: 0.95 }); const b = S.ball; b.intended = q.idx; setOff(p, q); return true; } }
       const press = nearestOpp(p, p.x, p.y).d, held = S.t - (p.recvT ?? S.t), from = p.bpFromY ?? null;
       const freeOf = (m) => nearestOpp(m, m.x, m.y).d, fwd = (m) => fx(p.team, m.x);
       const mts = mates(p).filter((m) => !m.gk && !m.off);
@@ -6140,7 +6141,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       }
       if (tgt) { act(p, 'gkplay', 1.0, { k: 'gkClear' }); kick(p, tgt.x + sgn(p.team) * 1.5, tgt.y, 'pass', 'high', { landFrac: 0.97 }); b0(tgt); if (globalThis.__scnLog) globalThis.__scnLog.push(['gkTarget', +S.t.toFixed(1), p.team]); return true; }
       return false;
-      function b0(q) { const b = S.ball; b.intended = q.idx; b.offside = false; }
+      function b0(q) { const b = S.ball; b.intended = q.idx; setOff(p, q); }
     }
     // 版877：安全に外へ蹴り出す（プレーを切る）のは、落ち着き（テクニック・判断・メンタル）が足りない選手が、本当に詰められた時だけ。D1級（平均75以上）はしない
     function outK(p) { const c = (p.technique + p.vision + p.mental) / 3; return clamp((75 - c) / 20, 0, 1); }
@@ -6260,7 +6261,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
         kick(p, tx, ty, 'pass', 'drive', { landFrac: 0.62 });
         b.vz = Math.min(b.vz, 5.2); b.bs = -0.2;
         }
-        b.intended = q.idx; b.offside = false; q.run = Math.max(q.run, 3); b.lpU = ura ? 1 : 0;   // 版1227：裏へ蹴ったか
+        b.intended = q.idx; setOff(p, q); q.run = Math.max(q.run, 3); b.lpU = ura ? 1 : 0;   // 版1227：裏へ蹴ったか
         if (ura && (globalThis.__Klpt ?? 1)) for (const o of opps(p)) if (!o.off && !o.gk && Math.abs(fx(p.team, o.x) - offL) < 12) o.lpTurn = S.t + clamp((globalThis.__Klpt ?? 1) * (0.9 - (o.defense || 50) * 0.006), 0.15, 0.7);   // 版1228：DFラインの裏（背中側）へ蹴られると、相手DFは体の向きを変えてから走り出す（守備が高いほど早い）
         act(p, 'skill', 1.3, { k: 'lowPunt', u: ura ? 1 : 0 });
         if (globalThis.__lpDbg) globalThis.__lpDbg.push({ t: S.t, q: q.idx, tx, ty, ura, gx: p.x, offL: fx(p.team, offL) });
@@ -6276,7 +6277,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       } else {
         // パント：カウンターは低い弾道で速く、通常は高く蹴って競らせる
         kick(p, q.x + sgn(p.team) * 3, q.y, 'pass', how === 'punt' ? 'drive' : 'high', { landFrac: 0.95 });
-        b.intended = q.idx; b.offside = false;
+        b.intended = q.idx; setOff(p, q);
       }
       stats[p.team].passes++; S.lastPass[p.team] = { from: p.idx, t: S.t };
     }
@@ -7171,7 +7172,8 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
         if (p.dt >= 3 && S.t * CLOCK_SCALE / 60 >= 75 && dGoal < 26) { if (!((p.cqBsT || 0) > S.t - 15)) { p.cqBsT = S.t; uBn(p, 'croqueta', 'ウイニングショット', 1.8); } } if (p.dt >= 3 && S.t * CLOCK_SCALE / 60 >= 75 && dGoal < 26) for (const o of opts) { if (o.kind === 'pass') o.w *= 0.15; else if (o.kind === 'shot') o.w *= 4; }   // 大舞台：自分で決めに行く
       }
       if (p.uniq === 'rocket' && !p.gk && dGoal < (globalThis.__Krkeg ?? 30) && Math.abs(p.y - GOAL_Y) < 20 && !S.setPiece) for (const o of opts) { if (o.kind === 'pass') o.w *= globalThis.__Krkep ?? 0.02; else if (o.kind === 'shot') o.w *= globalThis.__Krkes ?? 4; }   // 版1381：クリスティオは、バイタルエリアに入ったら自分で決めることしか考えない
-      if (p.uniq === 'zerog' && (uOn(p, 'zerog') || p.uniqLv >= 3)) for (const o of opts) if (o.kind === 'shot') o.w *= dGoal > 22 ? (p.zgSharp && dGoal < (globalThis.__Kzscr ?? 33) && Math.abs(p.y - GOAL_Y) < 14 ? (globalThis.__Kzsc2 ?? 0.8) : (globalThis.__Kzg6 ?? 0.04)) : dGoal < 20 ? (globalThis.__Kzg7 ?? 0) : 1.6;   /* 版1342：ルナは圧倒的：ゴール前では早まって打たず、もう一歩運んで（GKまでかわして）決める */   // 版1315：ゼログラビティ：遠くからは打たず、ゴール前まで運んで決める
+      if (p.uniq === 'zerog' && p.zgSharp && dGoal > 22 && dGoal < 34 && Math.abs(p.y - GOAL_Y) < 18 && !S.setPiece) for (const o of opts) if (o.kind === 'pass') o.w *= globalThis.__Kzsp ?? 0.4;   // 版1397：シャープカーブのレンジでは、アシストばかりにせず自分でも打つ
+      if (p.uniq === 'zerog' && (uOn(p, 'zerog') || p.uniqLv >= 3)) for (const o of opts) if (o.kind === 'shot') o.w *= dGoal > 22 ? (p.zgSharp && dGoal < (globalThis.__Kzscr ?? 34) && Math.abs(p.y - GOAL_Y) < 18 ? (globalThis.__Kzsc2 ?? 3) : (globalThis.__Kzg6 ?? 0.04)) : dGoal < 20 ? (globalThis.__Kzg7 ?? 0) : 1.6;   /* 版1342：ルナは圧倒的：ゴール前では早まって打たず、もう一歩運んで（GKまでかわして）決める */   // 版1315：ゼログラビティ：遠くからは打たず、ゴール前まで運んで決める
       { const c = condLv(p.team) || (p.uniq === 'minato' && !(p.uCd > S.t) && !(p.cdRem > 0) && !S.setPiece && xf > 22 ? (p.uniqLv >= 2 ? 2 : 1) : 0);   // 合図の1本（おおかわ）も、ショートパスから
         if (c && !p.gk && !uOn(p, 'shiden') && dGoal > 25) for (const o of opts) {   // 港の指揮者：テンポよくつなぐ（空いた味方へ。囲まれる前に離す）
           if (o.kind === 'pass') {   // 基本はショートパスでつなぐ。ロングボールは「この1本でGKと1対1」の時だけ
@@ -7559,7 +7561,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
         const tgt = fw[R.int(fw.length)] || mates(p)[9];
         const tx = clamp(tgt.x + sgn(p.team) * 4, 1, L - 1);
         { const [ax, ay] = p.gk ? [tx, tgt.y + R.gauss() * 4] : clearAim(p, tx, tgt.y + R.gauss() * 4); kick(p, ax, ay, 'pass', p.gk ? 'high' : 'clear', { landFrac: p.gk ? 0.95 : R.range(0.75, 1.0) }); }
-        b.intended = tgt.idx; b.offside = false;
+        b.intended = tgt.idx; setOff(p, tgt);
         stats[p.team].passes++;
         S.lastPass[p.team] = { from: p.idx, t: S.t };
       } else {
@@ -7976,7 +7978,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
           const tgt = fwds.reduce((best, m) => (Math.abs(fx(tk.team, m.x) - fx(tk.team, tk.x) - dist0) < Math.abs(fx(tk.team, best.x) - fx(tk.team, tk.x) - dist0) ? m : best), fwds[0]);
           const dist = Math.min(dist0, fx(tk.team, tgt.x) - fx(tk.team, tk.x) + 3), tx = clamp(tk.x + sgn(tk.team) * dist, 5, L - 5), ty = clamp(tgt.y + R.gauss() * 4, 6, W - 6);
           kick(tk, tx, ty, 'pass', 'high', { landFrac: 1, gkLong: true });
-          S.ball.intended = tgt.idx; S.ball.offside = false; stats[tk.team].passes++;
+          S.ball.intended = tgt.idx; setOff(tk, tgt); stats[tk.team].passes++;
           S.lastPass[tk.team] = { from: tk.idx, t: S.t };
         } else if (r.type === 'goalkick' && R.next() < 0.75) {
           // ゴールキック：キック力があるほど遠くへ
@@ -9150,7 +9152,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
         const ihT = p.uniq === 'lastmin' ? mates(p).filter((m) => m !== p && !m.gk && !m.off && fx(p.team, m.x) > fx(p.team, p.x) + 8 && hyp(m.x - p.x, m.y - p.y) > 15 && hyp(m.x - p.x, m.y - p.y) < 38 && nearestOpp(m, m.x, m.y).d > 4.5).sort((a, c) => nearestOpp(c, c.x, c.y).d - nearestOpp(a, a.x, a.y).d)[0] : null;
         if (ihT) {   /* 版1341：アイアンヘッド：大きくはね返すだけでなく、前の空いた味方の足もとへ正確に頭で送る */
           const dx = ihT.x - b.x, dy = ihT.y - b.y, d = hyp(dx, dy) || 1, vz = R.range(6.5, 8), tF = (vz + Math.sqrt(vz * vz + 2 * 9.8 * Math.max(0.1, b.z))) / 9.8, v = d / tF * 1.08;
-          Object.assign(b, base, { kind: 'pass', vx: (dx / d) * v, vy: (dy / d) * v, vz, intended: ihT.idx, style: 'head', uSafe: 0.8 }); stats[p.team].passes++; S.lastPass[p.team] = { from: p.idx, t: S.t };
+          Object.assign(b, base, { kind: 'pass', vx: (dx / d) * v, vy: (dy / d) * v, vz, intended: ihT.idx, style: 'head', uSafe: 0.8 }); setOff(p, ihT); stats[p.team].passes++; S.lastPass[p.team] = { from: p.idx, t: S.t };
         } else {
         const a = Math.atan2((GOAL_Y - p.y) * 0.012, sgn(p.team)) + R.gauss() * 0.4, v = (11 + p.physical * 0.06) * (p.uniq === 'lastmin' ? 1.55 : 1);   // 版845：外へ出さないよう、少し内側（前）へ   // 版1341：アイアンヘッドは、はるか遠くへはね返す
         Object.assign(b, base, { kind: 'loose', vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: p.uniq === 'lastmin' ? R.range(7, 9) : R.range(4.5, 7), style: 'head' }); }
@@ -9160,7 +9162,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
         if (tg) {
           // 頭で落とす：味方の足元へ低く（ヘディングの応酬にならないように）
           const dx = tg.m.x - b.x, dy = tg.m.y - b.y, d = hyp(dx, dy), v = 6 + d * 0.45;
-          Object.assign(b, base, { kind: 'pass', vx: (dx / d) * v, vy: (dy / d) * v, vz: 0.3 + d * 0.02, intended: tg.m.idx, style: 'head' });
+          Object.assign(b, base, { kind: 'pass', vx: (dx / d) * v, vy: (dy / d) * v, vz: 0.3 + d * 0.02, intended: tg.m.idx, style: 'head' }); setOff(p, tg.m);
           stats[p.team].passes++; S.lastPass[p.team] = { from: p.idx, t: S.t };
           if (R.next() < 0.75) pgGo(p, tg.m);   // 頭で落としたFW：落とした後、もう一度裏へ／開いて受け直す
         } else {
