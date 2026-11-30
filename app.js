@@ -3998,7 +3998,7 @@
         for (const sd of [-1, 1]) { const gx = x + sd * off; ctx.fillStyle = `rgba(108,127,156,${0.9 * al})`; ctx.fillRect(gx - px * 0.9, y - hgt, px * 1.8, hgt); ctx.fillStyle = `rgba(210,222,240,${0.8 * al})`; ctx.fillRect(gx - px * 0.9, y - hgt, px * 0.6, hgt); }
         if (k0 >= 1) { ctx.fillStyle = `rgba(108,127,156,${0.9 * al})`; ctx.fillRect(x - off - px, y - hgt - px * 1.6, off * 2 + px * 2, px * 1.6); ctx.strokeStyle = `rgba(230,238,250,${al})`; ctx.lineWidth = Math.max(1.5, px * 0.5); ctx.strokeRect(x - off - px, y - hgt - px * 1.6, off * 2 + px * 2, px * 1.6); }
         ctx.strokeStyle = `rgba(108,127,156,${0.8 * al})`; ctx.lineWidth = Math.max(2, px * 0.8); ctx.beginPath(); ctx.ellipse(x, y, off, px * 2.4, 0, 0, 7); ctx.stroke(); ctx.restore();
-      } else if (f[0] === 'whlock') {   // 版1419：ボールハンター（パリーニャ）の発動：緑の照準が回りながら縮んで、獲物を捉える
+      } else if (f[0] === 'whlock') {   // 版1419：ボールハンター（ヴェイラ）の発動：緑の照準が回りながら縮んで、獲物を捉える
         const [, x, y, px1, u] = f, px = Math.max(2.6, px1) * 2, al = u < 0.75 ? 1 : (1 - u) / 0.25, rr = px * (9 - 5 * Math.min(1, u / 0.35)), cy = y - px * 4.5, rot = u * 5;
         ctx.save(); ctx.strokeStyle = `rgba(30,170,90,${0.9 * al})`; ctx.lineWidth = Math.max(2, px * 0.6); ctx.beginPath(); ctx.arc(x, cy, rr, 0, 7); ctx.stroke();
         ctx.strokeStyle = `rgba(220,255,230,${al})`; ctx.lineWidth = Math.max(2, px * 0.5);
