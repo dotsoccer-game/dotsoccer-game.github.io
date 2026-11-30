@@ -1018,11 +1018,12 @@
       if (k === 'sutemi') { p.uChase = { until: p.uOn, mode: 'ball' }; p.sutemiBall = S.t + ((globalThis.__Ksut2 ?? 1) ? Math.max(4, (p.uOn || S.t) - S.t + 1) : 3); }   // 版1219：ボールに触るまで（最大で吹き出しが消えて1秒後まで）
     }
     // 競り合い（q がボールを奪いにいく、own が持っている）の有利・不利
+    function tkImm(own) { return !!own && !own.gk && (globalThis.__Ktki ?? 1) && T[own.team].players.some((m) => m.uniq === 'tikitaka' && !m.off); }   // 版1422：ティキタカを司る選手（シャビエル）がいるチームは、個人へのプレスの固有スキルをいなせる（ポゼッション）
     function uDuel(q, own) {
       if (globalThis.__mdFix != null) for (const t of T) if (t.players.some((m) => m.uniq === 'midori')) t.mdStack = globalThis.__mdFix;
       let a = 0;
       if ((q.sw5 || -9) > S.t - 0.5) a += 0.22;   // 5バックの真ん中のスイーパー：抜けてきた相手を最後に止める
-      if (q.uniq && q.uOn > S.t) {
+      if (q.uniq && q.uOn > S.t && !tkImm(own)) {   /* 版1422：ティキタカ中のチームには、個人へのプレスの固有スキルは効かない（いなす） */
         if (q.uniq === 'matsuri') a += (0.55 + Math.max(0, q.physical - own.physical) * 0.006 + (S.t - (own.recvT || -9) < 0.7 ? 0.25 : 0)) * uP(q) * mtF(q);   // 受けた瞬間に背中から体をぶつけて、トラップを乱す
         if (q.uniq === 'tetsurou') a += (q.uniqLv >= 2 ? 0.85 : 0.75) * uP(q);   // 鉄狼の関所：体ごとぶつかって奪い切る
         if (q.uniq === 'miyabi') a += 0.35 * uP(q);   // 雅の後始末：抜けてきた相手を、体を入れて確実に止める
@@ -1059,9 +1060,10 @@
       if ((own.tactBuff || 0) > S.t) a += own.tactLv >= 2 ? 0.15 : 0.1;   // 指揮の余韻
       { const k = mdK(own); if (k) a += Math.min(0.3, 0.08 * k); }   /* 版452 翠の起点の積み重ね：前を向いて仕掛けやすい */
       if (uOn(own, 'shiden')) a += 0.7 * uP(own) + (own.uniq === 'zerog' ? (globalThis.__Kzg2 ?? 0.35) : 0);   // 紫電の遊戯：屈指のDFでも手を焼く（版1315：ゼログラビティはさらに上）
+      if (!tkImm(own)) {   // 版1422：ティキタカ中は、影縫い・祭り太鼓の壁・鉄狼の関所も効かない
       if (opps(own).some((o) => (o.kgT === own.idx || o.mark === own.idx) && uOn(o, 'kagenui'))) a -= 0.45;
       if (uOn(q, 'matsuri')) a -= 0.45 * mtF(q);   // ドン！と体を当てて、抜かせない
-      if (uOn(q, 'tetsurou')) a -= 0.6;   // 鉄狼の関所：ドリブルの技がほとんど通じない
+      if (uOn(q, 'tetsurou')) a -= 0.6; }   // 鉄狼の関所：ドリブルの技がほとんど通じない
       if (q.uniq === 'lastmin' && fx(q.team, q.x) < L * (globalThis.__Klmz ?? 0.6)) a -= globalThis.__Klmb ?? 0.6;   // 版1315：ラストミニッツヘッダー：自陣では1対1で抜かせない
       if (Math.abs(own.y - GOAL_Y) < 15) a -= 0.16 * aura(q, 'shield', true);
       return a;
@@ -7232,6 +7234,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       if (p.uniq === 'rocket' && !p.gk && dGoal < (globalThis.__Krkeg ?? 30) && Math.abs(p.y - GOAL_Y) < 20 && !S.setPiece) for (const o of opts) { if (o.kind === 'pass') o.w *= globalThis.__Krkep ?? 0.02; else if (o.kind === 'shot') o.w *= globalThis.__Krkes ?? 4; }   // 版1381：クリスティオは、バイタルエリアに入ったら自分で決めることしか考えない
       if ((globalThis.__Ktkl ?? 1) && tkOn(p.team) && !S.setPiece && !(p.uniq === 'zerog' || p.uniq === 'croqueta' || xf > L - 45) && opts.some((o) => o.kind === 'pass' && (o.danger ?? 1) < 1.6 && (o.d ?? 99) < 28)) for (const o of opts) { if (o.kind === 'clear') o.w *= 0.005; else if (o.kind === 'pass' && ((o.d ?? (o.q ? hyp(o.q.x - p.x, o.q.y - p.y) : 30)) > 28 || o.chip) && !(o.through && (o.danger ?? 1) < 0.5)) o.w *= 0.02; }   // 版1414：ティキタカ中は、ロングボール・クリアをしない（短くつなぐ）
       if ((globalThis.__Kuzw ?? 1) && !p.gk && !S.setPiece) for (const o of opts) if (o.kind === 'pass' && o.q) { const q = o.q; if (uOn(q, 'uzushio') && q !== p) { const one = !opps(q).some((o2) => !o2.gk && !o2.off && fx(q.team, o2.x) > fx(q.team, q.x) - 1 && hyp(o2.x - q.x, o2.y - q.y) < 7); if (!one) o.w *= globalThis.__Kuzw1 ?? 0.08; } else if (((q.uzFwT || 0) > S.t || (q.uzT || 0) > S.t) && (o.danger ?? 1) < 1.6) o.w *= globalThis.__Kuzw2 ?? 3; }   // 版1412：囮（渦潮の囮・ラウムドイター）が引きつけている間は、囮ではなく、空いた所へ走り込む相方へ出す（こちらの判断の道筋には入っていなかった）
+      if (tkImm(p) && p.uniq !== 'zerog' && p.uniq !== 'croqueta' && !S.setPiece && opps(p).some((o) => !o.off && !o.gk && hyp(o.x - p.x, o.y - p.y) < (globalThis.__Ktkpr2 ?? 2.6) && (tkOn(p.team) || (o.uniq && o.uOn > S.t)))) for (const o of opts) o.w *= o.kind === 'pass' ? (globalThis.__Ktkpw ?? 1.6) : (globalThis.__Ktkpd ?? 0.2);   // 版1422：ティキタカ中に寄せられたら、持ちこたえず、すぐはたいていなす
       if (p.uniq === 'rocket' && (p.rkTurn || 0) > S.t && !S.setPiece) for (const o of opts) if (o.kind === 'pass' && o.q && fx(p.team, o.q.x) < fx(p.team, p.x) + 3) o.w *= globalThis.__Krkt ?? 0.08;   // 版1420：胸で収めたクリスティオは、後ろへ戻さず前を向く
       if (p.uniq === 'zerog' && zgZone(p) && dGoal > 22 && !S.setPiece) for (const o of opts) if (o.kind === 'pass') o.w *= globalThis.__Kzsp ?? 0.4;   // 版1397：シャープカーブのレンジでは、アシストばかりにせず自分でも打つ
       if (p.uniq === 'zerog' && (uOn(p, 'zerog') || p.uniqLv >= 3)) for (const o of opts) if (o.kind === 'shot') o.w *= zgZone(p) && dGoal > 22 ? (globalThis.__Kzsc2 ?? 3) : dGoal > 22 ? (globalThis.__Kzg6 ?? 0.04) : dGoal < 20 ? (globalThis.__Kzg7 ?? 0.6) : 1.6;   /* 版1342：ルナは圧倒的：ゴール前では早まって打たず、もう一歩運んで（GKまでかわして）決める */   // 版1315：ゼログラビティ：遠くからは打たず、ゴール前まで運んで決める
@@ -9663,7 +9666,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
             if ((uOn(q, 'miyabi') || q.mybStay) && d < 3.8 && R.next() < 0.3) { slideTackle(q, own); return; }
             if (q.uniq === 'kinshachi' && fx(q.team, own.x) < 34 && fx(q.team, q.x) < fx(q.team, own.x) + 0.5 && d < 3.6 && R.next() < 0.3) { slideTackle(q, own); return; }   /* ゴール側（前・横）からだけ。後ろからは滑らない */   // 金鯱の心臓：ゴール前では、最後はスライディングで止めに行く   // 雅の後始末：届くなら滑り込んででも止める
             // スライディング（覚えている選手だけ）：少し離れた所から滑り込む
-            if (q.dsk === 'wolfhunt' && q.dt >= 2 && !own.gk && fx(q.team, own.x) < L * 0.5 && d > 1.8 && d < (globalThis.__Kwhsd ?? 7) && lmReach(q, own, d) && !((q.whSlT || 0) > S.t - 6) && R.next() < (globalThis.__Kwhs ?? 0.35)) { q.whSlT = S.t; uBn(q, 'tetsurou', 'スライディングハント', 1.6); q.lmSlide = S.t; slideTackle(q, own); return; }   // 版1418：スライディングハント（ヴェイラ2凸）
+            if (q.dsk === 'wolfhunt' && q.dt >= 2 && !own.gk && !tkImm(own) && fx(q.team, own.x) < L * 0.5 && d > 1.8 && d < (globalThis.__Kwhsd ?? 7) && lmReach(q, own, d) && !((q.whSlT || 0) > S.t - 6) && R.next() < (globalThis.__Kwhs ?? 0.35)) { q.whSlT = S.t; uBn(q, 'tetsurou', 'スライディングハント', 1.6); q.lmSlide = S.t; slideTackle(q, own); return; }   // 版1418：スライディングハント（ヴェイラ2凸）
             if (q.uniq === 'lastmin' && !own.gk && fx(q.team, own.x) < L * 0.55 && d < (globalThis.__Klmsd ?? 10) && lmReach(q, own, d) && R.next() < (globalThis.__Klms ?? 0.45) && (q.uNm = 'ギロチンスライド', uFire(q, 'lastmin', 99))) { q.uNm = null; q.lmSlide = S.t; slideTackle(q, own); return; } else q.uNm = null;   // 版1321：ラストミニッツヘッダー（1凸）：自陣では、遠くから一気に滑り込む、えげつないスライディング
             if (skZ(q, 'slide') && d < 3.3 && R.next() < 0.035 + pr * 0.0008) { slideTackle(q, own); return; }
             continue;
@@ -9706,7 +9709,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
           const nBeat = S.dRun && S.dRun.p === own.idx ? S.dRun.beaten.length : 0;
           if (!mtG && own.uniq === 'croqueta' && !own.gk && fx(own.team, own.x) > L * 0.2 && !((own.skillCd || 0) > S.t) && uFire(own, 'croqueta')) { own.uNm = null; own.cqT = S.t; own.cqGlue = S.t + 0.9; act(own, 'cqrun', 1.3); if (skillMove(own, q)) return; }   // 版1387：クロケッタ：奪いに来た瞬間に、持ち替えてすり抜ける
           if (!mtG && R.next() < (uOn(own, 'shiden') ? 1 : ((globalThis.__Kci3 ?? 1) && skZ(own, 'cutIn') && dribbleCtx(own, q).list.includes('cutIn') ? 0.95 : dribbleCtx(own, q).list.some((k) => zr(own, k) === 2) ? 0.85 : 0.6) * (uOn(q, 'matsuri') ? 0.5 : 1) * (q.uniq === 'lastmin' && fx(q.team, own.x) < L * (globalThis.__Klmz ?? 0.6) ? (globalThis.__Klmf ?? 0.35) : 1) * Math.max(0.15, 1 - nBeat * 0.35)) && skillMove(own, q)) return;   // 版1379：ラモレスには、技を仕掛けにくい（仕掛けても止められやすい）   // 紫電の遊戯：競り合いになったら、必ず先に技で抜きにいく   // 祭り太鼓の壁に体を当てられると、技を出す余裕も少ない   // 積極的なエリアでは、競り合いになったらほぼ仕掛ける
-          if (uOn(q, 'matsuri') && !mtG) { q.mtGrip = { o: own.idx, at: S.t + 0.25 }; own.mtHeld = S.t + 0.25; return; }   // 祭り太鼓の壁：ぶつかったら、まず体を当てたまま押し込む（すぐには奪わない）
+          if (uOn(q, 'matsuri') && !mtG && !tkImm(own)) { q.mtGrip = { o: own.idx, at: S.t + 0.25 }; own.mtHeld = S.t + 0.25; return; }   // 祭り太鼓の壁：ぶつかったら、まず体を当てたまま押し込む（すぐには奪わない）
           let pS = ((own.kgPin || 0) > S.t ? 0.3 : 0) + 0.55 + (S.t - (own.beatT ?? -9) < 2 && !(own.uniq && own.uOn > S.t) ? 0.1 : 0) + (q.defense + q.physical - own.dribble - own.physical) * ((globalThis.__Kab ?? 1) ? (globalThis.__Kab5 ?? 0.009) : 0.005) - (own.physical - 55) * 0.003 + (own.cur - q.cur) * -0.002 + uDuel(q, own) - ((own.tsukiGuard || 0) > S.t ? 0.15 : 0) + ((globalThis.__Kdfs ?? 1) ? (skZ(q, 'pressMonster') ? 0.08 : 0) + (skZ(q, 'manMark') && q.mark === own.idx ? 0.1 : 0) + (skZ(q, 'cover') && S.t - (own.beatT ?? -9) < 3 ? 0.2 : 0) : 0); if (globalThis.__dsC && skZ(q, 'cover')) { globalThis.__dsC.cvDuel++; if (S.t - (own.beatT ?? -9) < 2) globalThis.__dsC.cvBeat++; }   // 版1306：守備スキルの効き目：プレスの鬼は奪い切る・マンマークは張り付いた相手に強い・カバーリングは抜かれた直後の2人目で止める   // 国内屈指のアタッカーの抜け出しは、カバーに来ても止めにくい
           // ショルダーチャージ：並走している相手に肩から当たって体を入れる（フィジカル勝負）
           if ((own.heavyT || 0) > S.t && (globalThis.__Kab ?? 1)) pS += 0.3;   // 版934：タッチが大きくなって足から離れた球は、寄せた相手に取られやすい
@@ -9730,7 +9733,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
             stats[q.team].tackles_won++;
             stats[own.team].tackles_lost++;
             const gkSteal = (globalThis.__Kgks ?? 1) && own.gk && fx(own.team, own.x) < 16.5;   // 版929：ゴール前で足もとのGKから奪ったFWは、そのまま自分のボールにする（つついてGKに拾い直させない）
-            const took = R.next() < (gkSteal ? 0.9 : mtG || uOn(q, 'matsuri') ? 0.95 : uOn(q, 'tetsurou') ? 0.97 : q.uniq === 'lastmin' && fx(q.team, own.x) < L * (globalThis.__Klmz ?? 0.6) ? (globalThis.__Klmtk ?? 0.92) : 0.55);   // 版1379：ラモレスは自陣（ハーフウェーの少し先まで）で、ぶつかったらほぼ奪い切る
+            const took = R.next() < (gkSteal ? 0.9 : (mtG || uOn(q, 'matsuri')) && !tkImm(own) ? 0.95 : uOn(q, 'tetsurou') && !tkImm(own) ? 0.97 : q.uniq === 'lastmin' && fx(q.team, own.x) < L * (globalThis.__Klmz ?? 0.6) ? (globalThis.__Klmtk ?? 0.92) : 0.55);   // 版1379：ラモレスは自陣（ハーフウェーの少し先まで）で、ぶつかったらほぼ奪い切る
             if (gkSteal) own.touchCd = Math.max(own.touchCd || 0, 0.8);   // 祭り太鼓の壁も、つつき出すだけでなく体ごと奪い切る   // 鉄狼の関所：しっかり自分のボールにする
             if (took && uOn(q, 'tetsurou')) { q.uTetsu = S.t + 2.5; act(q, 'ttsteal', 0.8, { lv: q.uniqLv || 1 }); }
             if (uOn(q, 'matsuri')) { const ux = own.x - q.x, uy = own.y - q.y, ud = hyp(ux, uy) || 1; own.stun = Math.max(own.stun || 0, 0.7 + 0.6 * Math.min(1, mtF(q))); own.vx = (ux / ud) * 3.5; own.vy = (uy / ud) * 3.5; act(own, 'lose', 1.4, { o: q.idx, big: 1 }); }   // 祭り太鼓の壁：体をぶつけられた相手は、大きくよろける
