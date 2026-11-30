@@ -267,7 +267,7 @@
   const slowAt = (t) => { for (const w of bySlow) if (t >= w[0] && t < w[1]) return 0.3; return 1; };
   const viewHold = [];
   // 動きの印だけで、姿勢には使わないもの
-  const MARK = { bzmode: 1, cqrun: 1, tkpress: 1, thb: 1, nsm: 1, ansh: 1, lhd: 1, pfaura: 1, anaura: 1, airbump: 1, ovrun: 1, recrun: 1, icpt: 1, capcall: 1, capbuf: 1, pppass: 1, skill: 1, win: 1, beat: 1, dmode: 1, dshot: 1, uniq: 1, uend: 1, tact: 1, tactbuf: 1, lcread: 1, gkplay: 1, myb: 1, sweep: 1, sjline: 1, taiko: 1, mthit: 1, mtrush: 1, mtslow: 1, mtpush: 1, kgon: 1, kgpin: 1, kgsew: 1, kgsh: 1, kgoff: 1, sdzap: 1, hrpass: 1, hrbuf: 1, cdon: 1, cdoff: 1, bycalm: 1, bypass: 1, bybuf: 1, byrun: 1, ksrun: 1, aopull: 1, uzpull: 1, aorun: 1, uzrun: 1, upoff: 1, aopost: 1, aopostend: 1, aoflash: 1, aopass: 1, kmfire: 1, kmshade: 1, kmshot: 1, kmrun: 1, kmpass: 1, ttgate: 1, ttwolf: 1, ttsteal: 1, ttpass: 1, mdfire: 1, mdlure: 1, mdpull: 1, mdrun: 1, mdpass: 1, mdfree: 1, mdguard: 1, mdbuff: 1 };
+  const MARK = { gmaura: 1, dlaura: 1, utturn: 1, bzmode: 1, cqrun: 1, tkpress: 1, thb: 1, nsm: 1, ansh: 1, lhd: 1, pfaura: 1, anaura: 1, airbump: 1, ovrun: 1, recrun: 1, icpt: 1, capcall: 1, capbuf: 1, pppass: 1, skill: 1, win: 1, beat: 1, dmode: 1, dshot: 1, uniq: 1, uend: 1, tact: 1, tactbuf: 1, lcread: 1, gkplay: 1, myb: 1, sweep: 1, sjline: 1, taiko: 1, mthit: 1, mtrush: 1, mtslow: 1, mtpush: 1, kgon: 1, kgpin: 1, kgsew: 1, kgsh: 1, kgoff: 1, sdzap: 1, hrpass: 1, hrbuf: 1, cdon: 1, cdoff: 1, bycalm: 1, bypass: 1, bybuf: 1, byrun: 1, ksrun: 1, aopull: 1, uzpull: 1, aorun: 1, uzrun: 1, upoff: 1, aopost: 1, aopostend: 1, aoflash: 1, aopass: 1, kmfire: 1, kmshade: 1, kmshot: 1, kmrun: 1, kmpass: 1, ttgate: 1, ttwolf: 1, ttsteal: 1, ttpass: 1, mdfire: 1, mdlure: 1, mdpull: 1, mdrun: 1, mdpass: 1, mdfree: 1, mdguard: 1, mdbuff: 1 };
   const SKILL_NAME = { oneTouch: 'ダイレクトシュート', sharpCurve: 'シャープカーブ', offTrap: 'オフサイドトラップ', lineDrop: 'ラインを下げろ', gkPass: 'つなぐ', gkClear: 'クリア', dfClear: 'クリア', knuckle: '無回転シュート', curve: 'カーブキック', fk: 'FKマイスター', ckMaster: 'CKマイスター', longThrow: 'ロングスロー', pkMaster: 'PKの名手', wallPass: '壁パス', slide: 'スライディング', feint: 'ボディフェイント', scissors: 'シザース', doubleScissors: 'ダブルシザース', cutTate: '縦への突破', roulette: 'マルセイユルーレット', elastico: 'エラシコ', doubleTouch: 'ダブルタッチ', bodyFeint: 'ボディフェイント', nutmeg: '股抜き', speedDribble: '高速ドリブル', cutback: '切り返し', cutIn: 'カットイン', heelLift: 'ヒールリフト', kickFeint: 'キックフェイント', dribbleShot: 'ドリブルシュート', driveShot: 'ドライブシュート', volley: 'ボレー', lob: 'ループ', direct: 'ダイレクト', bicycle: 'バイシクル', divingHeader: 'ダイビングヘッド', toeKick: 'トゥーキック', nearPost: 'ニア上ぶち抜き', powerMid: '強烈ミドル', controlShot: 'コントロールショット', superLong: '超ロングシュート', throughPass: 'スルーパス', loftedThrough: '浮き球スルーパス', noLook: 'ノールックパス', oneTouchPass: 'ワンタッチパス', heelPass: 'ヒールパス', longFeed: 'ロングフィード', earlyCross: 'アーリークロス', pinpointCross: 'ピンポイントクロス', switchPlay: 'サイドチェンジ', intercept: 'インターセプト', manMark: 'マンマーク', cover: 'カバーリング', shoulder: 'ショルダーチャージ', aerial: '空中戦の鬼', shotBlock: 'シュートブロック', pressMonster: 'プレスの鬼', recovery: '帰陣ダッシュ', superReflex: '超反応', punching: 'パンチング', rushOut: '飛び出し', pkStopper: 'PKストッパー', oneOnOne: '1対1の鬼', lowThrow: '低弾道スロー', lowPunt: '低弾道パントキック', coaching: 'コーチング', behindRun: '裏への抜け出し', postPlay: 'ポストプレー', nearRun: 'ニアに飛び込む', farWait: 'ファーで待つ', overlap: 'オーバーラップ', looseBall: 'こぼれ球の嗅覚', oneTwo: 'ワンツーの名手', captaincy: 'キャプテンシー', bigStage: '大舞台に強い', lateGrit: '終盤の粘り', clutch: '勝負強さ', moodMaker: 'ムードメーカー', fighting: '闘志', calm: '冷静', ironMan: '鉄人' };
   // いま進行中の動き（ヘディング・スライディングなど）。u は 0〜1 の進み具合
   function actionAt(i) {
@@ -1922,8 +1922,8 @@
       const RP = shs.rpath.map((w) => { const v = P3(w[0], w[1], w[2] + 0.11); return [v.x, v.y - r * 0.6]; }), n = Math.min(RP.length, 16), wob = shs.rocket === 2;
       ctx.save(); ctx.lineCap = 'round';
       for (let k = 1; k < n; k++) { const a = 1 - k / n, A = RP[RP.length - k], B2 = RP[RP.length - k - 1] || A, jx = wob ? Math.sin((simT * 40) + k) * r * 0.5 * a : 0, w0 = r * (0.5 + 1.6 * a);
-        ctx.strokeStyle = shs.rocket === 3 ? `rgba(${140 + 40 * a | 0},90,255,${0.55 * a})` : shs.rocket === 4 ? `rgba(220,${40 + 60 * a | 0},40,${0.6 * a})` : `rgba(255,${120 + 80 * a | 0},40,${0.55 * a})`; ctx.lineWidth = w0 * 1.6; ctx.beginPath(); ctx.moveTo(A[0] + jx, A[1]); ctx.lineTo(B2[0] + jx, B2[1]); ctx.stroke();
-        ctx.strokeStyle = shs.rocket === 3 ? `rgba(244,236,255,${0.9 * a})` : shs.rocket === 4 ? `rgba(255,${210 + 30 * a | 0},58,${0.95 * a})` : `rgba(${200 + 55 * a | 0},${230 + 25 * a | 0},255,${0.9 * a})`; ctx.lineWidth = w0 * 0.6; ctx.beginPath(); ctx.moveTo(A[0] + jx, A[1]); ctx.lineTo(B2[0] + jx, B2[1]); ctx.stroke(); }
+        ctx.strokeStyle = shs.rocket === 5 ? `rgba(${60 + 140 * a | 0},10,20,${0.7 * a})` : shs.rocket === 6 ? `rgba(255,${170 + 40 * a | 0},40,${0.6 * a})` : shs.rocket === 3 ? `rgba(${140 + 40 * a | 0},90,255,${0.55 * a})` : shs.rocket === 4 ? `rgba(220,${40 + 60 * a | 0},40,${0.6 * a})` : `rgba(255,${120 + 80 * a | 0},40,${0.55 * a})`; ctx.lineWidth = w0 * 1.6; ctx.beginPath(); ctx.moveTo(A[0] + jx, A[1]); ctx.lineTo(B2[0] + jx, B2[1]); ctx.stroke();
+        ctx.strokeStyle = shs.rocket === 5 ? `rgba(255,${70 + 60 * a | 0},80,${0.95 * a})` : shs.rocket === 6 ? `rgba(255,248,${200 + 40 * a | 0},${0.95 * a})` : shs.rocket === 3 ? `rgba(244,236,255,${0.9 * a})` : shs.rocket === 4 ? `rgba(255,${210 + 30 * a | 0},58,${0.95 * a})` : `rgba(${200 + 55 * a | 0},${230 + 25 * a | 0},255,${0.9 * a})`; ctx.lineWidth = w0 * 0.6; ctx.beginPath(); ctx.moveTo(A[0] + jx, A[1]); ctx.lineTo(B2[0] + jx, B2[1]); ctx.stroke(); }
       { const L0 = RP[RP.length - 1]; ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.arc(L0[0], L0[1], r * 1.5, 0, 7); ctx.fill(); }
       ctx.restore(); }
     if (sfx || red) {
@@ -2433,6 +2433,7 @@
         { const ga = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && a.k === 'guren' && Math.abs(a.t - sh.t) < 0.35); sh.guren = ga ? ga.lv || 1 : 0; sh.gsk = ga ? ga.sk || null : null; }
         { const ra = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && a.k === 'rocket' && Math.abs(a.t - sh.t) < 0.45); sh.rocket = ra ? (ra.nm === 'ロケットナックル' ? 2 : 1) : 0;
           if (!sh.rocket) { const ya = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && ((a.k === 'royal' && a.nm === 'ロイヤルミドル') || (a.k === 'pinpoint' && a.nm === 'ピンポイントFK')) && Math.abs(a.t - sh.t) < 0.7); if (ya) sh.rocket = ya.k === 'royal' ? 3 : 4; }
+          if (!sh.rocket) { const za = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && (a.nm === 'マレデッタ' || a.nm === 'ストライドショット') && Math.abs(a.t - sh.t) < 0.7); if (za) sh.rocket = za.nm === 'マレデッタ' ? 5 : 6; }   // 版1421：マレデッタ（赤と黒の尾）・ストライドショット（金色の尾）
           if (!sh.rocket) { const inf9 = rinfo(Math.floor(sh.i / 11), sh.i % 11, sh.t); if (inf9 && inf9.uniq === 'rocket') sh.rocket = 1; } } }   // 版1419：クリスティオ（スカイロケット）のシュートは、ボレー・ヘディング・ふつうのシュートも、いつも噴射の尾   // 版1343：ロイヤルミドル（紫の光の尾）・ピンポイントFK（赤と金の尾）   // 紅蓮の牙：赤い風   // 版1338：ロケット（ショット・ナックル・スカイロケットの頭）：白く光る噴射の尾
       return sh; }
     return null;
@@ -3560,7 +3561,7 @@
       // 月影の抜け出し：出ている間、走る選手のうしろに月の光の色の風と残像
       { const L3 = actsOf[i]; for (let k = L3.length - 1; k >= 0; k--) { const a = L3[k]; if (a.t > simT) continue; if (simT - a.t > 6) break;
           if (a.a === 'uend' && a.k === 'tsukikage') break;
-          if (a.a === 'uniq' && a.k === 'tsukikage' && simT - a.t < 4 * (a.lv >= 2 ? 1.25 : 1)) { const sp = p.sp || 0; if (sp > 1.5 || simT - a.t < 0.6) { const m2 = proj(p.x + p.vx, p.y + p.vy), ml = Math.hypot(m2.x - q.x, m2.y - q.y) || 1; moonFx.push([q.x, q.y, r.px || q.s * 2.6, (m2.x - q.x) / ml, (m2.y - q.y) / ml, a.lv || 1, r.top]); } break; } } }
+          if (a.a === 'uniq' && a.k === 'tsukikage' && simT - a.t < 4 * (a.lv >= 2 ? 1.25 : 1)) { const sp = p.sp || 0; if (sp > 1.5 || simT - a.t < 0.6) { const m2 = proj(p.x + p.vx, p.y + p.vy), ml = Math.hypot(m2.x - q.x, m2.y - q.y) || 1; moonFx.push([q.x, q.y, r.px || q.s * 2.6, (m2.x - q.x) / ml, (m2.y - q.y) / ml, a.lv || 1, r.top, a.sk === 'breakaway']); } break; } } }
       // 守備の固有スキル：捨て身の守護神（深紅の残像・ボールに触れた瞬間の衝撃の輪）／雅の後始末（ライムの光の帯・FWの前に立ちはだかる光の柱）／桜島の号令（ミントの波紋）
       { const L5 = actsOf[i], sp5 = p.sp || 0, ml5 = Math.hypot(p.vx || 0, p.vy || 0) || 1, m5 = proj(p.x + (p.vx || 0) / ml5, p.y + (p.vy || 0) / ml5), dl5 = Math.hypot(m5.x - q.x, m5.y - q.y) || 1, px5 = r.px || q.s * 2.6;
         let gS = false, gT = false, gW = false, gM = false, gB = false, gK = false, eM = false, lvM = 1, eG = false, gG = false, gP = false, gN = false;
@@ -3619,10 +3620,10 @@
           if (a.a === 'ksrun') { if (simT - a.t < a.d) { const sp = p.sp || 0, vl = Math.hypot(p.vx || 0, p.vy || 0) || 1; if (sp > 2.5) { const bq = proj(p.x - (p.vx || 0) / vl * sp * 0.12, p.y - (p.vy || 0) / vl * sp * 0.12); tactFx.push(['ksrun', q.x, q.y, bq.x - q.x, bq.y - q.y, r.top, r.px || q.s * 2.6, a.lv || 1, a.m === 'def']); } } break; } } }
       // 白夜の視界（ことう）：白い光が広がって時間がゆっくりに。ロングフィードは白い光の尾を引いて大きな弧。受けた味方の足もとに白い輪
       { const LB = actsOf[i]; let gC = false, gP = false, gB = false; if (LB) for (let k = LB.length - 1; k >= 0; k--) { const a = LB[k]; if (a.t > simT) continue; if (simT - a.t > 5) break;
-          if (!gC && a.a === 'bycalm' && simT - a.t < a.d + 0.4) { gC = true; tactFx.push(['bycalm', q.x, q.y, r.top, r.px || q.s * 2.6, (simT - a.t) / (a.d + 0.4), a.lv || 1]); }
+          if (!gC && a.a === 'bycalm' && simT - a.t < a.d + 0.4) { gC = true; tactFx.push(['bycalm', q.x, q.y, r.top, r.px || q.s * 2.6, (simT - a.t) / (a.d + 0.4), a.lv || 1, a.sk === 'maestro']); }
           if (!gP && a.a === 'bypass' && simT - a.t < a.d) { gP = true; const pts = [], t1 = Math.min(simT, a.t + a.d); let ended = false, tEnd = 0;
             for (let k2 = 0; k2 <= 22; k2++) { const tt = a.t + (t1 - a.t) * k2 / 22, s2 = k2 === 22 ? st : stateAt(tt); if (k2 > 2 && ((s2.owner >= 0 && s2.owner !== i) || s2.code)) { ended = true; tEnd = tt; break; } const bq = P3(s2.ball.x, s2.ball.y, (s2.ball.z || 0) + 0.11); pts.push([bq.x, bq.y]); }
-            if (!ended || simT - tEnd < 0.4) tactFx.push(['bytrail', pts, simT - a.t, a.d, r.px || q.s * 2.6, a.lv || 1, ended ? simT - tEnd : -1]); }   /* 受け手が収めたら、光の尾はすぐ消す（残さない） */
+            if (!ended || simT - tEnd < 0.4) tactFx.push(['bytrail', pts, simT - a.t, a.d, r.px || q.s * 2.6, a.lv || 1, ended ? simT - tEnd : -1, a.sk === 'maestro']); }   /* 受け手が収めたら、光の尾はすぐ消す（残さない） */
           if (a.a === 'byrun' && simT - a.t < a.d && st.owner !== i) tactFx.push(['byrun', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d, a.lv || 1]);   // 裏へ走り出した味方：白い風
           if (!gB && a.a === 'bybuf' && simT - a.t < a.d && (st.owner === i || simT - a.t < 0.6)) { gB = true; tactFx.push(['bybuf', q.x, q.y, r.px || q.s * 2.6, a.lv || 1, simT - a.t, a.d]); } } }
       // 蒼の王座（青）・渦潮の囮（橙）：釣られた／引っぱられたDFから本人へ光の線。走り込む・入ってくる味方の足もとに色の風
@@ -3650,6 +3651,7 @@
           if (!gK3 && a.a === 'kmshot' && simT - a.t < a.d) { gK3 = true; tactFx.push(['kmshot', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d]); }
           if (!gT1 && a.a === 'ttgate' && simT - a.t < a.d) { gT1 = true; tactFx.push([a.sk === 'wolfhunt' ? 'whlock' : 'ttgate', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d, a.lv || 1]); }
           if (!gT2 && a.a === 'ttwolf' && simT - a.t < a.d && st.owner !== i) { gT2 = true; tactFx.push(['urun', q.x, q.y, a.sk === 'wolfhunt' ? '30,170,90' : '108,127,156', r.px || q.s * 2.6, (simT - a.t) / a.d]); }
+          if (a.a === 'utturn' && simT - a.t < a.d) tactFx.push(['utturn', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d]);   // 版1421：アンタッチャブル
           if (!gT3 && a.a === 'ttsteal' && simT - a.t < a.d) { gT3 = true; tactFx.push([a.sk === 'wolfhunt' ? 'whclaw' : 'ttsteal', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d, a.lv || 1]); }
           if (!gT4 && a.a === 'ttpass' && simT - a.t < a.d) { gT4 = true; const pts = [], t1 = Math.min(simT, a.t + a.d); let ended = false, tEnd = 0;
             let pbx = null, pby = null, pdx = 0, pdy = 0; for (let k2 = 0; k2 <= 24; k2++) { const tt = a.t + (t1 - a.t) * k2 / 24, s2 = k2 === 24 ? st : stateAt(tt), rp = a.r != null ? s2.players[a.r] : null; const ddx = pbx == null ? 0 : s2.ball.x - pbx, ddy = pbx == null ? 0 : s2.ball.y - pby, dl2 = Math.hypot(ddx, ddy), pl2 = Math.hypot(pdx, pdy), turn = k2 > 3 && dl2 > 0.05 && pl2 > 0.05 && (ddx * pdx + ddy * pdy) / (dl2 * pl2) < 0.8; pbx = s2.ball.x; pby = s2.ball.y; if (dl2 > 0.05) { pdx = ddx; pdy = ddy; } if (k2 > 2 && (turn || (s2.owner >= 0 && s2.owner !== i) || s2.code || (rp && Math.hypot(rp.x - s2.ball.x, rp.y - s2.ball.y) < 1.6))) { ended = true; tEnd = tt; break; }   /* 版1371：誰かに当たって向きが変わったら、尾はそこで終わる（終わった後も、光の尾がチカチカ出ていた） */ const bq = P3(s2.ball.x, s2.ball.y, (s2.ball.z || 0) + 0.11); pts.push([bq.x, bq.y]); }
@@ -3907,17 +3909,17 @@
           if (el < 0.4) { const u = el / 0.4, [x0, y0] = pts[0]; ctx.strokeStyle = col ? `rgba(201,166,255,${1 - u})` : `rgba(255,236,150,${1 - u})`; ctx.lineWidth = Math.max(2, px * 0.8); ctx.beginPath(); ctx.ellipse(x0, y0, px * (2 + u * 6), px * (0.8 + u * 2.4), 0, 0, 7); ctx.stroke(); }   // 出した瞬間の輪
           ctx.restore(); }
       } else if (f[0] === 'bycalm') {   // 白夜：足もとから白い光の輪が大きく広がり、まわりに白い光の粒（凸は二重・大きい）
-        const [, x, y, top, px0, u, lv] = f, px = Math.max(2.6, px0), a0 = Math.sin(Math.min(1, u) * Math.PI);
-        for (let k = 0; k < (lv >= 2 ? 2 : 1); k++) { const uu = Math.min(1, u * 1.2 - k * 0.2); if (uu <= 0) continue; ctx.strokeStyle = `rgba(240,236,255,${(1 - uu) * 0.95})`; ctx.lineWidth = Math.max(3, px * 1.2);
+        const [, x, y, top, px0, u, lv, mz] = f, px = Math.max(2.6, px0), a0 = Math.sin(Math.min(1, u) * Math.PI), C1 = mz ? '255,120,120' : '240,236,255', C2 = mz ? '200,32,44' : '230,226,255';   /* 版1421：ピルローネ（ディープレジスタ）は赤 */
+        for (let k = 0; k < (lv >= 2 ? 2 : 1); k++) { const uu = Math.min(1, u * 1.2 - k * 0.2); if (uu <= 0) continue; ctx.strokeStyle = `rgba(${C1},${(1 - uu) * 0.95})`; ctx.lineWidth = Math.max(3, px * 1.2);
           ctx.beginPath(); ctx.ellipse(x, y, px * (4 + uu * (lv >= 2 ? 38 : 28)), px * (1.6 + uu * (lv >= 2 ? 14 : 10)), 0, 0, 7); ctx.stroke(); }
-        ctx.fillStyle = `rgba(230,226,255,${0.32 * a0})`; ctx.beginPath(); ctx.ellipse(x, y, px * 14, px * 5, 0, 0, 7); ctx.fill(); ctx.fillStyle = `rgba(255,255,255,${0.5 * a0})`; ctx.fillRect(x - px * 0.6, top - px * 14, px * 1.2, px * 14);   // 白い光の柱
+        ctx.fillStyle = `rgba(${C2},${0.32 * a0})`; ctx.beginPath(); ctx.ellipse(x, y, px * 14, px * 5, 0, 0, 7); ctx.fill(); ctx.fillStyle = `rgba(255,255,255,${0.5 * a0})`; ctx.fillRect(x - px * 0.6, top - px * 14, px * 1.2, px * 14);   // 白い光の柱
         ctx.fillStyle = `rgba(255,255,255,${0.9 * a0})`; for (let k = 0; k < (lv >= 2 ? 12 : 7); k++) { const an = k * 2.4 + u * 3, rr = px * (4 + (k % 3) * 2 + u * 6); ctx.fillRect(x + Math.cos(an) * rr - px * 0.4, y - px * 6 + Math.sin(an) * rr * 0.5 - px * 0.4, px * 0.8, px * 0.8); }
       } else if (f[0] === 'bytrail') {   // 白夜のロングフィード：ボールが白い光の尾を引いて大きな弧を描く（凸は太く、光の粒が舞う）
-        const [, pts, el, d, px0, lv, ended] = f, px = Math.max(2.4, px0), al = Math.max(0, Math.min(1, (d - el) / 0.6, el / 0.05)) * (ended >= 0 ? Math.max(0, 1 - ended / 0.4) : 1);
+        const [, pts, el, d, px0, lv, ended] = f, px = Math.max(2.4, px0), al = Math.max(0, Math.min(1, (d - el) / 0.6, el / 0.05)) * (ended >= 0 ? Math.max(0, 1 - ended / 0.4) : 1), mz = f[7], T1 = mz ? '255,214,214' : '236,232,255', T2 = mz ? '200,32,44' : '150,120,240';
         if (pts.length >= 2) { const n = pts.length, from = Math.max(0, n - 14);
           ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-          for (let k = from + 1; k < n; k++) { const w = (k - from) / (n - from); ctx.strokeStyle = `rgba(236,232,255,${al * w * 0.9})`; ctx.lineWidth = px * (lv >= 2 ? 3.6 : 2.6) * w + 1.5; ctx.beginPath(); ctx.moveTo(pts[k - 1][0], pts[k - 1][1]); ctx.lineTo(pts[k][0], pts[k][1]); ctx.stroke(); }
-          for (let k = from + 1; k < n; k++) { const w = (k - from) / (n - from); ctx.strokeStyle = `rgba(150,120,240,${al * w * 0.5})`; ctx.lineWidth = Math.max(1, px * 0.5 * w); ctx.beginPath(); ctx.moveTo(pts[k - 1][0], pts[k - 1][1] + px * 0.6); ctx.lineTo(pts[k][0], pts[k][1] + px * 0.6); ctx.stroke(); }
+          for (let k = from + 1; k < n; k++) { const w = (k - from) / (n - from); ctx.strokeStyle = `rgba(${T1},${al * w * 0.9})`; ctx.lineWidth = px * (lv >= 2 ? 3.6 : 2.6) * w + 1.5; ctx.beginPath(); ctx.moveTo(pts[k - 1][0], pts[k - 1][1]); ctx.lineTo(pts[k][0], pts[k][1]); ctx.stroke(); }
+          for (let k = from + 1; k < n; k++) { const w = (k - from) / (n - from); ctx.strokeStyle = `rgba(${T2},${al * w * 0.5})`; ctx.lineWidth = Math.max(1, px * 0.5 * w); ctx.beginPath(); ctx.moveTo(pts[k - 1][0], pts[k - 1][1] + px * 0.6); ctx.lineTo(pts[k][0], pts[k][1] + px * 0.6); ctx.stroke(); }
           if (lv >= 2) { ctx.fillStyle = '#ffffff'; for (let k = 0; k < 8; k++) { const i0 = Math.max(from, n - 1 - Math.floor((k / 8) * (n - from))), [sx, sy] = pts[i0], o = Math.sin(k * 5.1 + el * 9) * px * 2; ctx.globalAlpha = al * 0.8; ctx.fillRect(sx + o - px * 0.4, sy + o * 0.4 - px * 0.4, px * 0.8, px * 0.8); } ctx.globalAlpha = 1; }
           ctx.restore(); }
       } else if (f[0] === 'ksrun') {   // 金鯱の心臓：金色の残像（走ってきた方へ3つ、だんだん薄く）と足もとの金の火花（凸は残像が多い）
@@ -3998,6 +4000,10 @@
         for (const sd of [-1, 1]) { const gx = x + sd * off; ctx.fillStyle = `rgba(108,127,156,${0.9 * al})`; ctx.fillRect(gx - px * 0.9, y - hgt, px * 1.8, hgt); ctx.fillStyle = `rgba(210,222,240,${0.8 * al})`; ctx.fillRect(gx - px * 0.9, y - hgt, px * 0.6, hgt); }
         if (k0 >= 1) { ctx.fillStyle = `rgba(108,127,156,${0.9 * al})`; ctx.fillRect(x - off - px, y - hgt - px * 1.6, off * 2 + px * 2, px * 1.6); ctx.strokeStyle = `rgba(230,238,250,${al})`; ctx.lineWidth = Math.max(1.5, px * 0.5); ctx.strokeRect(x - off - px, y - hgt - px * 1.6, off * 2 + px * 2, px * 1.6); }
         ctx.strokeStyle = `rgba(108,127,156,${0.8 * al})`; ctx.lineWidth = Math.max(2, px * 0.8); ctx.beginPath(); ctx.ellipse(x, y, off, px * 2.4, 0, 0, 7); ctx.stroke(); ctx.restore();
+      } else if (f[0] === 'utturn') {   // 版1421：アンタッチャブル（ピルローネ）：寄せてきた相手をいなす、赤い半円の弧が体のまわりをくるりと回る
+        const [, x, y, px1, u] = f, px = Math.max(2.6, px1) * 1.8, a0 = 1 - u, cy = y - px * 3.5, st0 = u * Math.PI * 2;
+        ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(200,32,44,${0.9 * a0})`; ctx.lineWidth = Math.max(3, px * 1.1); ctx.beginPath(); ctx.ellipse(x, cy, px * 4.2, px * 2.4, 0, st0, st0 + Math.PI); ctx.stroke();
+        ctx.strokeStyle = `rgba(255,230,230,${a0})`; ctx.lineWidth = Math.max(1.5, px * 0.45); ctx.beginPath(); ctx.ellipse(x, cy, px * 4.2, px * 2.4, 0, st0, st0 + Math.PI); ctx.stroke(); ctx.restore();
       } else if (f[0] === 'whlock') {   // 版1419：ボールハンター（ヴェイラ）の発動：緑の照準が回りながら縮んで、獲物を捉える
         const [, x, y, px1, u] = f, px = Math.max(2.6, px1) * 2, al = u < 0.75 ? 1 : (1 - u) / 0.25, rr = px * (9 - 5 * Math.min(1, u / 0.35)), cy = y - px * 4.5, rot = u * 5;
         ctx.save(); ctx.strokeStyle = `rgba(30,170,90,${0.9 * al})`; ctx.lineWidth = Math.max(2, px * 0.6); ctx.beginPath(); ctx.arc(x, cy, rr, 0, 7); ctx.stroke();
@@ -4112,16 +4118,16 @@
         ctx.restore();
       }
     });
-    moonFx.forEach(([x, y, px, dx, dy, lv, top]) => {   // 月影の抜け出し：青白い光の風の線と、体のうしろに淡い残像（覚醒は少し長く明るい）
+    moonFx.forEach(([x, y, px, dx, dy, lv, top, gd]) => {   /* 版1421：シェフチェン（ブレイクアウェイ）は金色 */   // 月影の抜け出し：青白い光の風の線と、体のうしろに淡い残像（覚醒は少し長く明るい）
       const hgt = y - top, kk = lv >= 2;
-      for (let g = 3; g >= 1; g--) { ctx.fillStyle = `rgba(175,200,255,${(kk ? 0.42 : 0.32) * (4 - g) / 3})`; ctx.beginPath(); ctx.ellipse(x - dx * px * g * 4.5, y - hgt * 0.45 - dy * px * g * 2.2, px * 4.6, hgt * 0.5, 0, 0, 7); ctx.fill(); }
+      for (let g = 3; g >= 1; g--) { ctx.fillStyle = gd ? `rgba(255,214,110,${(kk ? 0.42 : 0.32) * (4 - g) / 3})` : `rgba(175,200,255,${(kk ? 0.42 : 0.32) * (4 - g) / 3})`; ctx.beginPath(); ctx.ellipse(x - dx * px * g * 4.5, y - hgt * 0.45 - dy * px * g * 2.2, px * 4.6, hgt * 0.5, 0, 0, 7); ctx.fill(); }
       for (let k = 0; k < (kk ? 8 : 6); k++) {
         const off = ((simT * 11 + k * 0.29) % 1), len = px * (14 + (k % 3) * 5) * (kk ? 1.2 : 1), h = -hgt * (0.15 + 0.14 * k) % hgt;
         const sx = x - dx * px * (3 + off * 12), sy = y + h - dy * px * (3 + off * 12) * 0.5;
-        ctx.strokeStyle = k % 2 ? `rgba(235,242,255,${0.95 * (1 - off)})` : `rgba(130,160,255,${0.9 * (1 - off)})`; ctx.lineWidth = Math.max(2, px * 0.8);
+        ctx.strokeStyle = k % 2 ? (gd ? `rgba(255,248,222,${0.95 * (1 - off)})` : `rgba(235,242,255,${0.95 * (1 - off)})`) : (gd ? `rgba(255,190,40,${0.9 * (1 - off)})` : `rgba(130,160,255,${0.9 * (1 - off)})`); ctx.lineWidth = Math.max(2, px * 0.8);
         ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - dx * len, sy - dy * len * 0.5); ctx.stroke();
       }
-      if (kk) for (let k = 0; k < 3; k++) { const ph = simT * 24 + k * 2.3; ctx.fillStyle = '#eef3ff'; ctx.fillRect(x - dx * px * (4 + k * 3) + Math.sin(ph) * px * 2, y - hgt * (0.3 + 0.2 * k) + Math.cos(ph) * px, Math.max(2, px * 0.5), Math.max(2, px * 0.5)); }   // 覚醒：月の光の粒
+      if (kk) for (let k = 0; k < 3; k++) { const ph = simT * 24 + k * 2.3; ctx.fillStyle = gd ? '#fff1c8' : '#eef3ff'; ctx.fillRect(x - dx * px * (4 + k * 3) + Math.sin(ph) * px * 2, y - hgt * (0.3 + 0.2 * k) + Math.cos(ph) * px, Math.max(2, px * 0.5), Math.max(2, px * 0.5)); }   // 覚醒：月の光の粒
     });
     speedFx.forEach(([x, y, px, dx, dy]) => {
       const vy = Math.abs(dy) > 0.6 ? Math.abs(dy) : 0;   // 手前・奥へ走る時は、体の左右に風の線を流す（体に隠れないように）
