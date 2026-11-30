@@ -7981,7 +7981,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
           }
         } else if ((globalThis.__Kdfk ?? 1) && r.type === 'free' && tk.gk && fx(tk.team, r.x) < 35) {
           // 版1304：GKが蹴る自陣のFK：前線のFWめがけて大きく蹴る（飛ぶ距離はゴールキックと同じ決まり）
-          const kp = (tk.kick || 50) * 0.7 + (tk.physical || 50) * 0.3, dist0 = Math.min(21 + kp * 0.63 + R.gauss() * 2.5, (globalThis.__Kgkmx ?? L / 2 + 10.2) - fx(tk.team, tk.x))   /* 版1401：遠くても相手のセンターサークルの向こう側まで */;
+          const kp = (tk.kick || 50) * 0.7 + (tk.physical || 50) * 0.3, dist0 = Math.min(21 + kp * 0.63 + R.gauss() * 2.5, clamp((globalThis.__Kgkfm ?? 82) + R.gauss() * 1.5, 79, 84.5) - fx(tk.team, tk.x))   /* 版1402：GKの自陣FKは、遠くても相手のペナルティアークのあたりまで */;
           const fwds = mates(tk).filter((m) => !m.off && !m.gk).sort((a2, c2) => fx(tk.team, c2.x) - fx(tk.team, a2.x)).slice(0, 3);
           const tgt = fwds.reduce((best, m) => (Math.abs(fx(tk.team, m.x) - fx(tk.team, tk.x) - dist0) < Math.abs(fx(tk.team, best.x) - fx(tk.team, tk.x) - dist0) ? m : best), fwds[0]);
           const dist = Math.min(dist0, fx(tk.team, tgt.x) - fx(tk.team, tk.x) + 3), tx = clamp(tk.x + sgn(tk.team) * dist, 5, L - 5), ty = clamp(tgt.y + R.gauss() * 4, 6, W - 6);
@@ -7990,7 +7990,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
           S.lastPass[tk.team] = { from: tk.idx, t: S.t };
         } else if (r.type === 'goalkick' && R.next() < 0.75) {
           // ゴールキック：キック力があるほど遠くへ
-          const kp = (globalThis.__Kgkd2 ?? 1) ? (tk.kick || 50) * 0.7 + (tk.physical || 50) * 0.3 : 0, dist = (globalThis.__Kgkd2 ?? 1) ? Math.min(21 + kp * 0.63 + R.gauss() * 2.5, (globalThis.__Kgkmx ?? L / 2 + 10.2) - fx(tk.team, tk.x))   /* 版1401：遠くても相手のセンターサークルの向こう側まで */ : Math.min(26 + tk.kick * 0.38 + R.gauss() * 3, L / 2 + 9.15 - fx(tk.team, tk.x));   /* 版1303：オールEでもハーフウェーラインの手前まで（約43m）、オールSで相手のペナルティアークまで（約79m） */   // 届いても相手のセンターサークルの終わりくらいまで。版1302：キック7割・フィジカル3割で決める。キックD・フィジカルCで約40m（ハーフウェーラインの手前）、オールSでやっと相手のセンターサークルまで（前はキックDでもセンターサークルの先まで飛んでいた）
+          const kp = (globalThis.__Kgkd2 ?? 1) ? (tk.kick || 50) * 0.7 + (tk.physical || 50) * 0.3 : 0, dist = (globalThis.__Kgkd2 ?? 1) ? Math.min(21 + kp * 0.63 + R.gauss() * 2.5, clamp((globalThis.__Kgkmx ?? 73.5) + R.gauss() * 2, 69, 78) - fx(tk.team, tk.x))   /* 版1402：ゴールキックは、遠くてもセンターサークルの向こうと相手のペナルティアークの間（ゴールラインから約69〜78m）まで */ : Math.min(26 + tk.kick * 0.38 + R.gauss() * 3, L / 2 + 9.15 - fx(tk.team, tk.x));   /* 版1303：オールEでもハーフウェーラインの手前まで（約43m）、オールSで相手のペナルティアークまで（約79m） */   // 届いても相手のセンターサークルの終わりくらいまで。版1302：キック7割・フィジカル3割で決める。キックD・フィジカルCで約40m（ハーフウェーラインの手前）、オールSでやっと相手のセンターサークルまで（前はキックDでもセンターサークルの先まで飛んでいた）
           const fwds = mates(tk).filter((m) => m.slot.last || m.slot.line === 1);
           const tgt = fwds.reduce((best, m) => (Math.abs(fx(tk.team, m.x) - fx(tk.team, tk.x) - dist) < Math.abs(fx(tk.team, best.x) - fx(tk.team, tk.x) - dist) ? m : best), fwds[0]);
           const tx = clamp(tk.x + sgn(tk.team) * dist, 5, L - 5), ty = clamp(tgt.y + R.gauss() * 5, 6, W - 6);
