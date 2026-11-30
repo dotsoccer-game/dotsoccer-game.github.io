@@ -2432,7 +2432,8 @@
         if (sh.chip) sk = 'lob'; if (sh.knuckle) sk = 'knuckle'; { const ta = (actsOf[sh.i] || []).find((a) => (a.a === 'thb' || a.a === 'nsm' || a.a === 'ansh' || a.a === 'lhd') && Math.abs(a.t - sh.t) < 0.3); if (ta) sk = ta.a === 'thb' ? 'thunder' : ta.a === 'ansh' ? 'angelsh' : ta.a === 'lhd' ? 'latehd' : 'powerMid'; } sh.sk = sk;   /* 版1359：ライトニングショット・ノンストップミドルにも、強烈ミドルの太い弾道 */
         { const ga = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && a.k === 'guren' && Math.abs(a.t - sh.t) < 0.35); sh.guren = ga ? ga.lv || 1 : 0; sh.gsk = ga ? ga.sk || null : null; }
         { const ra = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && a.k === 'rocket' && Math.abs(a.t - sh.t) < 0.45); sh.rocket = ra ? (ra.nm === 'ロケットナックル' ? 2 : 1) : 0;
-          if (!sh.rocket) { const ya = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && ((a.k === 'royal' && a.nm === 'ロイヤルミドル') || (a.k === 'pinpoint' && a.nm === 'ピンポイントFK')) && Math.abs(a.t - sh.t) < 0.7); if (ya) sh.rocket = ya.k === 'royal' ? 3 : 4; } } }   // 版1343：ロイヤルミドル（紫の光の尾）・ピンポイントFK（赤と金の尾）   // 紅蓮の牙：赤い風   // 版1338：ロケット（ショット・ナックル・スカイロケットの頭）：白く光る噴射の尾
+          if (!sh.rocket) { const ya = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && ((a.k === 'royal' && a.nm === 'ロイヤルミドル') || (a.k === 'pinpoint' && a.nm === 'ピンポイントFK')) && Math.abs(a.t - sh.t) < 0.7); if (ya) sh.rocket = ya.k === 'royal' ? 3 : 4; }
+          if (!sh.rocket) { const inf9 = rinfo(Math.floor(sh.i / 11), sh.i % 11, sh.t); if (inf9 && inf9.uniq === 'rocket') sh.rocket = 1; } } }   // 版1419：クリスティオ（スカイロケット）のシュートは、ボレー・ヘディング・ふつうのシュートも、いつも噴射の尾   // 版1343：ロイヤルミドル（紫の光の尾）・ピンポイントFK（赤と金の尾）   // 紅蓮の牙：赤い風   // 版1338：ロケット（ショット・ナックル・スカイロケットの頭）：白く光る噴射の尾
       return sh; }
     return null;
   }
@@ -3647,9 +3648,9 @@
             let pbx = null, pby = null, pdx = 0, pdy = 0; for (let k2 = 0; k2 <= 24; k2++) { const tt = a.t + (t1 - a.t) * k2 / 24, s2 = k2 === 24 ? st : stateAt(tt), rp = a.r != null ? s2.players[a.r] : null; const ddx = pbx == null ? 0 : s2.ball.x - pbx, ddy = pbx == null ? 0 : s2.ball.y - pby, dl2 = Math.hypot(ddx, ddy), pl2 = Math.hypot(pdx, pdy), turn = k2 > 3 && dl2 > 0.05 && pl2 > 0.05 && (ddx * pdx + ddy * pdy) / (dl2 * pl2) < 0.8; pbx = s2.ball.x; pby = s2.ball.y; if (dl2 > 0.05) { pdx = ddx; pdy = ddy; } if (k2 > 2 && (turn || (s2.owner >= 0 && s2.owner !== i) || s2.code || (rp && Math.hypot(rp.x - s2.ball.x, rp.y - s2.ball.y) < 1.6))) { ended = true; tEnd = tt; break; }   /* 版1371：誰かに当たって向きが変わったら、尾はそこで終わる（終わった後も、光の尾がチカチカ出ていた） */ const bq = P3(s2.ball.x, s2.ball.y, (s2.ball.z || 0) + 0.11); pts.push([bq.x, bq.y]); }
             if (!ended || simT - tEnd < 0.25) tactFx.push(['ctrail', pts, simT - a.t, a.d, r.px || q.s * 2.6, '215,222,232', ended ? simT - tEnd : -1]); }   // 影の一刺しの1本：銀の光の尾
           if (!gK3 && a.a === 'kmshot' && simT - a.t < a.d) { gK3 = true; tactFx.push(['kmshot', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d]); }
-          if (!gT1 && a.a === 'ttgate' && simT - a.t < a.d) { gT1 = true; tactFx.push(['ttgate', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d, a.lv || 1]); }
-          if (!gT2 && a.a === 'ttwolf' && simT - a.t < a.d && st.owner !== i) { gT2 = true; tactFx.push(['urun', q.x, q.y, '108,127,156', r.px || q.s * 2.6, (simT - a.t) / a.d]); }
-          if (!gT3 && a.a === 'ttsteal' && simT - a.t < a.d) { gT3 = true; tactFx.push(['ttsteal', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d, a.lv || 1]); }
+          if (!gT1 && a.a === 'ttgate' && simT - a.t < a.d) { gT1 = true; tactFx.push([a.sk === 'wolfhunt' ? 'whlock' : 'ttgate', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d, a.lv || 1]); }
+          if (!gT2 && a.a === 'ttwolf' && simT - a.t < a.d && st.owner !== i) { gT2 = true; tactFx.push(['urun', q.x, q.y, a.sk === 'wolfhunt' ? '30,170,90' : '108,127,156', r.px || q.s * 2.6, (simT - a.t) / a.d]); }
+          if (!gT3 && a.a === 'ttsteal' && simT - a.t < a.d) { gT3 = true; tactFx.push([a.sk === 'wolfhunt' ? 'whclaw' : 'ttsteal', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d, a.lv || 1]); }
           if (!gT4 && a.a === 'ttpass' && simT - a.t < a.d) { gT4 = true; const pts = [], t1 = Math.min(simT, a.t + a.d); let ended = false, tEnd = 0;
             let pbx = null, pby = null, pdx = 0, pdy = 0; for (let k2 = 0; k2 <= 24; k2++) { const tt = a.t + (t1 - a.t) * k2 / 24, s2 = k2 === 24 ? st : stateAt(tt), rp = a.r != null ? s2.players[a.r] : null; const ddx = pbx == null ? 0 : s2.ball.x - pbx, ddy = pbx == null ? 0 : s2.ball.y - pby, dl2 = Math.hypot(ddx, ddy), pl2 = Math.hypot(pdx, pdy), turn = k2 > 3 && dl2 > 0.05 && pl2 > 0.05 && (ddx * pdx + ddy * pdy) / (dl2 * pl2) < 0.8; pbx = s2.ball.x; pby = s2.ball.y; if (dl2 > 0.05) { pdx = ddx; pdy = ddy; } if (k2 > 2 && (turn || (s2.owner >= 0 && s2.owner !== i) || s2.code || (rp && Math.hypot(rp.x - s2.ball.x, rp.y - s2.ball.y) < 1.6))) { ended = true; tEnd = tt; break; }   /* 版1371：誰かに当たって向きが変わったら、尾はそこで終わる（終わった後も、光の尾がチカチカ出ていた） */ const bq = P3(s2.ball.x, s2.ball.y, (s2.ball.z || 0) + 0.11); pts.push([bq.x, bq.y]); }
             if (!ended || simT - tEnd < 0.25) tactFx.push(['ctrail', pts, simT - a.t, a.d, r.px || q.s * 2.6, '150,170,205', ended ? simT - tEnd : -1]); } } }
@@ -3997,6 +3998,19 @@
         for (const sd of [-1, 1]) { const gx = x + sd * off; ctx.fillStyle = `rgba(108,127,156,${0.9 * al})`; ctx.fillRect(gx - px * 0.9, y - hgt, px * 1.8, hgt); ctx.fillStyle = `rgba(210,222,240,${0.8 * al})`; ctx.fillRect(gx - px * 0.9, y - hgt, px * 0.6, hgt); }
         if (k0 >= 1) { ctx.fillStyle = `rgba(108,127,156,${0.9 * al})`; ctx.fillRect(x - off - px, y - hgt - px * 1.6, off * 2 + px * 2, px * 1.6); ctx.strokeStyle = `rgba(230,238,250,${al})`; ctx.lineWidth = Math.max(1.5, px * 0.5); ctx.strokeRect(x - off - px, y - hgt - px * 1.6, off * 2 + px * 2, px * 1.6); }
         ctx.strokeStyle = `rgba(108,127,156,${0.8 * al})`; ctx.lineWidth = Math.max(2, px * 0.8); ctx.beginPath(); ctx.ellipse(x, y, off, px * 2.4, 0, 0, 7); ctx.stroke(); ctx.restore();
+      } else if (f[0] === 'whlock') {   // 版1419：ボールハンター（パリーニャ）の発動：緑の照準が回りながら縮んで、獲物を捉える
+        const [, x, y, px1, u] = f, px = Math.max(2.6, px1) * 2, al = u < 0.75 ? 1 : (1 - u) / 0.25, rr = px * (9 - 5 * Math.min(1, u / 0.35)), cy = y - px * 4.5, rot = u * 5;
+        ctx.save(); ctx.strokeStyle = `rgba(30,170,90,${0.9 * al})`; ctx.lineWidth = Math.max(2, px * 0.6); ctx.beginPath(); ctx.arc(x, cy, rr, 0, 7); ctx.stroke();
+        ctx.strokeStyle = `rgba(220,255,230,${al})`; ctx.lineWidth = Math.max(2, px * 0.5);
+        for (let k = 0; k < 4; k++) { const an = rot + k * Math.PI / 2; ctx.beginPath(); ctx.moveTo(x + Math.cos(an) * rr * 0.55, cy + Math.sin(an) * rr * 0.55); ctx.lineTo(x + Math.cos(an) * rr * 1.25, cy + Math.sin(an) * rr * 1.25); ctx.stroke(); }
+        ctx.restore();
+      } else if (f[0] === 'whclaw') {   // 版1419：ボールハンターで奪った瞬間：緑の爪あと（3本の斜めの線）が走る
+        const [, x, y, px1, u] = f, px = Math.max(2.6, px1) * 1.8, a0 = 1 - u, cy = y - px * 5, gr = Math.min(1, u / 0.2);
+        ctx.save(); ctx.lineCap = 'round';
+        for (let k = -1; k <= 1; k++) { const ox = k * px * 2.2, x0 = x + ox - px * 3.5, y0 = cy - px * 4, x1 = x + ox + px * 3.5, y1 = cy + px * 4, xe = x0 + (x1 - x0) * gr, ye = y0 + (y1 - y0) * gr;
+          ctx.strokeStyle = `rgba(30,170,90,${0.85 * a0})`; ctx.lineWidth = Math.max(3, px * 1.4); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(xe, ye); ctx.stroke();
+          ctx.strokeStyle = `rgba(235,255,240,${a0})`; ctx.lineWidth = Math.max(1.5, px * 0.5); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(xe, ye); ctx.stroke(); }
+        ctx.restore();
       } else if (f[0] === 'ttsteal') {   // 鉄狼の関所：奪った瞬間、鋼色の輪が弾け、牙のような光が走る
         const [, x, y, px1, u, lv] = f, px = Math.max(2.6, px1) * 1.8, a0 = 1 - u;
         ctx.save(); ctx.strokeStyle = `rgba(108,127,156,${a0})`; ctx.lineWidth = Math.max(3, px * 1.3); ctx.beginPath(); ctx.ellipse(x, y, px * (3 + u * 10), px * (1.1 + u * 3.6), 0, 0, 7); ctx.stroke();
