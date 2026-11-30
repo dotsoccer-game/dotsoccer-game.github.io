@@ -1291,6 +1291,7 @@
     // 白夜の視界の1本を、受け手以外が触れない間：飛んでいる間と、落ちた後も受け手がすぐそばまで来ている間だけ（短くなって転がった球は、誰でも拾える。置き去りにしない）
     function byLock(b) { if (!b.byP) return false; if (S.t - (b.byT0 ?? S.t) > 4.5) return false; if (b.z >= 0.6) return true; const q = P[b.intended]; return hyp(b.vx, b.vy) > 3 && !!q && !q.off && hyp(q.x - b.x, q.y - b.y) < 7; }
     function passOk(p, b) {
+      if (b.kind === 'shot' && b.shotSkill === 'sharpCurve' && !p.gk && p.team !== b.lastTeam && hyp(p.x - b.x, p.y - b.y) > (globalThis.__Kzshr ?? 0.2)) return false;   // 版1413：シャープカーブは、DFの足に当たりにくい（体の真ん中に来た時だけ当たる）
       if (b.tkP && S.t < b.tkP && b.kind === 'pass' && p.team !== b.lastTeam && !p.gk && hyp(p.x - b.x, p.y - b.y) > (globalThis.__Ktkpr ?? 0.25)) return false;
       if (b.ndK && b.kind === 'pass' && p.team !== b.lastTeam && !p.gk) return false;   // 版1391：ニードルパスは、相手に当たらない
       if (b.bnK && b.kind === 'shot' && !p.gk && p.team !== b.lastTeam) return false;   // 版1373：バナナキックは壁の外を回る：壁の選手には届かない
@@ -9887,6 +9888,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
         if (p.gk && p.wf && b.kind === 'shot' && b.shotT === p.wf.shot && S.t < p.wf.end) continue;   // 版989：逆を突かれたGKは、そのシュートに触れない（届かないと決まった球。崩れながら戻る途中で触って、止めてしまっていた）
         if (b.z > (gkHands ? gkReachZ(p) + (gkShot && b.shotSkill !== 'sharpCurve' ? 0.3 : 0) : 1.9)) continue;   // 版1326：シャープカーブは、本当に手が届く高さでだけ触れる
         if (gkHands && p.downT > 0 && !(p.diveT > 0) && b.z > 0.8) continue;   // 版867：倒れているGKは、高い球に手が届かない
+        if (b.kind === 'shot' && b.shotSkill === 'sharpCurve' && p.gk && p.team !== b.lastTeam && !b.pkShot) { if (p.zsRoll !== b.shotT) { p.zsRoll = b.shotT; p.zsOk = R.next() < (globalThis.__Kzsgk ?? 0.55); } if (!p.zsOk) continue; }   // 版1413：シャープカーブは、GKの手にも当たりにくい（ファーの外から巻いて入る）
         if (b.dfK && b.kind === 'shot' && p.gk && p.team !== b.lastTeam) { if (p.dfRoll !== b.shotT) { p.dfRoll = b.shotT; p.dfOk = R.next() < b.dfK; } if (!p.dfOk) continue; }
         if (b.bnK && b.kind === 'shot' && p.gk && p.team !== b.lastTeam) { if (p.bnRoll !== b.shotT) { p.bnRoll = b.shotT; p.bnOk = R.next() < (globalThis.__Kbnsv ?? 0.2); } if (!p.bnOk) continue; }   // 版1373：バナナキックは、GKがほぼ届かない（1割だけ触れる）
         if (!passOk(p, b)) continue;
