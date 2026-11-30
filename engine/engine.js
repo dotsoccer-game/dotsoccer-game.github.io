@@ -3376,7 +3376,8 @@
         if ((q.lmPush || 0) > S.t && pxf > L - 18 && danger < 3.5) v += (globalThis.__Klmv ?? 4) + danger * 18;
         if ((q.uniq === 'rocket' || q.uniq === 'acro') && pxf > L - 18 && pxf <= Math.max(offsideLine(p.team), xf) - 0.3 && Math.abs(py - GOAL_Y) < 12 && fx(p.team, p.x) > L - 42 && danger < 3.5) v += (globalThis.__Krkv ?? 4) + danger * 12;   // 版1330：ゴール前のスカイロケット・アクロバットボレーへ放り込む   // 版1330：サイドからは、スカイロケットの頭を狙う
         if (q.uniq === 'croqueta' && !p.gk && pxf > L / 2 - 5 && danger < 1.3) v += globalThis.__Kcqv2 ?? 1.6;
-        if (q.uniq === 'doublenine' && q.bzMode === 'f9' && !p.gk && pxf > L / 2 - 20 && pxf < L - 20 && danger < 1.2) v += globalThis.__Kbzv ?? 1.4;   // 版1390：下りてきた偽9番のベンゼールに当てる   // 版1390：相手陣では、イニエストに預ける（そこから崩す）
+        if (q.uniq === 'doublenine' && q.bzMode === 'f9' && !p.gk && pxf > L / 2 - 20 && pxf < L - 20 && danger < 1.2) v += globalThis.__Kbzv ?? 1.4;
+        if (q.uniq === 'doublenine' && q.dt >= 2 && !p.gk && pxf > L - 22 && Math.abs(py - GOAL_Y) < 14 && danger < 1.4) v += globalThis.__Kbzbx ?? 2.2;   // 版1394：ゴール前のベンゼールへ（ダイレクトフィニッシュ）   // 版1390：下りてきた偽9番のベンゼールに当てる   // 版1390：相手陣では、イニエストに預ける（そこから崩す）
         if (q.uniq === 'captain' && q.dt >= 3 && !p.gk && fx(p.team, q.x) > L - 14 && Math.abs(q.y - GOAL_Y) < 9 && Math.abs(p.y - GOAL_Y) > 12 && fx(p.team, p.x) > L - 38) v += (S.t * CLOCK_SCALE / 60 >= 70 ? 6 : 3) * (globalThis.__Kcph ?? 1);   /* 版1364：70分以降は、どんどんジェラルディの頭へ */   /* 版1362：レイトヘッダー：サイドから、ゴール前へ飛び込んだジェラルディへ */
         if (q.uniq === 'captain' && q.dt >= 1 && !p.gk && fx(p.team, q.x) > L - 37 && fx(p.team, q.x) < L - 16 && Math.abs(q.y - GOAL_Y) < 17 && danger < 1.5 && nearestOpp(q, q.x, q.y).d > 1.6) v += globalThis.__Kcpv ?? 5;   /* 版1359：エリア手前のジェラルディへ落とす */
         if (q.uniq === 'angel' && !p.gk && fx(p.team, q.x) > L / 2 && fx(p.team, q.x) < L - 8 && Math.abs(q.y - GOAL_Y) > 8 && danger < 1.5 && nearestOpp(q, q.x, q.y).d > 2.2) v += globalThis.__Kanv ?? 4;   /* 版1359：サイドで空いているビィマリアに、ボールを預ける（1対1を作らせる） */
@@ -5724,7 +5725,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       if (p.uniq === 'doublenine' && p.bzMode === 'f9' && !S.setPiece && q && !q.gk) { if (p.dt >= 1 && S.t - (p.recvT ?? -9) < 0.4) { uAcc *= 0.45; uSafe = Math.max(uSafe, 0.8); p.spTr = '60,110,255'; uBn(p, 'doublenine', 'ワンタッチレイオフ', 1.6); }   // 版1389：ワンタッチレイオフ（止めずにダイレクトで落とす・青い尾）
         if (p.dt >= 2 && through && fx(p.team, tx) > fx(p.team, p.x) + 8 && !(S.t - (p.recvT ?? -9) < 0.4)) { uAcc *= 0.45; uSafe = Math.max(uSafe, 0.9); p.spTr = '60,110,255'; p.bzKill = S.t; if (laneMargin(p.team, p.x, p.y, tx, ty, -1) < 1.5) style = 'lob'; q.protect = Math.max(q.protect || 0, S.t + hyp(tx - p.x, ty - p.y) / 14 + 1.2); uBn(p, 'doublenine', 'キラーパス', 1.6); }   // 版1392：キラーパス：DFの頭を越えて、バックスピンで走る味方の前に落ちる（通り道が空いていれば、速いグラウンダー）   // 版1391：キラーパス
         if (p.dt >= 3) { q.bzAst = S.t + hyp(tx - p.x, ty - p.y) / 16 + 8; q.bzAstBy = p.idx; } }   // アシストキング：受けた味方は、しばらくシュートが正確
-      if (p.uniq === 'croqueta' && p.dt >= 1 && !S.setPiece && q && !q.gk && fx(p.team, p.x) > L / 2 - 20 && !((p.cqNdCd || 0) > S.t) && (through || fx(p.team, tx) > fx(p.team, p.x) + 6) && fx(p.team, tx) > L / 2 + 5) { p.cqNdCd = S.t + (globalThis.__Kcqnc ?? 3); uAcc *= globalThis.__Kcqa ?? 0.3; uSafe = Math.max(uSafe, globalThis.__Kcqsf ?? 0.9); tx = clamp(tx, 3, L - 4); ty = clamp(ty, 3, W - 3); p.cqNeedle = S.t; p.spTr = '255,150,40'; uBn(p, 'croqueta', fx(p.team, tx) > L - 24 && Math.abs(ty - GOAL_Y) < 16 && (through || fx(p.team, q.x) > offsideLine(p.team) - 2) ? 'ラストパス' : 'ニードルパス', 1.6); uSafe = Math.max(uSafe, globalThis.__Kcqsf2 ?? 0.97);
+      if (p.uniq === 'croqueta' && p.dt >= 1 && !S.setPiece && q && !q.gk && hyp(tx - p.x, ty - p.y) >= (globalThis.__Kcqmin ?? 12) && fx(p.team, p.x) > L / 2 - 20 && !((p.cqNdCd || 0) > S.t) && hyp(tx - p.x, ty - p.y) >= (globalThis.__Kcqmin ?? 12) && (through || fx(p.team, tx) > fx(p.team, p.x) + 6) && fx(p.team, tx) > L / 2 + 5) { p.cqNdCd = S.t + (globalThis.__Kcqnc ?? 3); uAcc *= globalThis.__Kcqa ?? 0.3; uSafe = Math.max(uSafe, globalThis.__Kcqsf ?? 0.9); tx = clamp(tx, 3, L - 4); ty = clamp(ty, 3, W - 3); p.cqNeedle = S.t; p.spTr = '255,150,40'; uBn(p, 'croqueta', fx(p.team, tx) > L - 24 && Math.abs(ty - GOAL_Y) < 16 && (through || fx(p.team, q.x) > offsideLine(p.team) - 2) ? 'ラストパス' : 'ニードルパス', 1.6); uSafe = Math.max(uSafe, globalThis.__Kcqsf2 ?? 0.97);
         { const m0 = laneMargin(p.team, p.x, p.y, tx, ty, -1); p.ndSpin = null; p.ndBack = false;   // 魔法のパス：通り道に相手がいれば、回転を自在にかけて避ける
           if (m0 < 1.6) { let bo = null, bd = 9; const ux = tx - p.x, uy = ty - p.y, ul = hyp(ux, uy) || 1; for (const o of opps(p)) { if (o.gk || o.off) continue; const t9 = ((o.x - p.x) * ux + (o.y - p.y) * uy) / (ul * ul); if (t9 < 0.05 || t9 > 0.95) continue; const dd = Math.abs((o.x - p.x) * uy - (o.y - p.y) * ux) / ul; if (dd < bd) { bd = dd; bo = { o, t9 }; } }
             if (bo && bo.t9 < 0.35) { style = 'dink'; p.ndBack = true; }   // 目の前の相手は、浮かせてバックスピンで頭を越し、受け手の足もとで止める
@@ -6280,6 +6281,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
     }
 
     function decide(p) {
+      if (p.uniq === 'doublenine' && S.forceShot != null && S.ball.owner === p.idx && S.t - (p.bzDirect ?? -9) < 0.8) { const a9 = S.forceShot; S.forceShot = null; S.forceHow = null; shoot(p, a9, null); return; }   // 版1394：ダイレクトフィニッシュは、ほかの判断より先に打つ
       const b = S.ball, tm = T[p.team];
       if ((globalThis.__Kgkd ?? 1) && b.owner === p.idx && !p.gk && !S.setPiece && !S.restart && fx(p.team, p.x) > L - 16.5 && Math.abs(p.y - GOAL_Y) < 20.2) { const gk9 = opps(p).find((o) => o.gk && !o.off);   /* 版1371：GKの目の前まで運んで、そのまま取られるのをなくす：GKが目の前まで来たら、空いた側へ打つか、フリーの味方へ渡す */
         if (gk9 && !(gk9.downT > 0) && hyp(gk9.x - p.x, gk9.y - p.y) < (globalThis.__Kgkdr ?? 5) && fx(p.team, gk9.x) > fx(p.team, p.x) - 0.5) {
@@ -7150,6 +7152,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
           if (p.dt >= 2) for (const o of opts) if (o.kind === 'pass' && o.q && !o.q.gk && o.through && fx(p.team, o.q.x) > xf + 6 && (o.danger ?? 1) < 1.8) o.w *= globalThis.__Kbzkp ?? 8;   // 版1391：キラーパス：裏へ走る味方へ：切り込んで中へ
         } else if (dGoal < 26) for (const o of opts) { if (o.kind === 'pass') o.w *= 0.05; else if (o.kind === 'shot') o.w *= 5; }   // ストライカー：ゴール前で受けたら自分で打つ
       }
+      if (!p.gk && !S.setPiece) for (const o of opts) if ((o.kind === 'pass' || o.kind === 'cross') && o.q && o.q.uniq === 'doublenine' && o.q.dt >= 2 && fx(p.team, o.q.x) > L - 22 && Math.abs(o.q.y - GOAL_Y) < 14 && (o.danger ?? 1) < 1.4) o.w *= globalThis.__Kbzbw ?? 4;   // 版1394：ゴール前のベンゼールへ
       if (!p.gk && !S.setPiece) for (const o of opts) if (o.kind === 'pass' && o.q && o.q.uniq === 'doublenine' && o.q.bzMode === 'f9' && fx(p.team, o.q.x) > L / 2 - 20 && fx(p.team, o.q.x) < L - 20 && (o.danger ?? 1) < 1.2) o.w *= 2.5;
       if (!p.gk && !S.setPiece) for (const o of opts) if (o.kind === 'pass' && o.q && o.q.uniq === 'croqueta' && fx(p.team, o.q.x) > L / 2 - 5 && (o.danger ?? 1) < 1.3) o.w *= globalThis.__Kcqw ?? 3;   // 版1390：相手陣では、イニエストに預ける
       if (!p.gk && !S.setPiece && tkOn(p.team) && dGoal > 22 && !tkFree(p)) for (const o of opts) if (o.kind === 'pass' && o.q && (o.q.tkTri || 0) > S.t - 0.5 && !o.chip && (o.danger ?? 1) < 1.4) o.w *= globalThis.__Ktktw ?? 4;   // 版1391：ティキタカ：三角形の2人へ優先して出す（出すたびに次の三角形ができて、ボールが横へ運ばれていく）
@@ -8556,10 +8559,11 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       // ワンツーの壁役：トラップせずにダイレクトで返す
       S.oneTouch = false; p.otPass = false;
       if (p.uniq === 'doublenine' && p.dt >= 1 && !p.gk && prevKind !== 'pass' && how !== 'tackle' && fx(p.team, p.x) > L - 22 && Math.abs(p.y - GOAL_Y) < 18 && ((S.lastShotT != null && S.t - S.lastShotT < 3) || prevTeam !== p.team) && !((p.bzGsT || 0) > S.t - 3)) { p.bzGsT = S.t; uBn(p, 'doublenine', 'ゴールセンス', 1.6); }   // 版1390：ゴールセンス：こぼれ球に誰より先に
+      if (p.uniq === 'doublenine' && p.dt >= 2 && !p.gk && how !== 'tackle' && !S.setPiece && prevKind !== 'pass' && fx(p.team, p.x) > L - 22 && Math.abs(p.y - GOAL_Y) < 16) { const gk9 = opps(p).find((o) => o.gk && !o.off), sd9 = gk9 && Math.abs(gk9.y - GOAL_Y) > 0.3 ? (gk9.y > GOAL_Y ? -1 : 1) : (R.next() < 0.5 ? -1 : 1); S.decision = 0.01; p.bzDirect = S.t; S.forceShot = GOAL_Y + sd9 * R.range(2.6, 3.3); S.forceHow = null; }   // 版1394：ゴール前のこぼれ球も、止めずにダイレクトで
       if (!p.gk && how !== 'tackle' && !S.setPiece && prevTeam === p.team && prevKind === 'pass') {   // 版1389：止めずにダイレクトで（ワンタッチレイオフ・ダイレクトフィニッシュ・ワンタッチスルーパス・ティキタカのワンツー）
         const xr = fx(p.team, p.x);
         if (p.uniq === 'doublenine' && p.bzMode === 'f9' && p.dt >= 1 && xr > L / 2 - 20 && xr < L - 12 && nearestOpp(p, p.x, p.y).d < (globalThis.__Kbzlo ?? 4) && mates(p).some((m) => m !== p && !m.gk && !m.off && fx(p.team, m.x) > xr - 4 && hyp(m.x - p.x, m.y - p.y) < 26)) { S.oneTouch = true; p.otPass = true; S.decision = 0.02; }
-        if (p.uniq === 'doublenine' && p.dt >= 2 && xr > L - 22 && Math.abs(p.y - GOAL_Y) < 16) { S.decision = 0.01; p.bzDirect = S.t; p.wantShot = S.t + 1; }
+        if (p.uniq === 'doublenine' && p.dt >= 2 && xr > L - (globalThis.__Kbzdz ?? 28) && Math.abs(p.y - GOAL_Y) < 20 && nearestOpp(p, p.x, p.y).d > 1.2) { const gk9 = opps(p).find((o) => o.gk && !o.off), sd9 = gk9 && Math.abs(gk9.y - GOAL_Y) > 0.3 ? (gk9.y > GOAL_Y ? -1 : 1) : (R.next() < 0.5 ? -1 : 1); S.decision = 0.01; p.bzDirect = S.t; p.wantShot = S.t + 1; S.forceShot = GOAL_Y + sd9 * R.range(2.6, 3.3); S.forceHow = null; }   // 版1394：ダイレクトフィニッシュ：ゴール前で受けたら、止めずにそのまま打つ
         if (p.uniq === 'tikitaka' && p.dt >= 3 && xr > L - 40 && xr < L - 16 && mates(p).some((m) => m !== p && !m.gk && !m.off && m.run > 0 && fx(p.team, m.x) > xr + 3)) { S.oneTouch = true; p.otPass = true; S.decision = 0.02; p.tkOT = S.t; }
         if (tkOn(p.team) && S.oneTwo && S.oneTwo.b === p.idx) { S.oneTouch = true; p.otPass = true; S.decision = 0.03; }
 
@@ -9126,7 +9130,8 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
         const dx = gx - b.x, dy = ty + hdErr + lmTy + rkTy - b.y, d = hyp(dx, dy) || 1, v = ((globalThis.__Khdv ?? 1) ? 12.5 + p.physical * 0.08 + p.jump * 0.02 + R.next() * 3.5 : 10 + p.physical * 0.07 + R.next() * 3) * (gr ? (lv2 ? 1.5 : 1.35) : 1) * (lmH || (rkH && p.uniq !== 'rocket') ? 1.2 : rkH && p.uniq === 'rocket' ? (globalThis.__Krhs ?? 1.15) : 1);   // 叩きつける強いヘディング（版1312：時速60〜85km。前は時速40〜60kmで、GKにほぼ全部止められていた）
         Object.assign(b, base, { kind: 'shot', vx: (dx / d) * v, vy: (dy / d) * v, vz: gr ? R.range(-1.6, 0.2) : R.range(-2.6, 0.8), style: 'head', shotT: S.t, shotFrom: hyp(fx(p.team, L) - p.x, GOAL_Y - p.y), gkPen: 0, uDelay: 0, guren: 0, uSafe: 0, csPlace: false, curveAll: false, drive: 0 });
         if (nf) b.gkPen = 0.08;
-        if (ttH > 1) { b.ttM = ttH; b.gkPen -= globalThis.__Kttgp ?? 0.5; }   // 版1386：カーナーの前でのヘディングは、カーナーが止めやすい
+        if (ttH > 1) { b.ttM = ttH; b.gkPen -= globalThis.__Kttgp ?? 0.5; }
+        if (p.uniq === 'doublenine' && p.dt >= 2 && b.kind === 'shot') { const st9 = p.bzMode === 'st', tyD = GOAL_Y + away6 * R.range(2.4, 3.2), dxD = gx - b.x, dyD = tyD - b.y, dlD = hyp(dxD, dyD) || 1, vD = hyp(b.vx, b.vy); if (st9 || R.next() < 0.6) { b.vx = dxD / dlD * vD; b.vy = dyD / dlD * vD; } b.gkPen += st9 ? 0.8 : 0.3; b.shotOnTarget = true; uBn(p, 'doublenine', 'ダイレクトフィニッシュ', 1.6); act(p, 'pppass', 1.0, { col: '170,235,255' }); }   // 版1394：ダイレクトフィニッシュはヘディングでも（GKのいない隅へ叩きつける）   // 版1386：カーナーの前でのヘディングは、カーナーが止めやすい
         if (lmH) b.gkPen += (globalThis.__Klmg ?? 0.6) * uP(p);
         if (p.uniq === 'captain' && p.dt >= 3 && b.lastTeam === p.team) { if (!lmH) { b.vx *= globalThis.__Klhv ?? 1.2; b.vy *= globalThis.__Klhv ?? 1.2; }   /* 版1366：レイトヘッダーの球の速さは、アイアンヘッド（ラストミニッツヘッダー）と同じ */ b.gkPen += (S.t * CLOCK_SCALE / 60 >= 75 ? 0.7 : 0.4); p.uNm = 'レイトヘッダー'; p.uCd = 0; p.uOn = 0; act(p, 'lhd', 0.6); uFire(p, 'captain', 99); p.uNm = null; p.uCd = 0; }   // 版1356：終盤の頭
         if (rkH) b.gkPen += p.uniq === 'rocket' ? (globalThis.__Krkg ?? 0.8) : (globalThis.__Kppg ?? -0.2) + (b.ppIn ? (globalThis.__Kppin ?? 0.7) : 0);   /* 版1332：クリスティオの頭は、打点が高く叩きつける：GKはほぼ届かない */
@@ -10352,7 +10357,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
           if (q.bzMode === 'f9') {   // 偽9番：中盤まで下りる（2凸：ときどき左サイドへ流れる）。CBが2人ついてくる
             q.bzDrift = false;   // 版1391：サイドドリフトはやめた
             const lf = GOAL_Y - sgn(o.team) * 16, tx = Math.min(fx(o.team, o.x) + 6, L - (globalThis.__Kbzdrop ?? 40)), ty = q.bzDrift ? lf : GOAL_Y + (q.y - GOAL_Y) * 0.3;
-            targets[q.idx] = [fx(o.team, Math.max(tx, L / 2 - 5)), clamp(ty, 4, W - 4)];
+            targets[q.idx] = fx(o.team, o.x) > L - 32 ? [fx(o.team, L - 11), GOAL_Y + (o.y > GOAL_Y ? -2 : 2)] : [fx(o.team, Math.max(tx, L / 2 - 5)), clamp(ty, 4, W - 4)];   // 版1394：味方がゴール前まで運んだら、偽9番でもゴール前（PKスポット付近）へ入る
             if (fx(o.team, q.x) < L - 28) { const cbs = opps(q).filter((d) => !d.gk && !d.off && d.position === 'DF').sort((a, c) => Math.abs(a.y - q.y) - Math.abs(c.y - q.y)).slice(0, globalThis.__Kbzcb ?? 2); cbs.forEach((d, k) => { targets[d.idx] = [q.x + sgn(q.team) * 2.2, q.y + (k ? 2 : -2)]; }); }
           } else {   // ストライカー：最前線で、CBの間・背後の空いた所でフリーになる
             const bx = fx(o.team, Math.min(ol - 0.6, L - 9)); let best = [bx, q.y], bv = -9;
