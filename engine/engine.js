@@ -5952,6 +5952,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       const ctx = shotCtx(p), can = S.pk ? new Set() : S.fkDirect ? new Set(p.sk.has('fk') ? ['knuckle', 'driveShot', 'controlShot'].filter((k) => p.sk.has(k)) : []) : shotSkillsFor(p, ctx);
       if (S.fkDirect && p.uniq === 'rocket' && p.dt >= 1) { can.clear(); can.add('knuckle'); } if (S.fkDirect && ((p.uniq === 'pinpoint' && p.dt >= 3) || (p.dsk === 'maestro' && p.dt >= 2))) { can.clear(); }   /* 版1341：ピンポイントFKは、FKの名手の蹴り方（壁の上を巻いて落とす） */ if (S.fkDirect && p.uniq === 'zerog' && p.dt >= 1) { can.clear(); can.add('sharpCurve'); }   /* 版1335：ルナの直接FKはシャープカーブ */   // 版1330：スカイロケットは無回転、ピンポイントライトは巻くFK   // FKマイスターは、持っているシュート技（無回転・ドライブ・コントロール）を直接FKでも使える
       { const dg0 = hyp(gx - p.x, GOAL_Y - p.y); if (p.zgSharp && !S.pk && (S.fkDirect ? dg0 > 11 && dg0 < (globalThis.__Kzscd ?? 36) : dg0 > 16 && dg0 < (globalThis.__Kzscd ?? 36)) && ((!S.fkDirect && (globalThis.__Kzsany ?? 1)) || (p.y < GOAL_Y ? -1 : 1) * (Math.sign(gx - p.x) || 1) * (p.foot === 'L' ? 1 : -1) > 0) && (S.fkDirect || (globalThis.__Kzsany ?? 1) || !(globalThis.__Kzsb ?? 1) || (() => { const fdx = gx - p.x, fdy = GOAL_Y - p.y, fl = hyp(fdx, fdy) || 1, bx = S.ball.x - p.x, by = S.ball.y - p.y; return (bx * fdy / fl - by * fdx / fl) * (p.foot === 'L' ? 1 : -1) > -0.05; })())) can.add('sharpCurve');   /* 版1341：ボールが利き足（左）の側にある時だけ */ /* 版1322：シャープカーブは利き足（ルナは左足）で巻ける側からだけ */ if (p.uniq === 'trivela' && p.dt >= 2 && !S.pk && (!S.fkDirect || p.dt >= 3) && dg0 > 17 && dg0 < 37 && !(p.uCd > S.t)) can.add('trivelaShot'); }   // 版1318：シャープカーブ（ルナ1凸）：PAの外から、曲げながら落とす
+      if (p.dsk === 'breakaway') can.delete('lob');   // 版1429：シェフチェンはループを打たない（抜け出したら、ストライドショット・ラウンドキーパー・ふつうのシュート）
       if ((p.uniq === 'royal' || p.uniq === 'acro' || (p.uniq === 'rocket' && p.dt >= 1)) && how === 'volley') can.add('volley');  if ((p.uniq === 'acro' || (p.uniq === 'rocket' && p.dt >= 1)) && how === 'bicycle') can.add('bicycle');   // 版1328：ジダールのボレー
       let skill = how && can.has(how) && !(!charged && (p.skLock || 0) > S.t) ? how : null;
       if (!skill && !charged && can.has('sharpCurve') && (fx(p.team, p.x) < L - 16.5 || (!S.fkDirect && zgZone(p)))) skill = 'sharpCurve';   /* 版1399：右サイドのエリア内（打てる所）も、シャープカーブ */   // 版1320：シャープカーブ（ルナ1凸）：PAの手前から打つシュートは、全部シャープカーブ（ファーへ）
@@ -5967,7 +5968,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
         if (can.has('controlShot')) o.push(['controlShot', 1]);
         let r = R.next() * o.reduce((a, c) => a + c[1], 0); for (const [k, w] of o) { r -= w; if (r <= 0) { skill = k || null; break; } }
       } else if (!skill && !how && can.size && !locked) {
-        const gk0 = opps(p)[0], gkOut0 = Math.abs(gk0.x - gx) > 7 && hyp(gk0.x - p.x, gk0.y - p.y) < 12 && hyp(gk0.x - p.x, gk0.y - p.y) > 3;
+        const gk0 = opps(p).find((o) => o.gk && !o.off) || opps(p)[0], gkOut0 =   /* 版1429：GKを正しく見る（前は相手の1人目をGKとして見ていて、GKが張り付いていてもループを選ぶことがあった） */ Math.abs(gk0.x - gx) > 7 && hyp(gk0.x - p.x, gk0.y - p.y) < 12 && hyp(gk0.x - p.x, gk0.y - p.y) > 3;
         const press = nearestOpp(p, p.x, p.y).d < 2.2;
         const opts2 = [];
         // GKの立ち位置：ニアに寄っている（＝ファーが空いている）か、ニアが空いているか
@@ -6025,7 +6026,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       if (skill && !charged && skill !== 'trivelaShot' && !(p.cqWin === S.t) && !(p.bzDF === S.t) && !(p.rkShot === S.t) && !(p.rmShot === S.t) && !(p.bnShot === S.t) && !(p.thShot === S.t) && !(p.uniq === 'rocket' && p.dt >= 1 && skill === 'knuckle')) act(p, 'skill', 1.4, { k: skill });
       if (dShot && !charged) act(p, 'dshot', 1.4);
       // GKのいない側を狙う
-      const gk = opps(p)[0];
+      const gk = opps(p).find((o) => o.gk && !o.off) || opps(p)[0];
       const sideG = gk.y > GOAL_Y ? -1 : 1;
       // フリーでGKと1対1：落ち着いてGKのいない側へ流し込む（現実なら8割決まる場面）
       const dgk = hyp(gx - p.x, GOAL_Y - p.y);
@@ -6047,7 +6048,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       if (skill === 'sharpCurve') aim = S.fkDirect ? (() => { const g = opps(p).find((q) => q.gk && !q.off), sd = g && Math.abs(g.y - GOAL_Y) > 0.3 ? (g.y > GOAL_Y ? -1 : 1) : (R.next() < 0.5 ? -1 : 1); return GOAL_Y + sd * R.range(3.6, 3.95); })() : GOAL_Y - nearSide * R.range(3.8, 4.05);   /* 版1335：FKはファーに限らず、GKのいない側の隅へ */   /* 版1332：サイドネットぎりぎりへ（曲がり切る分、内へ入るので、狙いは柱の少し外） */   // 版1320：シャープカーブはファーの隅へ   // 版1319：トリベーラ・ミドル：GKのいない側の隅へ、外から巻いて入れる   // ファーのサイドネット・隅        // ファーの隅へ巻いて置く
       // ループ：GKが前に出ていれば頭越し（技を持っていなくても、たまにはやる）
       const gkOut = Math.abs(gk.x - gx) > 5.5, dg = hyp(gx - p.x, GOAL_Y - p.y);
-      const chip = skill === 'lob' || (!skill && !S.pk && !S.fkDirect && Math.abs(gk.x - gx) > 9 && dg > 11 && dg < 28 && R.next() < 0.08);
+      const chip = skill === 'lob' || (!skill && !S.pk && !S.fkDirect && p.dsk !== 'breakaway' && Math.abs(gk.x - gx) > 9 && dg > 11 && dg < 28 && R.next() < 0.08);
       if (S.fkDirect) aim = GOAL_Y + (gk.y > GOAL_Y ? -1 : 1) * R.range(2.9, 3.9);   // 直接FKはGKの逆の隅
       // コーチング：DFがシュートコースを切っているので、正面付近にしか打てない
       if (gk.sk.has('coaching') && !S.pk && !S.fkDirect && !oneOnOne && skill !== 'controlShot' && !aimY) aim += (gk.y - aim) * 0.2;
@@ -6099,7 +6100,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       if ((p.rtBuff || 0) > S.t) S.ball.gkPen += 0.25;
       if (p.cqWin === S.t && !S.pk) { S.ball.gkPen += globalThis.__Kcqwg ?? 0.4; if (!((p.cqWbT || 0) > S.t - 4)) { p.cqWbT = S.t; uBn(p, 'croqueta', 'ウイニングショット', 1.8); } act(p, 'pppass', 1.2, { col: '90,160,255', cv: 1 }); }   // 版1391：ウイニングショット（青い尾）
       if (!S.pk && (p.bzAst || 0) > S.t) { S.ball.gkPen += globalThis.__Kbzag ?? 0.3; p.bzAst = 0; act(p, 'pppass', 1.0, { col: '60,110,255' }); }   /* 版1399：帯はパスの時に出す（シュートの時は青い尾だけ） */   // 版1388：アシストキング：GKも止めにくい
-      S.ball.dfK = p.dsk === 'breakaway' && !S.pk && !S.fkDirect && (p.stShot === S.t || S.t - (p.tsukiRecv ?? -9) < 6 || S.t - (p.sdGkRound ?? -9) < 3) ? (p.stShot === S.t ? (globalThis.__Kstk ?? 0.25) : (globalThis.__Kbkk ?? 0.45)) : p.dsk === 'breakaway' && !S.pk && !S.fkDirect ? (globalThis.__Kbkk2 ?? 0.72) : !S.pk && p.uniq === 'zerog' && S.ball.shotSkill === 'sharpCurve' ? (S.fkDirect || zgGood(p) ? (globalThis.__Kscg ?? 0.04) : (globalThis.__Kscg2 ?? 0.6)) : !S.pk && ((p.uniq === 'doublenine' && p.bzDF === S.t && p.bzMode === 'st') || (p.dsk === 'cannon' && p.lwOT === S.t)) ? (globalThis.__Kdfsv ?? 0.3) : 0;   // 版1412：ストライカーのダイレクトフィニッシュ・ワンタッチゴールは、GKがほぼ届かない隅へ（止められるのは3割）
+      S.ball.dfK = p.dsk === 'breakaway' && !S.pk && !S.fkDirect && (p.stShot === S.t || S.t - (p.tsukiRecv ?? -9) < 6 || S.t - (p.sdGkRound ?? -9) < 3) ? (p.stShot === S.t ? (globalThis.__Kstk ?? 0.25) : (globalThis.__Kbkk ?? 0.55)) : p.dsk === 'breakaway' && !S.pk && !S.fkDirect ? (globalThis.__Kbkk2 ?? 0.85) : !S.pk && p.uniq === 'zerog' && S.ball.shotSkill === 'sharpCurve' ? (S.fkDirect || zgGood(p) ? (globalThis.__Kscg ?? 0.04) : (globalThis.__Kscg2 ?? 0.6)) : !S.pk && ((p.uniq === 'doublenine' && p.bzDF === S.t && p.bzMode === 'st') || (p.dsk === 'cannon' && p.lwOT === S.t)) ? (globalThis.__Kdfsv ?? 0.3) : 0;   // 版1412：ストライカーのダイレクトフィニッシュ・ワンタッチゴールは、GKがほぼ届かない隅へ（止められるのは3割）
       if (p.scShotNow === S.t) S.ball.dfK = Math.min(S.ball.dfK || 1, globalThis.__Kscd ?? 0.5);   // 版1424：スクープパスからのダイレクトシュートは、GKが届きにくい
       if (!S.pk && p.uniq === 'doublenine') { const dg9 = hyp(fx(p.team, L) - p.x, GOAL_Y - p.y), st9 = p.bzMode === 'st'; if (dg9 < 25) S.ball.gkPen += globalThis.__Kbzfg ?? 0.25; if (p.dt >= 3 && dg9 < 20 && p.bzDF !== S.t) { S.ball.gkPen += st9 ? (globalThis.__Kbzcg ?? 0.8) : 0.3; uBn(p, 'doublenine', 'クラッチショット', 1.6); act(p, 'pppass', 1.0, { col: '120,220,255' }); } else if (p.bzDF === S.t) { S.ball.gkPen += st9 ? (globalThis.__Kbzdg ?? 3) : (globalThis.__Kbzdf9 ?? 1.4); uBn(p, 'doublenine', 'ダイレクトフィニッシュ', 1.6); act(p, 'pppass', 1.0, { col: '170,235,255' }); } }   // クラッチショット・ダイレクトフィニッシュ
       if (p.uniq === 'zerog' && (uOn(p, 'zerog') || (p.zgGo || 0) > S.t - 2) && !S.pk) S.ball.gkPen += globalThis.__Kzgk ?? 0.3;   /* 版1342：ルナは圧倒的：ゼログラビティ中・パス＆ゴーの後のシュートは、GKも止めにくい */
