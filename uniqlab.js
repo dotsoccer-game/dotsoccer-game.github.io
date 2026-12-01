@@ -8,9 +8,10 @@
   const OWN = {};
   for (const id in C.ROSTERS) for (const q of C.ROSTERS[id].players) { if (q.top && D.UNIQ_BY_TOP[q.top]) OWN[D.UNIQ_BY_TOP[q.top]] = { id, q }; if (q.uq && U[q.uq]) OWN[q.uq] = { id, q }; }   // 版1315：ドリームリーグのスーパースターも
   const TOPS = new Set(Object.values(OWN).map((o) => o.id));
-  const OPPS = ['okayama', 'kanazawa', 'niigata', 'kumamoto', 'matsuyama', 'kofu', 'london', 'milano', 'istanbul', 'rio', 'buenosaires'].filter((id) => C.ROSTERS[id] && !TOPS.has(id));   // 後ろの5つはドリームリーグ
+  const WORLD = ['barcelona', 'madrid', 'munchen', 'paris', 'milano', 'lisboa', 'buenosaires', 'london', 'istanbul', 'rio', 'amsterdam', 'manchester'];   // 版1438：ドリームリーグ（強い相手。相手の固有スキルは「なし」なら出ない）
+  const OPPS = [...WORLD, 'okayama', 'kanazawa', 'niigata', 'kumamoto', 'matsuyama', 'kofu'].filter((id) => C.ROSTERS[id] && (WORLD.includes(id) || !TOPS.has(id)));
   const tname = (id) => (C.TEAM_BY_ID[id] || {}).name || id;
-  let key = 'guren', lv2 = false, opp = OPPS[0], cur = null, pasType = 'ストライカー', combo = '';
+  let key = 'guren', lv2 = false, opp = 'okayama', cur = null, pasType = 'ストライカー', combo = '';
   // 紅蓮の牙などと一緒に出るシュート技（選ぶと、その選手のスキルをその技だけにして、重なった場面を探す）
   const COMBO = [['', 'なし（ふつうに見る）'], ['controlShot', 'コントロールショット'], ['powerMid', '強烈ミドル'], ['nearPost', 'ニア上ぶち抜き'], ['knuckle', '無回転シュート'], ['driveShot', 'ドライブシュート'], ['toeKick', 'トゥーキック'], ['lob', 'ループ'], ['superLong', '超ロングシュート'], ['volley', 'ボレー'], ['bicycle', 'バイシクル'], ['divingHeader', 'ダイビングヘッド'], ['header', 'ヘディングシュート'], ['dribbleShot', 'ドリブルシュート（だれでも）']];
   const SHOOTERS = new Set(['guren', 'kage', 'shiden']);
@@ -105,7 +106,7 @@
   box.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { box.querySelectorAll('[data-tab]').forEach((x) => x.classList.toggle('on', x === b)); $('#tabU').hidden = b.dataset.tab !== 'u'; $('#tabP').hidden = b.dataset.tab !== 'p'; $('#tabC').hidden = b.dataset.tab !== 'c'; $('#tabV').hidden = b.dataset.tab !== 'v'; $('#tabD').hidden = b.dataset.tab !== 'd'; $('#tabM').hidden = b.dataset.tab !== 'm'; msg(''); });
   function descU() { const u = U[key], o = OWN[key]; $('#ulD').innerHTML = `<b>${u.name}</b>　${u.who}（${tname(o.id)}・${u.type}・${o.q.no}番）<br><small>発動：</small>${u.when}<br><small>効果：</small>${u.what}${key === 'lastmin' ? '<br><small>※確認画面では、出やすいように「終盤・負けているか同点」の条件を外しています（試合の最初から、攻めるたびに上がっていきます）</small>' : ''}`; globalThis.__Klmm = key === 'lastmin' ? 0 : undefined; globalThis.__Klmx = key === 'lastmin' ? 1 : undefined; globalThis.__Klmu = key === 'lastmin' ? 0 : undefined; }
   function descP() { const v = PAS[pasType]; $('#ulPD').innerHTML = `<b>${v.name}</b>（${pasType}）<br><small>効果：</small>${v.what}${v.rad ? `（${v.rad}m以内の味方）` : ''}`; }
-  $('#ulK').onchange = (e) => { key = e.target.value;  lv2 = U[key].dream ? 3 : 0; lvTxt(); descU(); $('#ulJ').innerHTML = ''; msg(''); $('#ulSR').hidden = !SHOOTERS.has(key); };
+  $('#ulK').onchange = (e) => { key = e.target.value;  lv2 = U[key].dream ? 3 : 0; { const own0 = OWN[key] && OWN[key].id; if (U[key].dream && !WORLD.includes(opp)) opp = own0 === 'barcelona' ? 'madrid' : 'barcelona'; if (opp === own0) opp = own0 === 'barcelona' ? 'madrid' : 'barcelona'; $('#ulO').value = opp; }   /* 版1438：ドリームは強い相手と（守りの固有スキルが出やすい） */ lvTxt(); descU(); $('#ulJ').innerHTML = ''; msg(''); $('#ulSR').hidden = !SHOOTERS.has(key); };
   $('#ulS').onchange = (e) => { combo = e.target.value; };
   $('#ulO').onchange = (e) => { opp = e.target.value; };
   $('#ulTm').onclick = () => { matesU = !matesU; $('#ulTm').textContent = '味方の固有スキル：' + (matesU ? 'あり' : 'なし'); $('#ulTm').classList.toggle('on', matesU); };
@@ -126,7 +127,7 @@
   function watch() {
     msg('発動する試合を探しています…');
     setTimeout(() => {
-      const o = OWN[key]; let best = null;
+      const o = OWN[key]; let best = null; const opp0 = opp === o.id ? (o.id === 'barcelona' ? 'madrid' : 'barcelona') : opp;   // 版1438：同じチームどうしにはしない
       const cmb = combo && SHOOTERS.has(key) ? combo : '';
       // 重なった場面：固有スキルが出た瞬間に、その選手がその技でシュートしている
       const hits = (m) => {
@@ -139,18 +140,20 @@
           return (m.actions || []).some((a) => a.i === u.i && a.a === 'skill' && a.k === cmb && a.t <= u.t + 0.1 && u.t - a.t < win);
         });
       };
-      for (let s = 1; s <= (cmb ? 24 : key === 'maestro' && lv2 >= 2 ? 40 : 10); s++) {   /* 版1423：マレデッタ（直接FK）は少ないので、多めに探す */
-        const m = cmb ? D.simulateMatch(team(o.id, key, true, lv2, null, 'own'), team(opp, key, false, false, null, 'opp'), 500 + s * 17) : sim(team(o.id, key, true, lv2, null, 'own'), team(opp, key, false, false, null, 'opp'), 500 + s * 17);
+      for (let s = 1; s <= (cmb ? 24 : key === 'maestro' && lv2 >= 2 ? 40 : U[key].dream && lv2 >= 1 ? 20 : 10); s++) {   /* 版1423：マレデッタ（直接FK）は少ないので、多めに探す */
+        const m = cmb ? D.simulateMatch(team(o.id, key, true, lv2, null, 'own'), team(opp0, key, false, false, null, 'opp'), 500 + s * 17) : sim(team(o.id, key, true, lv2, null, 'own'), team(opp0, key, false, false, null, 'opp'), 500 + s * 17);
         const sk = !cmb && SPK[key] && lv2 >= SPK[key][2] ? m.events.filter((e) => e.type === 'shot' && e.sk === SPK[key][0]).length : 0;   // 版1320：凸で増えるシュート（シャープカーブ・トリベーラ・ミドル）が出る試合を優先
         const spN = !cmb ? (m.events || []).filter((e) => (e.type === 'uniq' && e.k === key && e.sp) || (key === 'zerog' && lv2 >= 1 && e.type === 'shot' && e.fk && e.sk === 'sharpCurve')).length : 0;   // 版1332：CK・FKで出る固有スキルは、その場面がある試合を優先
-        const n = hits(m).length + sk * 10 + spN * 4;
+        const tn = !cmb && U[key].dream ? m.uniqLog.filter((u) => u.k === key && u.nm && u.nm !== U[key].name) : [], tnD = new Set(tn.map((u) => u.nm)).size;   // 版1438：凸の技（1〜3凸）が、なるべく全部出る試合を選ぶ
+        const n = hits(m).length + sk * 10 + spN * 4 + tn.length * 2 + tnD * 8;
         if (!best || n > best.n) best = { s: 500 + s * 17, n, ts: hits(m).map((u) => u.t) };
+        if (!cmb && U[key].dream && lv2 >= 1 && tnD < Math.min(3, lv2 | 0)) continue;   // 凸の技が全部そろうまで探す
         if (n >= (cmb ? 2 : SPK[key] && lv2 >= SPK[key][2] ? 13 : 3) && (cmb || !(({ pinpoint: 1, rocket: 1, zerog: 1 })[key] || (key === 'maestro' && lv2 >= 2)) || lv2 < 1 || spN)) break;
       }
       if (!best.n) { msg(cmb ? 'この組み合わせは24試合回しても出ませんでした（ボレー・バイシクルなどはクロスが必要で、出にくいです）。相手を変えてみてください。' : '10試合回しても、この相手では1回も出ませんでした。相手を変えてみてください。'); return; }
-      const a = team(o.id, key, true, lv2, null, 'own'), b = team(opp, key, false, false, null, 'opp');
+      const a = team(o.id, key, true, lv2, null, 'own'), b = team(opp0, key, false, false, null, 'opp');
       document.querySelectorAll('.lk-wrap').forEach((el) => { el.hidden = true; });   // 育成モードの画面（はじめてのクラブ作りなど）は閉じる
-      A.startWith(a, b, best.s, a.short || tname(o.id), b.short || tname(opp), () => {}, { noIntro: true, kits: [a.kit, b.kit] });
+      A.startWith(a, b, best.s, a.short || tname(o.id), b.short || tname(opp0), () => {}, { noIntro: true, kits: [a.kit, b.kit] });
       setTimeout(() => {
         const mt = A.match, list = (mt.events || []).filter((e) => e.type === 'uniq' && e.k === key && (!cmb || best.ts.some((t) => Math.abs(t - e.t) < 0.05)));
         const i0 = (mt.roster[0] || []).findIndex((r) => r.uniq === key);
