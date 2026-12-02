@@ -827,7 +827,7 @@
       uniqLog.push({ t: +S.t.toFixed(2), i: p.idx, team: p.team, k: p.dsk || k, ...(p.uNm ? { nm: p.uNm } : {}) });
       if (k === 'zerog' && p.uniqLv >= 3) p.uCd = p.uOn + 0.5;
       if (k === 'croqueta' && p.dt >= 2) p.uCd = p.uOn;
-      p.uFireT0 = S.t;   // 版1391：エンドレスクロケッタ：間をあけずにいつでも
+      p.uFireT0 = S.t; if (globalThis.__swO && k === 'sutemi') { p.swPend = 1; globalThis.__swO.fire++; }   // 版1391：エンドレスクロケッタ：間をあけずにいつでも
       if (k === 'trivela' && p.dt >= 3) p.uCd = p.uOn + (p.uCd - p.uOn) * (globalThis.__Ktv3 ?? 0.45);   // 版1320：トリベーラ（3凸）：間隔が短く、何度でも狙う   // 版1315：ゼログラビティ（3凸）：いつでも発動
       uStart(p, k);
       return true;
@@ -4852,7 +4852,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
           const jT = 0.56 + p.jump * 0.0045, lat = (globalThis.__Kphy ?? 1) ? segDist(p.x, p.y, bb.x, bb.y, bb.x + bb.vx * 1.2, bb.y + bb.vy * 1.2).d : 0; const tA = dd / cs, zP = bb.z + bb.vz * tA - 4.9 * tA * tA; if (dd < cs * jT * (globalThis.__Kgkj ?? 0.55) + 0.6 && lat < 0.9 && (!(globalThis.__Kphy ?? 1) || zP <= gkReachZ(p) + 0.15 || dd < 1.2)) {   /* 版908b：ボールの通り道の横にずれている間は跳ばずに、通り道へ寄ってから跳ぶ */ p.highT = jT; p.highJT = jT; p.highZ = bb.z; p.hiPunch = S.gkCk.mode === 'punch';   /* 版872：パンチングと決めて跳ぶ時は、片手の絵 */ act(p, 'jump', jT); }   // 版864：少し早めに踏み切って、空中でキャッチ。ジャンプ力が高いほど長く・高く跳ぶ
         }
         // 版1160：GKの飛び込み（捨て身の守護神・足もとへの飛び込み）：ボールを引き寄せず、GKの体がボールまで飛んでいって触る
-        if (p.lunge) { const lg = p.lunge, bb = S.ball;
+        if (p.lunge) { const lg = p.lunge, bb = S.ball;   /* 版1456：飛び込みの速さは秒速9m前後まで（ボールが速くても、体が飛ぶ速さは変わらない。前は球の速さ＋3mで、瞬間移動に見えた） */
           if (S.t > lg.until || bb.owner === p.idx || (bb.owner >= 0 && bb.owner !== lg.o) || p.off) { p.lunge = null; if (globalThis.__sutLog) globalThis.__sutLog.push(['lgEnd', +S.t.toFixed(2), bb.owner, p.idx, +hyp(bb.x - p.x, bb.y - p.y).toFixed(2), +bb.z.toFixed(2)]); if (bb.owner !== p.idx) p.downT = Math.max(p.downT || 0, 0.5); }
           else { const ux = bb.x - p.x, uy = bb.y - p.y, ul = hyp(ux, uy) || 1, st = Math.min(ul, lg.v * DT);
             p.vx = ux / ul * lg.v; p.vy = uy / ul * lg.v; p.x += ux / ul * st; p.y += uy / ul * st;
@@ -8552,6 +8552,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
     function bpFoot(p, b) { const k = b.kicker; if (k >= 0 && k !== p.idx && k === b.lastPlayer && b.ftBy === k && b.kickKind !== 'head' && P[k] && P[k].team === p.team) return true;
       const f = b.footBy; return !!(globalThis.__Kbp2 ?? 1) && f != null && f >= 0 && f !== p.idx && f === b.lastPlayer && b.kind !== 'shot' && P[f] && P[f].team === p.team && !P[f].gk; }   // 版929：味方が足で運んで（ドリブルで）離した球も、手で取れない
     function gainBall(p, how) {
+      if (globalThis.__swO) for (const g of P) if (g.swPend) { g.swPend = 0; globalThis.__swO[p.team === g.team ? (p === g ? 'gk' : 'mate') : 'opp']++; }
       if (globalThis.__lmO && S.ball.lmX != null) { globalThis.__lmO.push(['G', p.idx === S.ball.lmX ? 'RM' : p.team === P[S.ball.lmX].team ? 'mate' : p.gk ? 'GK' : 'opp', how || '', Math.round(hyp(p.x - P[S.ball.lmX].x, p.y - P[S.ball.lmX].y)), S.ball.style || '']); S.ball.lmX = null; }
       if (globalThis.__drC && S.ball.drK) { const k9 = S.ball.drK; globalThis.__drC[k9 + (p.team === P[S.ball.drQ].team ? (p.idx === S.ball.drQ ? '_ok' : '_mate') : '_opp')]++; S.ball.drK = null; }
       if (globalThis.__tvC && S.ball.tvL != null) { (globalThis.__tvC.o = globalThis.__tvC.o || []).push([p.team === P[S.ball.tvL].team ? (p.idx === S.ball.tvL ? 'OK' : 'mate') : 'opp:' + (how || '') + (p.gk ? 'GK' : ''), ...S.ball.tvD]); S.ball.tvL = null; }
@@ -9988,7 +9989,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
         if (g && !g.lunge && b.z < (fx(g.team, b.x) < 16.5 && Math.abs(b.y - GOAL_Y) < 20.2 ? 2.8 : 1.9) && hyp(g.x - b.x, g.y - b.y) < ((globalThis.__Ksut2 ?? 1) ? 3.6 : 3.0)) { if (globalThis.__sutLog) globalThis.__sutLog.push(['sweep', +S.t.toFixed(2), +hyp(g.x - b.x, g.y - b.y).toFixed(2)]); g.sutemiBall = 0; act(g, 'sweep', 0.7);
           // 版1160：ここでボールを引き寄せない。GKが体ごと飛び込んで、届いた所で触る（足・胸・手）
           const inBox = fx(g.team, b.x) < 16.5 && Math.abs(b.y - GOAL_Y) < 20.2;
-          g.lunge = { until: S.t + 0.6, o: -1, v: Math.max(8.5, hyp(b.vx, b.vy) + 3), reach: inBox ? 0.9 : 0.7, zMax: inBox ? 2.6 : 1.6, done: (gg) => gkGrab(gg, 'sweep') };   // 版1219：エリアの外では手で抱えない（足で止める）   // エリアの外：触ったらすぐ判断（つなぐ／大きくクリア）
+          g.lunge = { until: S.t + 0.6, o: -1, v: (globalThis.__Klgc ?? 1) ? 8.5 : Math.max(8.5, hyp(b.vx, b.vy) + 3), reach: inBox ? 0.9 : 0.7, zMax: inBox ? 2.6 : 1.6, done: (gg) => gkGrab(gg, 'sweep') };   // 版1219：エリアの外では手で抱えない（足で止める）   // エリアの外：触ったらすぐ判断（つなぐ／大きくクリア）
         } }
       // 針の穴通し：受け手の届く所まで来たスルーパスは、走りながら必ず収める（スルーしない・相手より先に触る）
       if (b.kind === 'pass' && b.z < 1.5 && b.owner < 0) for (const pm of P) { if (pm.uniq !== 'perfect' || !((pm.pfRun || 0) > S.t) || pm.team === b.lastTeam || pm.off || pm.gk || (pm.downT > 0)) continue; const v2 = b.vx * b.vx + b.vy * b.vy; if (v2 < 1) continue;   /* 版1372：パーフェクトカット：取る少し前から、ボールの通り道へ足を出して（遠ければ滑り込んで）入っていく（取った瞬間に瞬間移動して見えないように） */
