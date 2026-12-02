@@ -3894,22 +3894,22 @@
         ctx.fillStyle = `rgba(255,214,70,${al})`; ctx.strokeStyle = `rgba(90,60,10,${al})`; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(tx + Math.cos(ang) * px, ty + Math.sin(ang) * px); ctx.lineTo(tx - Math.cos(ang - 0.55) * hl, ty - Math.sin(ang - 0.55) * hl); ctx.lineTo(tx - Math.cos(ang + 0.55) * hl, ty - Math.sin(ang + 0.55) * hl); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
       } else if (f[0] === 'hrthread') {   // 針の穴通し：ボールが通った道すじに金の糸。まわりに縫い目のように絡む細い糸、糸の先（ボール）で針がきらり
-        const [, pts, el, d, px0, lv, col] = f, px = Math.max(2.4, px0), al = Math.max(0, Math.min(1, (d - el) / 0.45, el / 0.05));
+        const [, pts, el, d, px0, lv, col] = f, lz = col === 'lz', px = Math.max(2.4, px0), al = Math.max(0, Math.min(1, (d - el) / 0.45, el / 0.05));
         if (pts.length >= 2) {
           const path = (w, c, off) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); let acc = 0;
             for (let k = 0; k < pts.length; k++) { let [x, y] = pts[k];
               if (off) { const a2 = pts[Math.max(0, k - 1)], b2 = pts[Math.min(pts.length - 1, k + 1)], nx = -(b2[1] - a2[1]), ny = b2[0] - a2[0], nl = Math.hypot(nx, ny) || 1; if (k) acc += Math.hypot(x - pts[k - 1][0], y - pts[k - 1][1]); const o = Math.sin(acc / (px * 2.2) + off.ph) * px * off.amp * Math.min(1, k / 3); x += nx / nl * o; y += ny / nl * o; }
               if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke(); };
           ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = al;
-          if (lv >= 2) { path(px * 7, 'rgba(255,236,150,0.22)'); path(px * 4.2, 'rgba(255,246,200,0.35)'); }   // 凸：糸のまわりがまぶしく光る
-          path(px * 2.6, col ? 'rgba(42,16,80,0.55)' : 'rgba(74,56,6,0.55)'); path(px * 1.4, col ? 'rgba(201,166,255,0.95)' : lv >= 2 ? 'rgba(255,240,160,1)' : 'rgba(255,226,110,0.95)'); path(px * 0.5, col ? '#f4ecff' : '#fffdf0');   // 版1343：ロイヤルスルーパスはベナールの紫
-          path(px * 0.55, col ? 'rgba(226,208,255,0.95)' : 'rgba(255,248,200,0.95)', { amp: 1.5, ph: -simT * 9 });   // 縫い目のように絡みつく細い糸
-          if (lv >= 2) path(px * 0.5, 'rgba(255,236,160,0.9)', { amp: 1.5, ph: -simT * 9 + Math.PI });
-          if (lv >= 2) { ctx.fillStyle = '#ffffff'; for (let k = 0; k < 14; k++) { const u = (k / 14 + el * 2.4) % 1, i0 = Math.min(pts.length - 1, Math.floor(u * (pts.length - 1))), [sx, sy] = pts[i0], o = Math.sin(k * 7.3 + el * 10) * px * 2.5, sz = px * (0.6 + (k % 3) * 0.35);   // 凸：糸に沿って光の粒が舞う
+          if (lv >= 2 && !lz) { path(px * 7, 'rgba(255,236,150,0.22)'); path(px * 4.2, 'rgba(255,246,200,0.35)'); }   // 凸：糸のまわりがまぶしく光る
+          if (lz) { path(px * 5, 'rgba(190,240,60,0.25)'); path(px * 2.6, 'rgba(30,50,0,0.5)'); path(px * 1.5, 'rgba(190,240,60,1)'); path(px * 0.55, '#f6ffe0'); } else { path(px * 2.6, col ? 'rgba(42,16,80,0.55)' : 'rgba(74,56,6,0.55)'); path(px * 1.4, col ? 'rgba(201,166,255,0.95)' : lv >= 2 ? 'rgba(255,240,160,1)' : 'rgba(255,226,110,0.95)'); path(px * 0.5, col ? '#f4ecff' : '#fffdf0'); }   // 版1442：エシルのレーザースルーは黄緑の光線（縫い目の糸はなし）   // 版1343：ロイヤルスルーパスはベナールの紫
+          if (!lz) path(px * 0.55, col ? 'rgba(226,208,255,0.95)' : 'rgba(255,248,200,0.95)', { amp: 1.5, ph: -simT * 9 });   // 縫い目のように絡みつく細い糸
+          if (lv >= 2 && !lz) path(px * 0.5, 'rgba(255,236,160,0.9)', { amp: 1.5, ph: -simT * 9 + Math.PI });
+          if (lv >= 2 && !lz) { ctx.fillStyle = '#ffffff'; for (let k = 0; k < 14; k++) { const u = (k / 14 + el * 2.4) % 1, i0 = Math.min(pts.length - 1, Math.floor(u * (pts.length - 1))), [sx, sy] = pts[i0], o = Math.sin(k * 7.3 + el * 10) * px * 2.5, sz = px * (0.6 + (k % 3) * 0.35);   // 凸：糸に沿って光の粒が舞う
               ctx.globalAlpha = al * (0.5 + 0.5 * Math.sin(el * 18 + k)); ctx.fillRect(sx + o - sz / 2, sy - Math.abs(o) * 0.5 - sz / 2, sz, sz); } ctx.globalAlpha = al; }
           const [hx, hy] = pts[pts.length - 1], g = px * (2.6 + Math.sin(el * 22) * 0.8) * (lv >= 2 ? 1.8 : 1);   // 針の先のきらめき（4方向の星）
-          ctx.fillStyle = col ? '#f4ecff' : '#fffbe0'; ctx.beginPath(); ctx.moveTo(hx, hy - g * 1.6); ctx.lineTo(hx + g * 0.3, hy - g * 0.3); ctx.lineTo(hx + g * 1.6, hy); ctx.lineTo(hx + g * 0.3, hy + g * 0.3); ctx.lineTo(hx, hy + g * 1.6); ctx.lineTo(hx - g * 0.3, hy + g * 0.3); ctx.lineTo(hx - g * 1.6, hy); ctx.lineTo(hx - g * 0.3, hy - g * 0.3); ctx.closePath(); ctx.fill();
-          if (el < 0.4) { const u = el / 0.4, [x0, y0] = pts[0]; ctx.strokeStyle = col ? `rgba(201,166,255,${1 - u})` : `rgba(255,236,150,${1 - u})`; ctx.lineWidth = Math.max(2, px * 0.8); ctx.beginPath(); ctx.ellipse(x0, y0, px * (2 + u * 6), px * (0.8 + u * 2.4), 0, 0, 7); ctx.stroke(); }   // 出した瞬間の輪
+          ctx.fillStyle = lz ? '#f6ffe0' : col ? '#f4ecff' : '#fffbe0'; ctx.beginPath(); ctx.moveTo(hx, hy - g * 1.6); ctx.lineTo(hx + g * 0.3, hy - g * 0.3); ctx.lineTo(hx + g * 1.6, hy); ctx.lineTo(hx + g * 0.3, hy + g * 0.3); ctx.lineTo(hx, hy + g * 1.6); ctx.lineTo(hx - g * 0.3, hy + g * 0.3); ctx.lineTo(hx - g * 1.6, hy); ctx.lineTo(hx - g * 0.3, hy - g * 0.3); ctx.closePath(); ctx.fill();
+          if (el < 0.4) { const u = el / 0.4, [x0, y0] = pts[0]; ctx.strokeStyle = lz ? `rgba(190,240,60,${1 - u})` : col ? `rgba(201,166,255,${1 - u})` : `rgba(255,236,150,${1 - u})`; ctx.lineWidth = Math.max(2, px * 0.8); ctx.beginPath(); ctx.ellipse(x0, y0, px * (2 + u * 6), px * (0.8 + u * 2.4), 0, 0, 7); ctx.stroke(); }   // 出した瞬間の輪
           ctx.restore(); }
       } else if (f[0] === 'bycalm') {   // 白夜：足もとから白い光の輪が大きく広がり、まわりに白い光の粒（凸は二重・大きい）
         const [, x, y, top, px0, u, lv, mz] = f, px = Math.max(2.6, px0), a0 = Math.sin(Math.min(1, u) * Math.PI), C1 = mz ? '255,120,120' : '240,236,255', C2 = mz ? '200,32,44' : '230,226,255';   /* 版1421：ピルローネ（ディープレジスタ）は赤 */
@@ -4025,17 +4025,17 @@
         const [, x, y, dx, dy, top, px0] = f, px = Math.max(2.4, px0), h = y - top;
         ctx.save(); ctx.lineCap = 'round'; for (const sd of [-1, 1]) { const oy = y - h * (0.5 + sd * 0.22); ctx.strokeStyle = 'rgba(46,232,208,0.9)'; ctx.lineWidth = Math.max(3, px * 1.2); ctx.beginPath(); ctx.moveTo(x + dx * px * 1.5, oy + dy * px); ctx.lineTo(x + dx * px * 14, oy + dy * px * 8); ctx.stroke(); ctx.strokeStyle = 'rgba(235,255,252,0.95)'; ctx.lineWidth = Math.max(1.2, px * 0.4); ctx.beginPath(); ctx.moveTo(x + dx * px * 1.5, oy + dy * px); ctx.lineTo(x + dx * px * 10, oy + dy * px * 6); ctx.stroke(); }
         ctx.restore();
-      } else if (f[0] === 'vtouch') {   // 版1441：ベルベットタッチ（エシル）：足もとに琥珀色の波紋が広がり、抜け出す向きへ柔らかい弧
+      } else if (f[0] === 'vtouch') {   // 版1441：ベルベットタッチ（エシル）：足もとに黄緑の波紋が広がり、抜け出す向きへ柔らかい弧
         const [, x, y, px1, u, dx, dy] = f, px = Math.max(2.6, px1) * 1.8, a0 = 1 - u;
-        ctx.save(); for (let k = 0; k < 2; k++) { const uu = Math.min(1, u * 1.4 + k * 0.25); ctx.strokeStyle = `rgba(255,190,60,${0.9 * (1 - uu)})`; ctx.lineWidth = Math.max(2, px * 0.6); ctx.beginPath(); ctx.ellipse(x, y, px * (1.5 + uu * 6), px * (0.6 + uu * 2.2), 0, 0, 7); ctx.stroke(); }
-        ctx.strokeStyle = `rgba(255,244,220,${a0})`; ctx.lineWidth = Math.max(2, px * 0.5); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y - px); ctx.quadraticCurveTo(x + (dx || 0) * px * 3 - (dy || 0) * px * 2, y - px * 3 + (dy || 0) * px, x + (dx || 0) * px * 6, y - px + (dy || 0) * px * 3); ctx.stroke(); ctx.restore();
-      } else if (f[0] === 'nlook') {   // 版1441：ノールックスルー（エシル）：見ている向き（逆）へ琥珀色の視線の矢印
+        ctx.save(); for (let k = 0; k < 2; k++) { const uu = Math.min(1, u * 1.4 + k * 0.25); ctx.strokeStyle = `rgba(190,240,60,${0.9 * (1 - uu)})`; ctx.lineWidth = Math.max(2, px * 0.6); ctx.beginPath(); ctx.ellipse(x, y, px * (1.5 + uu * 6), px * (0.6 + uu * 2.2), 0, 0, 7); ctx.stroke(); }
+        ctx.strokeStyle = `rgba(246,255,224,${a0})`; ctx.lineWidth = Math.max(2, px * 0.5); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y - px); ctx.quadraticCurveTo(x + (dx || 0) * px * 3 - (dy || 0) * px * 2, y - px * 3 + (dy || 0) * px, x + (dx || 0) * px * 6, y - px + (dy || 0) * px * 3); ctx.stroke(); ctx.restore();
+      } else if (f[0] === 'nlook') {   // 版1441：ノールックスルー（エシル）：見ている向き（逆）へ黄緑の視線の矢印
         const [, x, y, px1, u, dx, dy] = f, px = Math.max(2.6, px1) * 1.8, a0 = Math.min(1, (1 - u) * 1.6), hy = y - px * 6, ex = x + (dx || 0) * px * 7, ey = hy + (dy || 0) * px * 3.5;
-        ctx.save(); ctx.lineCap = 'round'; ctx.setLineDash([px * 1.2, px * 0.8]); ctx.strokeStyle = `rgba(255,190,60,${0.95 * a0})`; ctx.lineWidth = Math.max(2, px * 0.55); ctx.beginPath(); ctx.moveTo(x, hy); ctx.lineTo(ex, ey); ctx.stroke(); ctx.setLineDash([]);
-        const an = Math.atan2(ey - hy, ex - x); ctx.fillStyle = `rgba(255,190,60,${a0})`; ctx.beginPath(); ctx.moveTo(ex + Math.cos(an) * px * 1.6, ey + Math.sin(an) * px * 1.6); ctx.lineTo(ex + Math.cos(an + 2.4) * px * 1.4, ey + Math.sin(an + 2.4) * px * 1.4); ctx.lineTo(ex + Math.cos(an - 2.4) * px * 1.4, ey + Math.sin(an - 2.4) * px * 1.4); ctx.fill(); ctx.restore();
-      } else if (f[0] === 'nlfake') {   // 版1441：ノールックスルーにつられたDF：足もとから、つられた向きへ琥珀色の滑り線2本
+        ctx.save(); ctx.lineCap = 'round'; ctx.setLineDash([px * 1.2, px * 0.8]); ctx.strokeStyle = `rgba(190,240,60,${0.95 * a0})`; ctx.lineWidth = Math.max(2, px * 0.55); ctx.beginPath(); ctx.moveTo(x, hy); ctx.lineTo(ex, ey); ctx.stroke(); ctx.setLineDash([]);
+        const an = Math.atan2(ey - hy, ex - x); ctx.fillStyle = `rgba(190,240,60,${a0})`; ctx.beginPath(); ctx.moveTo(ex + Math.cos(an) * px * 1.6, ey + Math.sin(an) * px * 1.6); ctx.lineTo(ex + Math.cos(an + 2.4) * px * 1.4, ey + Math.sin(an + 2.4) * px * 1.4); ctx.lineTo(ex + Math.cos(an - 2.4) * px * 1.4, ey + Math.sin(an - 2.4) * px * 1.4); ctx.fill(); ctx.restore();
+      } else if (f[0] === 'nlfake') {   // 版1441：ノールックスルーにつられたDF：足もとから、つられた向きへ黄緑の滑り線2本
         const [, x, y, px1, u, dx, dy] = f, px = Math.max(2.6, px1) * 1.8, a0 = 1 - u;
-        ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(255,190,60,${0.85 * a0})`; ctx.lineWidth = Math.max(2, px * 0.5); for (const o of [-0.8, 0.8]) { ctx.beginPath(); ctx.moveTo(x - (dx || 0) * px * 1 + o * px, y + o * px * 0.3); ctx.lineTo(x + (dx || 0) * px * (3 + u * 4) + o * px, y + (dy || 0) * px * (1.5 + u * 2) + o * px * 0.3); ctx.stroke(); } ctx.restore();
+        ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(190,240,60,${0.85 * a0})`; ctx.lineWidth = Math.max(2, px * 0.5); for (const o of [-0.8, 0.8]) { ctx.beginPath(); ctx.moveTo(x - (dx || 0) * px * 1 + o * px, y + o * px * 0.3); ctx.lineTo(x + (dx || 0) * px * (3 + u * 4) + o * px, y + (dy || 0) * px * (1.5 + u * 2) + o * px * 0.3); ctx.stroke(); } ctx.restore();
       } else if (f[0] === 'sfish') {   // 版1441：スターフィッシュ（ノイアーン）：手足を大きく広げた星形の橙の光
         const [, x, y, px1, u] = f, px = Math.max(2.6, px1) * 1.8, a0 = 1 - u, cy = y - px * 3, R0 = px * (4 + Math.min(1, u * 4) * 3);
         ctx.save(); ctx.fillStyle = `rgba(255,122,40,${0.55 * a0})`; ctx.strokeStyle = `rgba(255,240,228,${0.95 * a0})`; ctx.lineWidth = Math.max(2, px * 0.45); ctx.beginPath(); for (let k = 0; k < 10; k++) { const an = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? R0 * 0.42 : R0; ctx.lineTo(x + Math.cos(an) * rr, cy + Math.sin(an) * rr * 0.9); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
