@@ -405,7 +405,7 @@
     const noSk = noSkillLg(tm.lg);   // 版559：地域リーグのCPUはスキルを持たない
     const ps = [...starters, ...bench].map((q, k) => { const p = rosterPlayer(q, k); p.skills = (globalThis.__Kcps ?? 1) ? cpuSkills(q, tm.lg, ro) : noSk ? [] : p.skills; const fk = faceKeyOf(tm.id, q), hc = p.topHair || (fk && root.STAR_HAIR && root.STAR_HAIR[fk]); delete p.topHair; if (hc) p.hairColor = hc; if (fk) p.faceKey = fk; p.cpuTid = tm.id; p.cpuNo = q.no; return p; });   // 国内屈指はその選手だけの鮮やかな色   // 試合のドット絵の髪は、顔の絵と同じ色に
     const t = { name: tm.name, short: tm.short, color: 'red', policies: [], autoSubs: true, kit: ro.kit, players: ps };
-    applyTactics(t, { ...st.t, formation: ro.formation });
+    applyTactics(t, { ...st.t, ...(ro.tadj || {}), formation: ro.formation });   // 版1450：チームごとの微調整（ro.tadj。戦術は同じまま、強さだけ合わせる）
     if (lu) {   // 並びはそのまま（フォーメーションの名前はマスの人数から）
       t.cells = [null, ...lu.cells.slice(1, 11).map((c) => ({ r: clamp(c.r | 0, 0, GRID_R - 1), c: clamp(c.c | 0, 0, GRID_C - 1) }))];
       t.formation = formationLabel(t.cells); t.style = st.name; t.coach = ro.coach;
