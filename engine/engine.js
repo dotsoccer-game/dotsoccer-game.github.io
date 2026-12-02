@@ -1154,6 +1154,9 @@
           if (p.dt >= 1) p.sk.add('looseBall');   // 版1393：ゴールセンスは、偽9番でも   // ゴールセンス：こぼれ球に誰より先に
         }
         if (p.uniq === 'tikitaka' && !p.off && !p.gk) {   // 版1387：シャビエル：ティキタカの発動と、1凸「カウンタープレス」
+          if (globalThis.__Ktkps ?? 1) {   // 版1455：取られたら、ティキタカはいったん止める（残りは取っておく）。5秒以内に奪い返したら、残りの続きから。取り返せなければ終わり
+            if (p.uOn > S.t && S.t - (p.uFireT0 || 0) > 0.3 && (S.poss !== p.team || S.restart || S.celebrate > 0)) { p.tkRem = S.celebrate > 0 ? 0 : p.uOn - S.t; p.tkLostT = S.t; p.uOn = S.t; }
+            else if ((p.tkRem || 0) > 0 && !(p.uOn > S.t)) { if (S.t - (p.tkLostT ?? -99) > (globalThis.__Ktkpw ?? 5)) p.tkRem = 0; else if (own && own.team === p.team && !own.gk && !S.restart && !S.setPiece && S.celebrate <= 0) { if (globalThis.__tkRes) globalThis.__tkRes.n++; p.uOn = S.t + p.tkRem; p.tkRem = 0; p.uCd = Math.max(p.uCd || 0, p.uOn + 4); uBn(p, 'tikitaka', 'ティキタカ', 1.4); } } }
           if (own === p && !S.restart && !S.setPiece) { const xf9 = fx(p.team, p.x), hs = (S.passHist || []).slice(-2); if (xf9 > L * 0.15 && xf9 < L * 0.8) uFire(p, 'tikitaka'); }
           // 版1391：ラ・パウサ（溜め）はやめて、2凸はサードマン（ティキタカ中、三角形の3人目が裏へ抜けて、ダイレクトでもらう）
           if ((own && own.team === p.team) || (!own && S.ball.lastTeam === p.team)) p.tkMy = S.t;
@@ -10794,7 +10797,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       if (globalThis.__labSP && !S.restart && !(S.celebrate > 0) && S.t >= (S.labSPt ?? 4)) { const L0 = globalThis.__labSP, tm0 = L0.team ?? 0; S.labSPt = S.t + (L0.every ?? 25); const side = R.next() < 0.5 ? -1 : 1;   /* 確認用：CK・FKを何度も起こす */
         if (L0.type === 'corner') setRestart('corner', tm0, fx(tm0, L - 0.5), side < 0 ? 0.5 : W - 0.5, null); else setRestart('free', tm0, fx(tm0, L - (L0.d ?? 24)), GOAL_Y + (L0.y ?? side * 6), null); }
       if (globalThis.__tkE) for (const ti of [0, 1]) { const on = tkOn(ti), xv = T[ti].players.find((m) => m.uniq === 'tikitaka' && !m.off); if (!xv) continue; const st = S['tkSt' + ti]; if (on && !st) S['tkSt' + ti] = { t0: S.t, dt: xv.dt }; else if (!on && st) { const o9 = S.ball.owner >= 0 ? P[S.ball.owner] : null; globalThis.__tkE.push({ len: +(S.t - st.t0).toFixed(1), rondo: xv.tkRondo || 0, mine: o9 ? (o9.team === ti ? 'own' : 'opp') : (S.ball.lastTeam === ti ? 'loose_mine:' + S.ball.kind : 'loose_opp'), sinceKick: +(S.t - (S.ball.kickT ?? S.t)).toFixed(1), dt: st.dt, restart: S.restart ? 1 : 0, x: +fx(ti, S.ball.x).toFixed(0) }); S['tkSt' + ti] = null; } }
-      if (globalThis.__nsp) for (const p of P) if (p.dsk === 'neuer' && !p.off) { if (p._px != null && !S.restart) { const sp = hyp(p.x - p._px, p.y - p._py) / DT; globalThis.__nsp.push([+sp.toFixed(1), uOn(p, 'sutemi') ? 1 : 0, S.ball.kind, +(p.downT || 0).toFixed(2), +S.t.toFixed(1), (p.diveT || 0) > 0 ? 1 : 0, +maxSpeed(p).toFixed(1)]); } p._px = p.x; p._py = p.y; }
+      if (globalThis.__nsp) for (const p of P) if (p.gk && (p.dsk || p.uniq) === (globalThis.__nspU || 'neuer') && !p.off) { if (p._px != null && !S.restart) { const sp = hyp(p.x - p._px, p.y - p._py) / DT; globalThis.__nsp.push([+sp.toFixed(1), uOn(p, 'sutemi') ? 1 : 0, S.ball.kind, +(p.downT || 0).toFixed(2), +S.t.toFixed(1), (p.diveT || 0) > 0 ? 1 : 0, +maxSpeed(p).toFixed(1)]); } p._px = p.x; p._py = p.y; }
       if (step % 10 === 0) liveMap.push(+S.t.toFixed(2), +(S.liveT || 0).toFixed(2));
       S.t += DT;
       if (!S.cap70 && S.t > HALF * 1.45 && !S.restart) { S.cap70 = 1; for (let k = 0; k < 2; k++) if (S.score[k] <= S.score[1 - k]) capRally(k); }   // 版838：終盤（70分ごろ）、勝っていなければもう一度
