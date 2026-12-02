@@ -10621,7 +10621,11 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
           if (q.bzMode === 'f9') {   // 偽9番：中盤まで下りる（2凸：ときどき左サイドへ流れる）。CBが2人ついてくる
             q.bzDrift = false;   // 版1391：サイドドリフトはやめた
             const lf = GOAL_Y - sgn(o.team) * 16, tx = Math.min(fx(o.team, o.x) + 6, L - (globalThis.__Kbzdrop ?? 40)), ty = q.bzDrift ? lf : GOAL_Y + (q.y - GOAL_Y) * 0.3;
-            targets[q.idx] = fx(o.team, o.x) > L - 32 ? [fx(o.team, L - 11), GOAL_Y + (o.y > GOAL_Y ? -2 : 2)] : [fx(o.team, Math.max(tx, L / 2 - 5)), clamp(ty, 4, W - 4)];   // 版1394：味方がゴール前まで運んだら、偽9番でもゴール前（PKスポット付近）へ入る
+            targets[q.idx] = fx(o.team, o.x) > L - 32 ? [fx(o.team, L - 11), GOAL_Y + (o.y > GOAL_Y ? -2 : 2)] : [fx(o.team, Math.max(tx, L / 2 - 5)), clamp(ty, 4, W - 4)];
+            if ((globalThis.__Kbzdv ?? 1) && o.team === q.team && fx(o.team, o.x) > L - (globalThis.__Kbzdvx ?? 32)) {   // 版1452：偽9番の飛び込み：味方がゴール前まで運んだら、下りた位置から全力でゴール前へ走り込む（サイドならニアの手前、中央ならPKスポット）
+              const wide = Math.abs(o.y - GOAL_Y) > 12, dx9 = wide ? L - (globalThis.__Kbzdw ?? 8) : L - (globalThis.__Kbzdc ?? 11), dy9 = wide ? GOAL_Y + sgn(o.y - GOAL_Y) * 3 : GOAL_Y + (o.y > GOAL_Y ? -3 : 3);
+              const xr9 = Math.min(dx9, Math.max(ol - 0.6, fx(o.team, o.x) - 1));
+              targets[q.idx] = [fx(o.team, xr9), dy9]; urgent[q.idx] = true; q.bzDive = S.t; }   // 版1394：味方がゴール前まで運んだら、偽9番でもゴール前（PKスポット付近）へ入る
             if (fx(o.team, q.x) < L - 28) { const cbs = opps(q).filter((d) => !d.gk && !d.off && d.position === 'DF').sort((a, c) => Math.abs(a.y - q.y) - Math.abs(c.y - q.y)).slice(0, globalThis.__Kbzcb ?? 2); cbs.forEach((d, k) => { targets[d.idx] = [q.x + sgn(q.team) * 2.2, q.y + (k ? 2 : -2)]; }); }
           } else {   // ストライカー：最前線で、CBの間・背後の空いた所でフリーになる
             const bx = fx(o.team, Math.min(ol - 0.6, L - 9)); let best = [bx, q.y], bv = -9;
