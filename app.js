@@ -3571,7 +3571,7 @@
           if (!gP && a.a === 'kgpin' && simT - a.t < a.d) { gP = true; defFx.push(['kgpin', q.x, q.y, px5, (simT - a.t) / a.d]); }
           if (!gP && a.a === 'pfaura' && simT - a.t < a.d) { gP = true; defFx.push(['kgpin', q.x, q.y, px5, (simT - a.t) / a.d, 1]); }   // 版1365：マルディオがボールを奪った：影縫い（凸）の光の針を、マルディオの色（青）で   // 影縫い（凸）：縫い止められた相手の足もとに、光の針が刺さる
           if (!gN && a.a === 'kgsew' && simT - a.t < a.d) { gN = true; const fr = st.players[a.o]; if (fr) { const fq = proj(fr.x, fr.y); defFx.push(['kgsew', q.x, q.y, fq.x, fq.y, px5, (simT - a.t) / a.d]); } }
-          if (!gS && a.a === 'uniq' && a.k === 'sutemi' && simT - a.t < 3 * (a.lv >= 2 ? 1.25 : 1)) { gS = true; if (sp5 > 2) defFx.push(['trail', q.x, q.y, px5, (m5.x - q.x) / dl5, (m5.y - q.y) / dl5, r.top, 255, 77, 109, a.lv || 1]); }
+          if (!gS && a.a === 'uniq' && a.k === 'sutemi' && simT - a.t < 3 * (a.lv >= 2 ? 1.25 : 1)) { gS = true; if (sp5 > 2) defFx.push(['trail', q.x, q.y, px5, (m5.x - q.x) / dl5, (m5.y - q.y) / dl5, r.top, ...(info && info.uniq === 'neuer' ? [168, 108, 255] : [255, 77, 109]), a.lv || 1]);   /* 版1443：ノイアーンは紫の残像 */ }
           if (!gM && !eM && a.a === 'uniq' && a.k === 'miyabi' && simT - a.t < 3 * (a.lv >= 2 ? 1.25 : 1)) { gM = true; lvM = a.lv || 1; defFx.push(sp5 > 1.5 ? ['ribbon', q.x, q.y, px5, (m5.x - q.x) / dl5, (m5.y - q.y) / dl5, r.top, lvM] : ['maura', q.x, q.y, px5, r.top, lvM]); }   // 走っている間は光の帯、待ち構えている間は足もとの光
           if (!gB && !eM && a.a === 'myb' && simT - a.t < a.d && a.r >= 0) { gB = true; const fr = st.players[a.r]; if (fr && Math.hypot(fr.x - p.x, fr.y - p.y) < 3.4) defFx.push(['pillar', q.x, q.y, px5, r.top, simT, lvM]); }
           if (a.a === 'mtslow' && simT - a.t < a.d && !gT) defFx.push(['mtslow', q.x, q.y, px5, r.top, (simT - a.t) / a.d]);   // 祭り太鼓の壁（凸）：ぶつけられた相手は、足が重くなる（足もとの青い輪と沈む光）
@@ -3732,7 +3732,7 @@
         if (lv >= 2) { const gr = ctx.createRadialGradient(x, y - hgt * 0.5, 0, x, y - hgt * 0.5, px * 7); gr.addColorStop(0, `rgba(${cr},${cg},${cb},0.4)`); gr.addColorStop(1, `rgba(${cr},${cg},${cb},0)`); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y - hgt * 0.5, px * 7, 0, 7); ctx.fill(); }   // 凸：体を包む深紅の光（残像は5つ）
         for (let n = lv >= 2 ? 5 : 3, g = n; g >= 1; g--) { ctx.fillStyle = `rgba(${cr},${cg},${cb},${0.3 * (n + 1 - g) / n})`; ctx.beginPath(); ctx.ellipse(x - dx * px * g * 4.5, y - hgt * 0.45 - dy * px * g * 2.2, px * 4.4, hgt * 0.5, 0, 0, 7); ctx.fill(); }
         for (let k = 0; k < 7; k++) { const off = (simT * 12 + k * 0.27) % 1, len = px * (13 + (k % 3) * 5), h = -hgt * (0.12 + 0.13 * k) % hgt, sx = x - dx * px * (3 + off * 12), sy = y + h - dy * px * (3 + off * 12) * 0.5;
-          ctx.strokeStyle = k % 2 ? `rgba(255,200,210,${0.95 * (1 - off)})` : `rgba(${cr},${cg},${cb},${0.95 * (1 - off)})`; ctx.lineWidth = Math.max(2, px * 0.8); ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - dx * len, sy - dy * len * 0.5); ctx.stroke(); }
+          ctx.strokeStyle = k % 2 ? `rgba(${cr < 200 ? '232,214,255' : '255,200,210'},${0.95 * (1 - off)})` : `rgba(${cr},${cg},${cb},${0.95 * (1 - off)})`; ctx.lineWidth = Math.max(2, px * 0.8); ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - dx * len, sy - dy * len * 0.5); ctx.stroke(); }
       } else if (f[0] === 'burst') {   // ボールに触れた瞬間：深紅の衝撃の輪
         const [, x, y, px0, u] = f, px = Math.max(2.4, px0);
         for (let k = 0; k < 2; k++) { const uu = Math.min(1, u * 1.3 + k * 0.15); ctx.strokeStyle = `rgba(255,${77 + k * 100},${109 + k * 80},${(1 - uu) * 0.95})`; ctx.lineWidth = Math.max(3, px * (1.4 - k * 0.5)); ctx.beginPath(); ctx.ellipse(x, y, px * (3 + uu * 12), px * (2 + uu * 7), 0, 0, 7); ctx.stroke(); }
@@ -4036,12 +4036,12 @@
       } else if (f[0] === 'nlfake') {   // 版1441：ノールックスルーにつられたDF：足もとから、つられた向きへ黄緑の滑り線2本
         const [, x, y, px1, u, dx, dy] = f, px = Math.max(2.6, px1) * 1.8, a0 = 1 - u;
         ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(190,240,60,${0.85 * a0})`; ctx.lineWidth = Math.max(2, px * 0.5); for (const o of [-0.8, 0.8]) { ctx.beginPath(); ctx.moveTo(x - (dx || 0) * px * 1 + o * px, y + o * px * 0.3); ctx.lineTo(x + (dx || 0) * px * (3 + u * 4) + o * px, y + (dy || 0) * px * (1.5 + u * 2) + o * px * 0.3); ctx.stroke(); } ctx.restore();
-      } else if (f[0] === 'sfish') {   // 版1441：スターフィッシュ（ノイアーン）：手足を大きく広げた星形の橙の光
+      } else if (f[0] === 'sfish') {   // 版1441：スターフィッシュ（ノイアーン）：手足を大きく広げた星形の紫の光
         const [, x, y, px1, u] = f, px = Math.max(2.6, px1) * 1.8, a0 = 1 - u, cy = y - px * 3, R0 = px * (4 + Math.min(1, u * 4) * 3);
-        ctx.save(); ctx.fillStyle = `rgba(255,122,40,${0.55 * a0})`; ctx.strokeStyle = `rgba(255,240,228,${0.95 * a0})`; ctx.lineWidth = Math.max(2, px * 0.45); ctx.beginPath(); for (let k = 0; k < 10; k++) { const an = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? R0 * 0.42 : R0; ctx.lineTo(x + Math.cos(an) * rr, cy + Math.sin(an) * rr * 0.9); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-      } else if (f[0] === 'hline') {   // 版1441：ハイライン（ノイアーン）：上がったGKの足もとに、橙の点線の輪（もう1人のDF）
+        ctx.save(); ctx.fillStyle = `rgba(168,108,255,${0.55 * a0})`; ctx.strokeStyle = `rgba(242,232,255,${0.95 * a0})`; ctx.lineWidth = Math.max(2, px * 0.45); ctx.beginPath(); for (let k = 0; k < 10; k++) { const an = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? R0 * 0.42 : R0; ctx.lineTo(x + Math.cos(an) * rr, cy + Math.sin(an) * rr * 0.9); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      } else if (f[0] === 'hline') {   // 版1441：ハイライン（ノイアーン）：上がったGKの足もとに、紫の点線の輪（もう1人のDF）
         const [, x, y, px1, u] = f, px = Math.max(2.6, px1) * 1.8, a0 = Math.min(1, (1 - u) * 2);
-        ctx.save(); ctx.setLineDash([px * 1.2, px * 0.9]); ctx.lineDashOffset = -simT * px * 4; ctx.strokeStyle = `rgba(255,122,40,${0.9 * a0})`; ctx.lineWidth = Math.max(2, px * 0.55); ctx.beginPath(); ctx.ellipse(x, y, px * 5, px * 1.8, 0, 0, 7); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.setLineDash([px * 1.2, px * 0.9]); ctx.lineDashOffset = -simT * px * 4; ctx.strokeStyle = `rgba(168,108,255,${0.9 * a0})`; ctx.lineWidth = Math.max(2, px * 0.55); ctx.beginPath(); ctx.ellipse(x, y, px * 5, px * 1.8, 0, 0, 7); ctx.stroke(); ctx.restore();
       } else if (f[0] === 'tbrun') {   // 版1438：ターンバック（チアゴン）：反転して後ろから追う。銀色の筋が1本、白い芯
         const [, x, y, dx, dy, top, px0] = f, px = Math.max(2.4, px0), oy = y - (y - top) * 0.45;
         ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(200,212,232,0.9)'; ctx.lineWidth = Math.max(4, px * 1.8); ctx.beginPath(); ctx.moveTo(x + dx * px * 1.5, oy + dy * px); ctx.lineTo(x + dx * px * 12, oy + dy * px * 7); ctx.stroke();
