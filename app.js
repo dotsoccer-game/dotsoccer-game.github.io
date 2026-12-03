@@ -4025,7 +4025,7 @@
         for (let k = 0; k < 4; k++) { const off = (simT * 9 + k * 0.25) % 1, oy = y - h * (0.15 + k * 0.22); ctx.strokeStyle = `rgba(90,160,255,${0.85 * (1 - off)})`; ctx.lineWidth = Math.max(2.5, px * 1.0); ctx.beginPath(); ctx.moveTo(x + ux * px * (2 + off * 6), oy + uy * px * (1 + off * 3)); ctx.lineTo(x + ux * px * (8 + off * 10), oy + uy * px * (4 + off * 5)); ctx.stroke(); }
         ctx.restore();
       } else if (f[0] === 'race') {   // 版1437：レースアラウンド（エムバペール）：相手の反対側を回る。後ろへ青緑のジェットの筋が2本、白い芯
-        const [, x, y, dx, dy, top, px0] = f, px = Math.max(2.4, px0), h = y - top;
+        const [, x, y, dx0, dy0, top, px0] = f, l0 = Math.hypot(dx0, dy0) || 1, dx = dx0 / l0, dy = dy0 / l0, px = Math.max(2.4, px0), h = y - top;   /* 版1460：向きを長さ1にそろえる */
         ctx.save(); ctx.lineCap = 'round'; for (const sd of [-1, 1]) { const oy = y - h * (0.5 + sd * 0.22); ctx.strokeStyle = 'rgba(46,232,208,0.9)'; ctx.lineWidth = Math.max(3, px * 1.2); ctx.beginPath(); ctx.moveTo(x + dx * px * 1.5, oy + dy * px); ctx.lineTo(x + dx * px * 14, oy + dy * px * 8); ctx.stroke(); ctx.strokeStyle = 'rgba(235,255,252,0.95)'; ctx.lineWidth = Math.max(1.2, px * 0.4); ctx.beginPath(); ctx.moveTo(x + dx * px * 1.5, oy + dy * px); ctx.lineTo(x + dx * px * 10, oy + dy * px * 6); ctx.stroke(); }
         ctx.restore();
       } else if (f[0] === 'esrecv') {   // 版1446：シャドーアシストを受けた味方：足もとに黄緑の輪がキュッと締まる（決めるだけ）
@@ -4037,7 +4037,7 @@
         ctx.save(); ctx.strokeStyle = `rgba(168,108,255,${0.95 * a0})`; ctx.lineWidth = Math.max(3, px * 0.9); ctx.beginPath(); ctx.ellipse(x, cy, px * (2 + u * 9), px * (1 + u * 4), 0, 0, 7); ctx.stroke();
         ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(242,232,255,${a0})`; ctx.lineWidth = Math.max(2, px * 0.5); for (const o of [-1.2, 0, 1.2]) { const ox = -(dy || 0) * o * px, oy = (dx || 0) * o * px * 0.5; ctx.beginPath(); ctx.moveTo(x + ox + (dx || 0) * px * 2, cy + oy + (dy || 0) * px); ctx.lineTo(x + ox + (dx || 0) * px * (6 + u * 10), cy + oy + (dy || 0) * px * (3 + u * 5)); ctx.stroke(); } ctx.restore();
       } else if (f[0] === 'cfrun') {   // 版1445：カウンターフィードを受けた味方：紫の風（そのまま加速してカウンター）
-        const [, x, y, dx, dy, top, px0] = f, px = Math.max(2.4, px0), oy = y - (y - top) * 0.5;
+        const [, x, y, dx0, dy0, top, px0] = f, l0 = Math.hypot(dx0, dy0) || 1, dx = dx0 / l0, dy = dy0 / l0, px = Math.max(2.4, px0), oy = y - (y - top) * 0.5;   /* 版1460：向きを長さ1にそろえる（前は画面上のずれをそのまま掛けて、線が画面の端まで伸びていた） */
         ctx.save(); ctx.lineCap = 'round'; for (const o of [-0.25, 0.25]) { const yy = oy + (y - top) * o; ctx.strokeStyle = 'rgba(168,108,255,0.85)'; ctx.lineWidth = Math.max(3, px * 1.1); ctx.beginPath(); ctx.moveTo(x + dx * px * 1.5, yy + dy * px); ctx.lineTo(x + dx * px * 11, yy + dy * px * 6); ctx.stroke(); } ctx.restore();
       } else if (f[0] === 'vtouch') {   // 版1441：ベルベットタッチ（エシル）：足もとに黄緑の波紋が広がり、抜け出す向きへ柔らかい弧
         const [, x, y, px1, u, dx, dy] = f, px = Math.max(2.6, px1) * 1.8, a0 = 1 - u;
@@ -4059,7 +4059,7 @@
         const [, x, y, px1, u] = f, px = Math.max(2.6, px1) * 1.8, a0 = Math.min(1, (1 - u) * 2);
         ctx.save(); ctx.setLineDash([px * 1.2, px * 0.9]); ctx.lineDashOffset = -simT * px * 4; ctx.strokeStyle = `rgba(168,108,255,${0.9 * a0})`; ctx.lineWidth = Math.max(2, px * 0.55); ctx.beginPath(); ctx.ellipse(x, y, px * 5, px * 1.8, 0, 0, 7); ctx.stroke(); ctx.restore();
       } else if (f[0] === 'tbrun') {   // 版1438：ターンバック（チアゴン）：反転して後ろから追う。銀色の筋が1本、白い芯
-        const [, x, y, dx, dy, top, px0] = f, px = Math.max(2.4, px0), oy = y - (y - top) * 0.45;
+        const [, x, y, dx0, dy0, top, px0] = f, l0 = Math.hypot(dx0, dy0) || 1, dx = dx0 / l0, dy = dy0 / l0, px = Math.max(2.4, px0), oy = y - (y - top) * 0.45;   /* 版1460：向きを長さ1にそろえる */
         ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(200,212,232,0.9)'; ctx.lineWidth = Math.max(4, px * 1.8); ctx.beginPath(); ctx.moveTo(x + dx * px * 1.5, oy + dy * px); ctx.lineTo(x + dx * px * 12, oy + dy * px * 7); ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = Math.max(1.5, px * 0.55); ctx.beginPath(); ctx.moveTo(x + dx * px * 1.5, oy + dy * px); ctx.lineTo(x + dx * px * 9, oy + dy * px * 5); ctx.stroke(); ctx.restore();
       } else if (f[0] === 'tbpoke') {   // 版1438：ターンバック：足先でつつき出した瞬間、銀と白の星がはじける
@@ -4087,7 +4087,7 @@
         ctx.save(); for (let k = -3; k <= 3; k++) { const gx = x + k * px * 1.4; ctx.fillStyle = `rgba(200,212,232,${0.75 * a0})`; ctx.fillRect(gx - px * 0.5, y - hh * (1 - Math.abs(k) * 0.1), px, hh * (1 - Math.abs(k) * 0.1)); }
         ctx.strokeStyle = `rgba(255,255,255,${a0})`; ctx.lineWidth = Math.max(2, px * 0.6); ctx.beginPath(); ctx.moveTo(x - px * 5, y - hh); ctx.lineTo(x + px * 5, y - hh); ctx.stroke(); ctx.restore();
       } else if (f[0] === 'rrun') {   // 版1436：リカバリーラン（サネッティオ）：全力で戻る。走ってきた方へ青い残像が長く5つ伸びる
-        const [, x, y, dx, dy, top, px0] = f, px = Math.max(2.4, px0), h = y - top;
+        const [, x, y, dx0, dy0, top, px0] = f, l0 = Math.hypot(dx0, dy0) || 1, dx = dx0 / l0, dy = dy0 / l0, px = Math.max(2.4, px0), h = y - top;   /* 版1460：向きを長さ1にそろえる */
         ctx.save(); for (let k = 5; k >= 1; k--) { const ox = x + dx * px * k * 2.2, oy = y + dy * px * k * 1.2, a = 0.6 / k; ctx.fillStyle = `rgba(90,160,255,${a * 0.5})`; ctx.strokeStyle = `rgba(90,160,255,${a})`; ctx.lineWidth = Math.max(2, px * 0.8); ctx.beginPath(); ctx.ellipse(ox, oy - h * 0.5, px * 2.4, h * 0.55, 0, 0, 7); ctx.fill(); ctx.stroke(); }
         ctx.strokeStyle = 'rgba(230,240,255,0.9)'; ctx.lineWidth = Math.max(1.5, px * 0.5); ctx.lineCap = 'round'; for (let k = 0; k < 3; k++) { const oy = y - h * (0.25 + k * 0.25); ctx.beginPath(); ctx.moveTo(x + dx * px * 1.5, oy + dy * px); ctx.lineTo(x + dx * px * 12, oy + dy * px * 7); ctx.stroke(); } ctx.restore();
       } else if (f[0] === 'bgcharge') {   // 版1430：ショルダーチャージ（バティストゥ）：肩のあたりで水色の衝撃が弾け、放射状の線が飛ぶ
