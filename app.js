@@ -3503,7 +3503,7 @@
               else if (a6.a === 'mtrush') { tilt = sx6 * 0.32; speedFx.push([q.x, q.y, ps6, (m6.x - q.x) / l6, (m6.y - q.y) / l6]); if (u6 < 0.5) dusts.push([q.x - sx6 * 3 * ps6, q.y, ps6, u6 / 0.5]); }
               else {
                 if (u6 < 0.2) { const e6 = Math.sin(Math.PI * u6 / 0.4); dxs = sx6 * e6 * 4 * q.s; tilt = sx6 * 0.4; pokePose = 'lunge'; } else if (u6 < 0.55) { dxs = sx6 * (3 + Math.sin(simT * 45) * 1) * q.s; tilt = sx6 * 0.32; pokePose = 'crouch'; } else { tilt = sx6 * 0.15 * (1 - u6); }   // 肩から当たって、そのまま押し込む
-                if (u6 < 0.35) defFx.push(['mtstar', q.x + (m6.x - q.x) / l6 * ps6 * 3, q.y - ps6 * 4 + (m6.y - q.y) / l6 * ps6 * 1.5, ps6, u6 / 0.35, a6.lv || 1]);
+                if (u6 < 0.35) defFx.push(['mtstar', q.x + (m6.x - q.x) / l6 * ps6 * 3, q.y - ps6 * 4 + (m6.y - q.y) / l6 * ps6 * 1.5, ps6, u6 / 0.35, a6.lv || 1, info && info.uniq === 'lucio' ? 1 : 0]);
                 if (u6 < 0.3) dusts.push([q.x + sx6 * 2 * ps6, q.y, ps6, u6 / 0.3]);
               }
               break;
@@ -3556,7 +3556,7 @@
           if (a.a === 'skill') { flashes.push([q.x, q.y, r.px || q.s * 2.6, simT - a.t]); if (!skillBanner || skillBanner.t < a.t - 0.01 || (skillBanner.t === a.t && skillBanner.i === i && !skillBanner.name.includes(SKILL_NAME[a.k]))) { const nm = a.k === 'sharpCurve' ? '【シャープカーブ】' : SKILL_NAME[a.k] || a.k; skillBanner = skillBanner && skillBanner.i === i && Math.abs(skillBanner.t - a.t) < 0.05 && !skillBanner.name.includes(nm) ? skillBanner : { t: a.t, i, team, name: nm, who: `${info.number} ${info.name}` }; } break; } } }
       // 技名は頭の上の小さな吹き出しで（大きな技名はリプレイ・ダイジェストでだけ）
       if (sk) {   // 紫電の遊戯が出ている間の技の吹き出しは、紫電の遊戯と同じ色にする
-        let ov = null; const L9 = actsOf[i]; if (L9) for (let k = L9.length - 1; k >= 0; k--) { const a = L9[k]; if (a.t > simT) continue; if (simT - a.t > 9) break; if (a.a === 'uend' && a.k === 'shiden') break; if (a.a === 'uniq' && a.k === 'shiden') { ov = D.UNIQ && (info && info.uniq === 'mbappe' && D.UNIQ.mbappe ? D.UNIQ.mbappe.chip : D.UNIQ.shiden && D.UNIQ.shiden.chip); break; } }
+        let ov = null; const L9 = actsOf[i]; if (L9) for (let k = L9.length - 1; k >= 0; k--) { const a = L9[k]; if (a.t > simT) continue; if (simT - a.t > 9) break; if (a.a === 'uend' && a.k === 'shiden') break; if (a.a === 'uniq' && a.k === 'shiden') { ov = D.UNIQ && (info && D.UNIQ[info.uniq] && D.UNIQ[info.uniq].base === 'shiden' ? D.UNIQ[info.uniq].chip : D.UNIQ.shiden && D.UNIQ.shiden.chip); break;   /* 版1464：紫電の遊戯が土台のドリームの☆5（ジーニョなど）は、その選手の色の吹き出し */ } }
         skillChips.push([q.x, r.top - 44, sk, ov]); { const kk = i + '|' + sk + '|' + (show ? show.phase : ''), last = chipHeard.get(kk); if (sndLive() && speed < 4 && (last == null || Math.abs(simT - last) > 2)) /* 版503：スキル発動の音はなし */ chipHeard.set(kk, simT); } }
       // 月影の抜け出し：出ている間、走る選手のうしろに月の光の色の風と残像
       { const L3 = actsOf[i]; for (let k = L3.length - 1; k >= 0; k--) { const a = L3[k]; if (a.t > simT) continue; if (simT - a.t > 6) break;
@@ -3574,8 +3574,8 @@
           if (!gS && a.a === 'uniq' && a.k === 'sutemi' && simT - a.t < 3 * (a.lv >= 2 ? 1.25 : 1)) { gS = true; if (sp5 > 2) defFx.push(['trail', q.x, q.y, px5, (m5.x - q.x) / dl5, (m5.y - q.y) / dl5, r.top, ...(info && info.uniq === 'neuer' ? [168, 108, 255] : [255, 77, 109]), a.lv || 1]);   /* 版1443：ノイアーンは紫の残像 */ }
           if (!gM && !eM && a.a === 'uniq' && a.k === 'miyabi' && simT - a.t < 3 * (a.lv >= 2 ? 1.25 : 1)) { gM = true; lvM = a.lv || 1; defFx.push(sp5 > 1.5 ? ['ribbon', q.x, q.y, px5, (m5.x - q.x) / dl5, (m5.y - q.y) / dl5, r.top, lvM] : ['maura', q.x, q.y, px5, r.top, lvM]); }   // 走っている間は光の帯、待ち構えている間は足もとの光
           if (!gB && !eM && a.a === 'myb' && simT - a.t < a.d && a.r >= 0) { gB = true; const fr = st.players[a.r]; if (fr && Math.hypot(fr.x - p.x, fr.y - p.y) < 3.4) defFx.push(['pillar', q.x, q.y, px5, r.top, simT, lvM]); }
-          if (a.a === 'mtslow' && simT - a.t < a.d && !gT) defFx.push(['mtslow', q.x, q.y, px5, r.top, (simT - a.t) / a.d]);   // 祭り太鼓の壁（凸）：ぶつけられた相手は、足が重くなる（足もとの青い輪と沈む光）
-          if (!gT && a.a === 'taiko' && simT - a.t < 0.75) { gT = true; defFx.push(['drum', q.x, q.y, px5, (simT - a.t) / 0.75, a.lv || 1]); }   // 祭り太鼓の壁：ドン！
+          if (a.a === 'mtslow' && simT - a.t < a.d && !gT) defFx.push(['mtslow', q.x, q.y, px5, r.top, (simT - a.t) / a.d, a.lc ? 1 : 0]);   // 祭り太鼓の壁（凸）：ぶつけられた相手は、足が重くなる（足もとの青い輪と沈む光）
+          if (!gT && a.a === 'taiko' && simT - a.t < 0.75) { gT = true; defFx.push(['drum', q.x, q.y, px5, (simT - a.t) / 0.75, a.lv || 1, a.lc ? 1 : 0]); }   // 祭り太鼓の壁：ドン！
           if (!gW && a.a === 'uniq' && a.k === 'ikari' && simT - a.t < 2.0) { gW = true; defFx.push(['anchor', q.x, q.y, px5, r.top, (simT - a.t) / 2.0, a.lv || 1]); }   // 白亜の城壁：白いオーラ
           if (!gK && a.a === 'uniq' && a.k === 'sakurajima' && simT - a.t < 1.0) { gK = true; defFx.push(['wave', q.x, q.y, px5, (simT - a.t) / 1.0]); }
           if (a.a === 'sjline' && simT - a.t < a.d && (!sjLine || sjLine.t < a.t)) sjLine = { t: a.t, u: (simT - a.t) / a.d, team: a.dt, lv: a.lv || 1, pf: a.pf || 0 };
@@ -3760,18 +3760,18 @@
         if (L2v) { ctx.strokeStyle = `rgba(36,54,10,${0.8 * fl})`; ctx.lineWidth = Math.max(2, px * 0.5); ctx.beginPath(); ctx.ellipse(x, y, px * 6.4, px * 2.3, 0, 0, 7); ctx.stroke(); }
         ctx.strokeStyle = `rgba(246,255,216,${0.9 * fl})`; ctx.lineWidth = Math.max(2, px * 0.6); ctx.beginPath(); ctx.ellipse(x, y, px * 5, px * 1.8, 0, 0, 7); ctx.stroke();
       } else if (f[0] === 'drum') {   // 祭り太鼓の壁：体をぶつけた瞬間、太鼓を打ったような青い衝撃の輪が「ドン」と広がる＋放射状の衝撃線（凸は輪が3重でさらに大きい）
-        const [, x, y, px0, u, lv] = f, px = Math.max(2.4, px0) * 1.4, L2v = lv >= 2, cy = y - px * 2.2;
+        const [, x, y, px0, u, lv, lc] = f, C9 = (c) => (lc ? ({ '120,140,255': '255,210,40', '82,103,224': '0,160,70', '229,232,250': '255,248,200', '160,190,255': '255,230,120', '120,150,255': '255,220,60', '40,60,160': '0,110,50', '150,175,255': '120,230,140', '255,255,255': '255,255,235' }[c] || c) : c), px = Math.max(2.4, px0) * 1.4, L2v = lv >= 2, cy = y - px * 2.2;
         ctx.save(); ctx.lineCap = 'round';
-        if (u < 0.4) { const g = ctx.createRadialGradient(x, cy, 0, x, cy, px * 9); g.addColorStop(0, `rgba(255,255,255,${0.95 * (1 - u / 0.4)})`); g.addColorStop(0.5, `rgba(120,140,255,${0.6 * (1 - u / 0.4)})`); g.addColorStop(1, 'rgba(82,103,224,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, cy, px * 9, 0, 7); ctx.fill(); }   // ぶつかった瞬間の閃光
-        for (let k = 0; k < 10; k++) { const an = k / 10 * 6.283 + 0.3, r0 = px * (3 + u * 10), r1 = r0 + px * (5 - u * 3); ctx.strokeStyle = `rgba(${k % 2 ? '229,232,250' : '120,140,255'},${(1 - u) * 0.95})`; ctx.lineWidth = Math.max(2.5, px * 0.8); ctx.beginPath(); ctx.moveTo(x + Math.cos(an) * r0, cy + Math.sin(an) * r0 * 0.62); ctx.lineTo(x + Math.cos(an) * r1, cy + Math.sin(an) * r1 * 0.62); ctx.stroke(); }   // 放射状の衝撃線
+        if (u < 0.4) { const g = ctx.createRadialGradient(x, cy, 0, x, cy, px * 9); g.addColorStop(0, `rgba(${C9('255,255,255')},${0.95 * (1 - u / 0.4)})`); g.addColorStop(0.5, `rgba(${C9('120,140,255')},${0.6 * (1 - u / 0.4)})`); g.addColorStop(1, `rgba(${C9('82,103,224')},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, cy, px * 9, 0, 7); ctx.fill(); }   // ぶつかった瞬間の閃光
+        for (let k = 0; k < 10; k++) { const an = k / 10 * 6.283 + 0.3, r0 = px * (3 + u * 10), r1 = r0 + px * (5 - u * 3); ctx.strokeStyle = `rgba(${C9(k % 2 ? '229,232,250' : '120,140,255')},${(1 - u) * 0.95})`; ctx.lineWidth = Math.max(2.5, px * 0.8); ctx.beginPath(); ctx.moveTo(x + Math.cos(an) * r0, cy + Math.sin(an) * r0 * 0.62); ctx.lineTo(x + Math.cos(an) * r1, cy + Math.sin(an) * r1 * 0.62); ctx.stroke(); }   // 放射状の衝撃線
         if (L2v) {   // 凸：青い稲妻が走り、足もとの地面に亀裂。少し遅れて2発目の「ドドン」
-          for (let k = 0; k < 7; k++) { const an = k / 7 * 6.283 + 0.6, al = Math.max(0, 1 - u * 1.4); if (al <= 0) break; ctx.strokeStyle = `rgba(${k % 2 ? '255,255,255' : '160,190,255'},${al})`; ctx.lineWidth = Math.max(3, px * 0.9); ctx.shadowColor = 'rgba(120,150,255,0.9)'; ctx.shadowBlur = px * 2; ctx.beginPath(); let rx = px * 2.5, xx = x + Math.cos(an) * rx, yy = cy + Math.sin(an) * rx * 0.62; ctx.moveTo(xx, yy);
+          for (let k = 0; k < 7; k++) { const an = k / 7 * 6.283 + 0.6, al = Math.max(0, 1 - u * 1.4); if (al <= 0) break; ctx.strokeStyle = `rgba(${C9(k % 2 ? '255,255,255' : '160,190,255')},${al})`; ctx.lineWidth = Math.max(3, px * 0.9); ctx.shadowColor = `rgba(${C9('120,150,255')},0.9)`; ctx.shadowBlur = px * 2; ctx.beginPath(); let rx = px * 2.5, xx = x + Math.cos(an) * rx, yy = cy + Math.sin(an) * rx * 0.62; ctx.moveTo(xx, yy);
             for (let j = 1; j <= 4; j++) { const rr = px * (2.5 + j * (3 + u * 4)), jit = (((k * 7 + j * 13) % 5) - 2) * 0.12; xx = x + Math.cos(an + jit) * rr; yy = cy + Math.sin(an + jit) * rr * 0.62; ctx.lineTo(xx, yy); } ctx.stroke(); }
-          { const al = Math.max(0, 1 - u); ctx.strokeStyle = `rgba(40,60,160,${0.85 * al})`; ctx.lineWidth = Math.max(2, px * 0.5); const gy = y; for (let k = 0; k < 6; k++) { const an = k / 6 * 6.283 + 0.2, r1 = px * (3 + Math.min(1, u * 3) * 7); ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + Math.cos(an) * r1 * 0.5, gy + Math.sin(an) * r1 * 0.12 + (k % 2 ? 2 : -2)); ctx.lineTo(x + Math.cos(an) * r1, gy + Math.sin(an) * r1 * 0.3); ctx.stroke(); } }
+          { const al = Math.max(0, 1 - u); ctx.strokeStyle = `rgba(${C9('40,60,160')},${0.85 * al})`; ctx.lineWidth = Math.max(2, px * 0.5); const gy = y; for (let k = 0; k < 6; k++) { const an = k / 6 * 6.283 + 0.2, r1 = px * (3 + Math.min(1, u * 3) * 7); ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + Math.cos(an) * r1 * 0.5, gy + Math.sin(an) * r1 * 0.12 + (k % 2 ? 2 : -2)); ctx.lineTo(x + Math.cos(an) * r1, gy + Math.sin(an) * r1 * 0.3); ctx.stroke(); } }
           ctx.shadowBlur = 0;
-          if (u > 0.3) { const u2 = (u - 0.3) / 0.7, r2 = px * (4 + u2 * 22); ctx.strokeStyle = `rgba(150,175,255,${(1 - u2) * 0.9})`; ctx.lineWidth = Math.max(3, px * 1.2); ctx.beginPath(); ctx.ellipse(x, cy, r2, r2 * 0.62, 0, 0, 7); ctx.stroke(); }
+          if (u > 0.3) { const u2 = (u - 0.3) / 0.7, r2 = px * (4 + u2 * 22); ctx.strokeStyle = `rgba(${C9('150,175,255')},${(1 - u2) * 0.9})`; ctx.lineWidth = Math.max(3, px * 1.2); ctx.beginPath(); ctx.ellipse(x, cy, r2, r2 * 0.62, 0, 0, 7); ctx.stroke(); }
         }
-        for (let k = 0; k < (L2v ? 3 : 2); k++) { const uu = Math.min(1, u * 1.1 + k * 0.15), r1 = px * (3 + uu * (L2v ? 19 : 15)); ctx.strokeStyle = k % 2 ? `rgba(229,232,250,${(1 - uu)})` : `rgba(82,103,224,${(1 - uu)})`; ctx.lineWidth = Math.max(4, px * (1.8 - k * 0.4)); ctx.beginPath(); ctx.ellipse(x, cy, r1, r1 * 0.62, 0, 0, 7); ctx.stroke(); }
+        for (let k = 0; k < (L2v ? 3 : 2); k++) { const uu = Math.min(1, u * 1.1 + k * 0.15), r1 = px * (3 + uu * (L2v ? 19 : 15)); ctx.strokeStyle = k % 2 ? `rgba(${C9('229,232,250')},${(1 - uu)})` : `rgba(${C9('82,103,224')},${(1 - uu)})`; ctx.lineWidth = Math.max(4, px * (1.8 - k * 0.4)); ctx.beginPath(); ctx.ellipse(x, cy, r1, r1 * 0.62, 0, 0, 7); ctx.stroke(); }
         ctx.restore();
       } else if (f[0] === 'kgthread') {   // 影縫い：2人の足もとに濃いピンクの影。影どうしを、縫い目のついたピンクの糸がつなぐ（凸は糸が2本）
         const [, x, y, tx2, ty2, px0, el, lv] = f, px = Math.max(2.4, px0), al = Math.min(1, el * 3), L2v = lv >= 2;
@@ -3861,16 +3861,16 @@
         ctx.save(); ctx.fillStyle = `rgba(255,236,140,${0.85 * al})`; ctx.beginPath(); for (let k = 0; k < 12; k++) { const an = k / 12 * 6.283, rr = k % 2 ? R * 0.42 : R; ctx.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr * 0.8); } ctx.closePath(); ctx.fill();
         ctx.fillStyle = `rgba(255,255,255,${al})`; ctx.beginPath(); for (let k = 0; k < 12; k++) { const an = k / 12 * 6.283 + 0.26, rr = k % 2 ? R * 0.22 : R * 0.6; ctx.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr * 0.8); } ctx.closePath(); ctx.fill();
         ctx.restore();
-      } else if (f[0] === 'mtstar') {   // 祭り太鼓の壁：体がぶつかった所に、白と青の衝撃の星（凸は大きく、青い火花が飛ぶ）
-        const [, x, y, px0, u, lv] = f, px = Math.max(2.4, px0) * 1.4, L2v = lv >= 2, R = px * (L2v ? 7 : 5.5) * (0.7 + u * 0.7), al = 1 - u * u;
-        ctx.save(); ctx.fillStyle = `rgba(82,103,224,${0.9 * al})`; ctx.beginPath(); for (let k = 0; k < 16; k++) { const an = k / 16 * 6.283, rr = k % 2 ? R * 0.45 : R * 1.25; ctx.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } ctx.closePath(); ctx.fill();
-        ctx.fillStyle = `rgba(255,255,255,${al})`; ctx.beginPath(); for (let k = 0; k < 16; k++) { const an = k / 16 * 6.283 + 0.2, rr = k % 2 ? R * 0.25 : R * 0.75; ctx.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } ctx.closePath(); ctx.fill();
-        if (L2v) for (let k = 0; k < 8; k++) { const an = k / 8 * 6.283 + 0.4, rr = R * (1.2 + u * 1.6); ctx.fillStyle = `rgba(${k % 2 ? '255,255,255' : '150,175,255'},${al})`; ctx.fillRect(x + Math.cos(an) * rr - 2, y + Math.sin(an) * rr - 2, 4, 4); }
+      } else if (f[0] === 'mtstar') {   // 版1464：ルシオンは緑と黄色。祭り太鼓の壁：体がぶつかった所に、白と青の衝撃の星（凸は大きく、青い火花が飛ぶ）
+        const [, x, y, px0, u, lv, lc] = f, px = Math.max(2.4, px0) * 1.4, L2v = lv >= 2, R = px * (L2v ? 7 : 5.5) * (0.7 + u * 0.7), al = 1 - u * u;
+        ctx.save(); ctx.fillStyle = `rgba(${lc ? '0,160,70' : '82,103,224'},${0.9 * al})`; ctx.beginPath(); for (let k = 0; k < 16; k++) { const an = k / 16 * 6.283, rr = k % 2 ? R * 0.45 : R * 1.25; ctx.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } ctx.closePath(); ctx.fill();
+        ctx.fillStyle = `rgba(${lc ? '255,236,120' : '255,255,255'},${al})`; ctx.beginPath(); for (let k = 0; k < 16; k++) { const an = k / 16 * 6.283 + 0.2, rr = k % 2 ? R * 0.25 : R * 0.75; ctx.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } ctx.closePath(); ctx.fill();
+        if (L2v) for (let k = 0; k < 8; k++) { const an = k / 8 * 6.283 + 0.4, rr = R * (1.2 + u * 1.6); ctx.fillStyle = `rgba(${k % 2 ? '255,255,255' : (lc ? '255,220,40' : '150,175,255')},${al})`; ctx.fillRect(x + Math.cos(an) * rr - 2, y + Math.sin(an) * rr - 2, 4, 4); }
         ctx.restore();
       } else if (f[0] === 'mtslow') {   // 祭り太鼓の壁（凸）：足が重くなった相手。足もとで脈打つ青い輪と、沈んでいく青い光
-        const [, x, y, px0, top, u] = f, px = Math.max(2.4, px0) * 1.3, al = Math.min(1, (1 - u) * 3), hgt = y - top;
-        ctx.save(); const pu = (simT * 2.2) % 1; ctx.strokeStyle = `rgba(82,103,224,${0.9 * al})`; ctx.lineWidth = Math.max(2.5, px * 0.8); ctx.beginPath(); ctx.ellipse(x, y, px * (3 + (1 - pu) * 3), px * (1.1 + (1 - pu) * 1.1), 0, 0, 7); ctx.stroke();
-        for (let k = 0; k < 6; k++) { const ph = (simT * 1.4 + k * 0.37) % 1, ox = Math.sin(k * 2.1) * px * 2.6; ctx.fillStyle = `rgba(150,175,255,${(1 - ph) * 0.85 * al})`; ctx.fillRect(x + ox - 1.5, top + ph * hgt - 1.5, 3, 3); }
+        const [, x, y, px0, top, u, lc] = f, px = Math.max(2.4, px0) * 1.3, al = Math.min(1, (1 - u) * 3), hgt = y - top;
+        ctx.save(); const pu = (simT * 2.2) % 1; ctx.strokeStyle = `rgba(${lc ? '0,160,70' : '82,103,224'},${0.9 * al})`; ctx.lineWidth = Math.max(2.5, px * 0.8); ctx.beginPath(); ctx.ellipse(x, y, px * (3 + (1 - pu) * 3), px * (1.1 + (1 - pu) * 1.1), 0, 0, 7); ctx.stroke();
+        for (let k = 0; k < 6; k++) { const ph = (simT * 1.4 + k * 0.37) % 1, ox = Math.sin(k * 2.1) * px * 2.6; ctx.fillStyle = `rgba(${lc ? '255,220,40' : '150,175,255'},${(1 - ph) * 0.85 * al})`; ctx.fillRect(x + ox - 1.5, top + ph * hgt - 1.5, 3, 3); }
         ctx.restore();
       } else if (f[0] === 'anchor') {   // 白亜の城壁：体を包む白いオーラ（立ちのぼる光の粒）と、足もとの白い輪。凸はオーラが大きく明るい
         const [, x, y, px0, top, u, lv] = f, px = Math.max(2.4, px0), L2v = lv >= 2, al = Math.min(1, (1 - u) * 2.5) * Math.min(1, u * 8 + 0.3), hgt = y - top, cy = y - hgt * 0.5;
