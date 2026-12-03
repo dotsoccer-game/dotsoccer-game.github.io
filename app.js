@@ -3603,8 +3603,8 @@
       // 紫電の遊戯：発動中は足もとのボールに紅い電気がパチパチ走り、抜いた瞬間に稲妻がはじける
       { const L8 = actsOf[i]; let gSp = false, gZp = false; if (L8) for (let k = L8.length - 1; k >= 0; k--) { const a = L8[k]; if (a.t > simT) continue; if (simT - a.t > 8) break;
           if (a.a === 'uend' && a.k === 'shiden') gSp = true;
-          if (!gZp && a.a === 'sdzap' && simT - a.t < a.d) { gZp = true; defFx.push(['sdzap', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d, a.lv || 1, info && info.uniq === 'mbappe' ? 'jet' : 0]); }
-          if (!gSp && a.a === 'uniq' && a.k === 'shiden' && simT - a.t < 6 * (a.lv >= 2 ? 1.25 : 1)) { gSp = true; if (st.owner === i) { defFx.push(['sdspark', q.x, q.y, r.px || q.s * 2.6, a.lv || 1, info && info.uniq === 'mbappe' ? 'jet' : 0]); if ((a.lv || 1) >= 2) defFx.push(['sdaura', q.x, q.y, r.px || q.s * 2.6, r.top, info && info.uniq === 'mbappe' ? 'jet' : 0]); } } } }
+          if (!gZp && a.a === 'sdzap' && simT - a.t < a.d) { gZp = true; defFx.push(['sdzap', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d, a.lv || 1, info && info.uniq === 'mbappe' ? 'jet' : info && info.uniq === 'ronaldinho' ? 'ginga' : 0]); }
+          if (!gSp && a.a === 'uniq' && a.k === 'shiden' && simT - a.t < 6 * (a.lv >= 2 ? 1.25 : 1)) { gSp = true; if (st.owner === i) { defFx.push(['sdspark', q.x, q.y, r.px || q.s * 2.6, a.lv || 1, info && info.uniq === 'mbappe' ? 'jet' : info && info.uniq === 'ronaldinho' ? 'ginga' : 0]); if ((a.lv || 1) >= 2) defFx.push(['sdaura', q.x, q.y, r.px || q.s * 2.6, r.top, info && info.uniq === 'mbappe' ? 'jet' : info && info.uniq === 'ronaldinho' ? 'ginga' : 0]); } } } }
       // 港の指揮者：指揮棒の合図（おおかわ）・走り出すコースの光の線・受けた味方の「指揮の余韻」
       { const L4 = actsOf[i]; let gotRun = false, gotBuf = false, gotBat = false;
         for (let k = L4.length - 1; k >= 0; k--) { const a = L4[k]; if (a.t > simT) continue; if (simT - a.t > 5) break;
@@ -3800,10 +3800,10 @@
         const [, x, y, tx2, ty2, px0, u] = f, px = Math.max(2.4, px0), al = 1 - u;
         ctx.save(); ctx.strokeStyle = `rgba(255,224,243,${al})`; ctx.lineWidth = Math.max(2.5, px * 0.8); ctx.shadowColor = 'rgba(255,51,172,1)'; ctx.shadowBlur = px * 3; ctx.beginPath(); ctx.moveTo(x, y - px * 2); ctx.lineTo(tx2, ty2); ctx.stroke(); ctx.restore();
       } else if (f[0] === 'sdspark') {   // 紫電の遊戯：足もとで紅い電気がパチパチ（ボールを持って仕掛けている間）
-        const SDJ = f[f.length - 1] === 'jet';   // 版1438：エムバペールのジェットドリブルは青緑の稲妻
+        const SDJ = f[f.length - 1] === 'jet', SDG = f[f.length - 1] === 'ginga';   /* 版1461：ジーニョのジンガは黄色 */   // 版1438：エムバペールのジェットドリブルは青緑の稲妻
         const [, x, y, px0, lv] = f, px = Math.max(2.4, px0);
-        ctx.save(); ctx.lineCap = 'round'; ctx.shadowColor = `rgba(${SDJ ? '46,232,208' : '255,112,112'},1)`; ctx.shadowBlur = px * 2;
-        for (let k = 0; k < (lv >= 2 ? 4 : 3); k++) { const seed = Math.floor(simT * 14) + k * 7, an = (seed * 2.399) % 6.283, r0 = px * 1.2, r1 = px * (3 + (seed % 3)); ctx.strokeStyle = k % 2 ? `rgba(${SDJ ? '210,255,248' : '255,224,224'},0.95)` : `rgba(${SDJ ? '46,232,208' : '255,112,112'},0.95)`; ctx.lineWidth = Math.max(1.5, px * 0.45);
+        ctx.save(); ctx.lineCap = 'round'; ctx.shadowColor = `rgba(${SDJ ? '46,232,208' : SDG ? '255,226,40' : '255,112,112'},1)`; ctx.shadowBlur = px * 2;
+        for (let k = 0; k < (lv >= 2 ? 4 : 3); k++) { const seed = Math.floor(simT * 14) + k * 7, an = (seed * 2.399) % 6.283, r0 = px * 1.2, r1 = px * (3 + (seed % 3)); ctx.strokeStyle = k % 2 ? `rgba(${SDJ ? '210,255,248' : SDG ? '255,250,210' : '255,224,224'},0.95)` : `rgba(${SDJ ? '46,232,208' : SDG ? '255,226,40' : '255,112,112'},0.95)`; ctx.lineWidth = Math.max(1.5, px * 0.45);
           ctx.beginPath(); ctx.moveTo(x + Math.cos(an) * r0, y + Math.sin(an) * r0 * 0.5 - px); for (let j = 1; j <= 3; j++) { const rr = r0 + (r1 - r0) * j / 3, jt = ((seed + j) % 3 - 1) * 0.35; ctx.lineTo(x + Math.cos(an + jt) * rr, y + Math.sin(an + jt) * rr * 0.5 - px); } ctx.stroke(); }
         ctx.restore();
       } else if (f[0] === 'bzaura') {   // 版1389：ベンゼール：モードの色のゆらめき（偽9番：青／ストライカー：水色）。切り替わった直後は強く
@@ -3835,24 +3835,24 @@
           ctx.fillStyle = `rgba(${k % 3 === 0 ? '55,25,85' : '0,0,0'},${(1 - ph) * 0.6 * fin})`; ctx.beginPath(); ctx.ellipse(sx, sy, rr * 0.7, rr * 1.5, 0, 0, 7); ctx.fill(); }
         ctx.restore();
       } else if (f[0] === 'sdaura') {   // 紫電の遊戯（凸）：体じゅうを紅い電気がはい回り、まわりがぼうっと光る
-        const SDJ = f[f.length - 1] === 'jet';   // 版1438：エムバペールのジェットドリブルは青緑の稲妻
+        const SDJ = f[f.length - 1] === 'jet', SDG = f[f.length - 1] === 'ginga';   /* 版1461：ジーニョのジンガは黄色 */   // 版1438：エムバペールのジェットドリブルは青緑の稲妻
         const [, x, y, px0, top] = f, px = Math.max(2.4, px0), hgt = y - top, cy = y - hgt * 0.5;
-        ctx.save(); const gr = ctx.createRadialGradient(x, cy, 0, x, cy, px * 8); gr.addColorStop(0, `rgba(${SDJ ? '120,240,225' : '255,150,150'},0.45)`); gr.addColorStop(1, `rgba(${SDJ ? '46,232,208' : '255,112,112'},0)`); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(x, cy, px * 6, px * 8.5, 0, 0, 7); ctx.fill();
-        ctx.lineCap = 'round'; ctx.shadowColor = `rgba(${SDJ ? '46,232,208' : '255,112,112'},1)`; ctx.shadowBlur = px * 2.5;
-        for (let k = 0; k < 3; k++) { const seed = Math.floor(simT * 18) + k * 11, side = k % 2 ? 1 : -1; ctx.strokeStyle = k === 1 ? `rgba(${SDJ ? '235,255,252' : '255,240,240'},0.95)` : `rgba(${SDJ ? '46,232,208' : '255,112,112'},0.95)`; ctx.lineWidth = Math.max(1.5, px * 0.45); ctx.beginPath();
+        ctx.save(); const gr = ctx.createRadialGradient(x, cy, 0, x, cy, px * 8); gr.addColorStop(0, `rgba(${SDJ ? '120,240,225' : SDG ? '255,226,40' : '255,150,150'},0.45)`); gr.addColorStop(1, `rgba(${SDJ ? '46,232,208' : SDG ? '255,226,40' : '255,112,112'},0)`); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(x, cy, px * 6, px * 8.5, 0, 0, 7); ctx.fill();
+        ctx.lineCap = 'round'; ctx.shadowColor = `rgba(${SDJ ? '46,232,208' : SDG ? '255,226,40' : '255,112,112'},1)`; ctx.shadowBlur = px * 2.5;
+        for (let k = 0; k < 3; k++) { const seed = Math.floor(simT * 18) + k * 11, side = k % 2 ? 1 : -1; ctx.strokeStyle = k === 1 ? `rgba(${SDJ ? '235,255,252' : SDG ? '255,250,210' : '255,240,240'},0.95)` : `rgba(${SDJ ? '46,232,208' : SDG ? '255,226,40' : '255,112,112'},0.95)`; ctx.lineWidth = Math.max(1.5, px * 0.45); ctx.beginPath();
           for (let j = 0; j <= 5; j++) { const yy = y - hgt * 1.05 * j / 5, xx = x + side * px * (2.2 + ((seed + j * 7) % 5) * 0.45) * (j % 2 ? 1 : 0.6); j ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); }
         ctx.restore();
       } else if (f[0] === 'sdzap') {   // 紫電の遊戯：抜いた瞬間、紅い稲妻がはじける（凸は大きく、二重）
-        const SDJ = f[f.length - 1] === 'jet';   // 版1438：エムバペールのジェットドリブルは青緑の稲妻
+        const SDJ = f[f.length - 1] === 'jet', SDG = f[f.length - 1] === 'ginga';   /* 版1461：ジーニョのジンガは黄色 */   // 版1438：エムバペールのジェットドリブルは青緑の稲妻
         const [, x, y, px0, u, lv] = f, px = Math.max(2.4, px0) * (lv >= 2 ? 1.4 : 1.15), al = 1 - u, cy = y - px * 3;
-        ctx.save(); ctx.lineCap = 'round'; ctx.shadowColor = `rgba(${SDJ ? '46,232,208' : '255,112,112'},1)`; ctx.shadowBlur = px * 3;
-        if (u < 0.3) { const g = ctx.createRadialGradient(x, cy, 0, x, cy, px * 7); g.addColorStop(0, `rgba(${SDJ ? '235,255,252' : '255,240,240'},${0.9 * (1 - u / 0.3)})`); g.addColorStop(1, `rgba(${SDJ ? '46,232,208' : '255,112,112'},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, cy, px * 7, 0, 7); ctx.fill(); }
+        ctx.save(); ctx.lineCap = 'round'; ctx.shadowColor = `rgba(${SDJ ? '46,232,208' : SDG ? '255,226,40' : '255,112,112'},1)`; ctx.shadowBlur = px * 3;
+        if (u < 0.3) { const g = ctx.createRadialGradient(x, cy, 0, x, cy, px * 7); g.addColorStop(0, `rgba(${SDJ ? '235,255,252' : SDG ? '255,250,210' : '255,240,240'},${0.9 * (1 - u / 0.3)})`); g.addColorStop(1, `rgba(${SDJ ? '46,232,208' : SDG ? '255,226,40' : '255,112,112'},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, cy, px * 7, 0, 7); ctx.fill(); }
         if (lv >= 2 && u < 0.45) {   // 凸：抜いた瞬間、空から紅い稲妻が落ちて、足もとに衝撃の輪
-          const a2 = 1 - u / 0.45; ctx.strokeStyle = `rgba(${SDJ ? '235,255,252' : '255,240,240'},${a2})`; ctx.lineWidth = Math.max(3, px * 0.9); ctx.beginPath(); let yy = cy - px * 26, xx = x + px * 2; ctx.moveTo(xx, yy);
+          const a2 = 1 - u / 0.45; ctx.strokeStyle = `rgba(${SDJ ? '235,255,252' : SDG ? '255,250,210' : '255,240,240'},${a2})`; ctx.lineWidth = Math.max(3, px * 0.9); ctx.beginPath(); let yy = cy - px * 26, xx = x + px * 2; ctx.moveTo(xx, yy);
           for (let j = 1; j <= 6; j++) { yy += px * 26 / 6 + px * 0.5; xx = x + (j % 2 ? -1 : 1) * px * (1.5 + (j % 3) * 0.6); ctx.lineTo(xx, Math.min(yy, y)); } ctx.stroke();
-          ctx.strokeStyle = `rgba(${SDJ ? '46,232,208' : '255,112,112'},${a2})`; ctx.lineWidth = Math.max(3, px * 1.1); ctx.beginPath(); ctx.ellipse(x, y, px * (3 + (1 - a2) * 10), px * (1.2 + (1 - a2) * 3.6), 0, 0, 7); ctx.stroke();
+          ctx.strokeStyle = `rgba(${SDJ ? '46,232,208' : SDG ? '255,226,40' : '255,112,112'},${a2})`; ctx.lineWidth = Math.max(3, px * 1.1); ctx.beginPath(); ctx.ellipse(x, y, px * (3 + (1 - a2) * 10), px * (1.2 + (1 - a2) * 3.6), 0, 0, 7); ctx.stroke();
         }
-        for (let k = 0; k < (lv >= 2 ? 9 : 6); k++) { const an = k / (lv >= 2 ? 9 : 6) * 6.283 + 0.4; ctx.strokeStyle = k % 2 ? `rgba(${SDJ ? '210,255,248' : '255,224,224'},${al})` : `rgba(${SDJ ? '46,232,208' : '255,112,112'},${al})`; ctx.lineWidth = Math.max(2, px * 0.6); ctx.beginPath(); ctx.moveTo(x + Math.cos(an) * px * 1.5, cy + Math.sin(an) * px);
+        for (let k = 0; k < (lv >= 2 ? 9 : 6); k++) { const an = k / (lv >= 2 ? 9 : 6) * 6.283 + 0.4; ctx.strokeStyle = k % 2 ? `rgba(${SDJ ? '210,255,248' : SDG ? '255,250,210' : '255,224,224'},${al})` : `rgba(${SDJ ? '46,232,208' : SDG ? '255,226,40' : '255,112,112'},${al})`; ctx.lineWidth = Math.max(2, px * 0.6); ctx.beginPath(); ctx.moveTo(x + Math.cos(an) * px * 1.5, cy + Math.sin(an) * px);
           for (let j = 1; j <= 4; j++) { const rr = px * (1.5 + j * (2 + u * 3)), jt = (((k * 5 + j * 3) % 5) - 2) * 0.13; ctx.lineTo(x + Math.cos(an + jt) * rr, cy + Math.sin(an + jt) * rr * 0.62); } ctx.stroke(); }
         ctx.restore();
       } else if (f[0] === 'bump') {   // 版1028：体がぶつかった所に、白い小さな衝撃（ドン）
