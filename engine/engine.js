@@ -827,7 +827,7 @@
       if (R.next() > Math.min(1, u.ch * (chMul ?? 1) * (lv2 ? 1.25 : 1) * (uOv2 ? 0.35 + 0.65 * uEF(p) : 0.5 + 0.5 * uEF(p)) * Math.sqrt(uLgF(p)) * uCrowd(p.team))) {   /* 版850：総合力が低いほど発動しにくい（版851：下のリーグほど） */ p.uCd = S.t + 1.5; return false; }
       p.uOn = S.t + u.dur * (lv2 ? 1.25 : 1); p.uCd = p.uOn + (lv2 && u.cd2 != null ? u.cd2 : u.cd * (lv2 ? 0.8 : 1)) * (k === 'kage' && (globalThis.__Ku22 ?? 1) ? 0.7 : 1) * (k === 'byakuya' && (globalThis.__Kby4 ?? 1) ? 0.7 : 1) * (k === 'harinoana' && (globalThis.__Khr3 ?? 1) ? 0.75 : 1);   /* 版986：白夜の視界のロングフィードをもう少し多く */   /* 版922：影の一刺しは間隔を短く */
       if (k === 'midori' && (T[p.team].mdStack || 0) < 3) p.uCd = p.uOn + 4;   /* 版468：積み重ねが4回になるまでは、間隔を短く */
-      if (!(k === 'kinshachi' && p.ksShownT && S.t - p.ksShownT < 60)) { p.ksShownT = k === 'kinshachi' ? S.t : p.ksShownT; act(p, 'uniq', 2.2, { k, lv: p.uniqLv || 1, ...((p.uNm || p.dsk) ? { nm: p.uNm || UNIQ[p.dsk].name } : {}) }); } /* 金鯱の心臓は何度も出るので、吹き出しは1分に1回だけ */ ev('uniq', { team: p.team, player: p.name, number: p.number, k: p.dsk || k, name: p.dsk ? UNIQ[p.dsk].name : u.name, ...((p.uNm || p.dsk) ? { nm: p.uNm || UNIQ[p.dsk].name } : {}), ...(p.uSp ? { sp: p.uSp } : S.setPiece && (S.spType === 'corner' || S.spType === 'free') ? { sp: S.spType } : {}), lv: p.uniqLv || 1, face: u.face, gk: p.gk ? 1 : 0 });
+      if (!(k === 'kinshachi' && ((p.ksShownT && S.t - p.ksShownT < (globalThis.__Kksb ?? 180)) || S.t < 20))) {   /* 版1467：金鯱の心臓（ハードワークなど）の吹き出しは、試合の頭を避けて3分に1回まで（何度も出てうるさかった） */ p.ksShownT = k === 'kinshachi' ? S.t : p.ksShownT; act(p, 'uniq', 2.2, { k, lv: p.uniqLv || 1, ...((p.uNm || p.dsk) ? { nm: p.uNm || UNIQ[p.dsk].name } : {}) }); } /* 金鯱の心臓は何度も出るので、吹き出しは1分に1回だけ */ ev('uniq', { team: p.team, player: p.name, number: p.number, k: p.dsk || k, name: p.dsk ? UNIQ[p.dsk].name : u.name, ...((p.uNm || p.dsk) ? { nm: p.uNm || UNIQ[p.dsk].name } : {}), ...(p.uSp ? { sp: p.uSp } : S.setPiece && (S.spType === 'corner' || S.spType === 'free') ? { sp: S.spType } : {}), lv: p.uniqLv || 1, face: u.face, gk: p.gk ? 1 : 0 });
       uniqLog.push({ t: +S.t.toFixed(2), i: p.idx, team: p.team, k: p.dsk || k, ...(p.uNm ? { nm: p.uNm } : {}) });
       if (k === 'zerog' && p.uniqLv >= 3) p.uCd = p.uOn + 0.5;
       if (k === 'croqueta' && p.dt >= 2) p.uCd = p.uOn;
@@ -9312,8 +9312,8 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       if (S.restart || S.celebrate > 0 || b.owner !== own.idx || !q || q.off) return;   // 溜めの間にボールがなくなった
       const ux = q.x - own.x, uy = q.y - own.y, ul = hyp(ux, uy) || 1, fdx = h.fdx, fdy = h.fdy;
       const chF = own.chNow && !h.fail && (globalThis.__Kchf ?? 1);   // 版1466：シャペウは、浮かせながら前へ大きく運ぶ（相手の背中側の、もっと先に落とす）
-      let [tx, ty] = hlLand(own, q); if (chF) { const ex = tx - own.x, ey = ty - own.y, el = hyp(ex, ey) || 1, add = globalThis.__Kcha ?? 5; tx = clamp(tx + ex / el * add, 0.5, L - 0.5); ty = clamp(ty + ey / el * add, 0.5, W - 0.5); }
-      const bx0 = own.x - fdx * 0.3, by0 = own.y - fdy * 0.3, z0 = 0.35, vz = h.fail ? 4.8 : chF ? (globalThis.__Kchz ?? 6.4) : 8.2;
+      let [tx, ty] = chF ? chLand(own, q) : hlLand(own, q);
+      const bx0 = own.x - fdx * 0.3, by0 = own.y - fdy * 0.3, z0 = 0.35, vz = h.fail ? 4.8 : chF ? (globalThis.__Kchz ?? 8.6) : 8.2;
       const T = ((vz + Math.sqrt(vz * vz + 2 * 9.8 * z0)) / 9.8) * 1.08, d = hyp(tx - bx0, ty - by0) || 1, v = d / T;
       Object.assign(b, { owner: -1, kind: 'pass', selfPass: true, x: bx0, y: by0, z: z0, vx: ((tx - bx0) / d) * v, vy: ((ty - by0) / d) * v, vz, spin: 0, bs: 0, knuckle: false, lastTeam: own.team, lastPlayer: own.idx, kicker: own.idx, intended: own.idx, offside: false, style: 'ground', hlift: S.t, chpK: own.chNow && !h.fail ? own.idx + 1 : 0 });
       own.touchCd = 0.6; S.dribbleDir = null; own.settle = false;
@@ -9523,10 +9523,15 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       const along = Math.max(0, ux * dx + uy * dy);   // 相手までの、前向きの距離
       return [clamp(own.x + dx * (along + 7.5), 0.5, L - 0.5), clamp(own.y + dy * (along + 7.5), 0.5, W - 0.5), own.x + dx * (along + 7.5), own.y + dy * (along + 7.5)];
     }
+    function chLand(own, q) {   // 版1467：シャペウの落とし所：ふつうのヒールリフトより8m先（ただしPKマークより奥へは行かない）
+      const [lx0, ly0] = hlLand(own, q), el0 = hyp(lx0 - own.x, ly0 - own.y) || 1, ux = (lx0 - own.x) / el0, uy = (ly0 - own.y) / el0; let k = el0 + (globalThis.__Kcha ?? 8);
+      const fx0 = fx(own.team, own.x), fux = ux * sgn(own.team); if (fux > 0.05) k = Math.min(k, (L - (globalThis.__Kchm ?? 11) - fx0) / fux); k = Math.max(k, el0);
+      return [clamp(own.x + ux * k, 0.5, L - 0.5), clamp(own.y + uy * k, 0.5, W - 0.5)];
+    }
     function chSpace(own, q) {   // 版1464：シャペウ：真ん中でも使える（前の相手を頭の上で越す。落ちる所のそばに別の相手がいない）
-      if (!q) return false; const ux = q.x - own.x, uy = q.y - own.y, ul = hyp(ux, uy) || 1, [, , lx0, ly0] = hlLand(own, q), el0 = hyp(lx0 - own.x, ly0 - own.y) || 1, lx = lx0 + (lx0 - own.x) / el0 * (globalThis.__Kcha ?? 5), ly = ly0 + (ly0 - own.y) / el0 * (globalThis.__Kcha ?? 5), ahead = fx(own.team, q.x) - fx(own.team, own.x);
+      if (!q) return false; const ux = q.x - own.x, uy = q.y - own.y, ul = hyp(ux, uy) || 1, [lx, ly] = chLand(own, q), ahead = fx(own.team, q.x) - fx(own.team, own.x);
       if (ahead < 0.6 || ahead / ul < 0.5 || ul < 1.2 || ul > 4.5) return false; if (lx < 1.5 || lx > L - 1.5 || ly < 1.5 || ly > W - 1.5) return false;
-      for (const o of opps(own)) { if (o === q || o.off) continue; if (hyp(o.x - lx, o.y - ly) < (o.gk ? 8 : (globalThis.__Kchl ?? 4.5))) return false; if (hyp(o.x - own.x, o.y - own.y) < 3.0) return false; }
+      for (const o of opps(own)) { if (o === q || o.off) continue; if (hyp(o.x - lx, o.y - ly) < (o.gk ? 7 : (globalThis.__Kchl ?? 4))) return false; if (hyp(o.x - own.x, o.y - own.y) < 3.0) return false; }
       return true;
     }
     function hlSpace(own, q) {
