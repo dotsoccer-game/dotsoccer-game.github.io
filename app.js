@@ -1916,14 +1916,14 @@
     if (!pfOn) ballTrail.push({ x: p.x, y: p.y - r * 0.6, sp: speed });
     if (ballTrail.length > 10) ballTrail.shift();
     // シュート技のエフェクト（強烈ミドル・ニア上ぶち抜き・コントロールショット・無回転・ドリブルシュート）
-    const shs = ballOwned ? null : curShot(), sfx = shs && shs.sk && SHOT_FX[shs.sk] ? shs.sk : null, red = !!(shs && shs.guren), cn = red && shs.gsk === 'cannon', bg = red && shs.gsk === 'batigol', kaku = red && shs.guren >= 2 && !cn && !bg;   /* 版1430：バッファローショット（バティストゥ）は水色と白の風 */   /* 版1407：キャノンシュート（レヴァンドフ）は白と赤の風 */   // kaku：凸（覚醒）した紅蓮の牙
+    const shs = ballOwned ? null : curShot(), sfx = shs && shs.sk && SHOT_FX[shs.sk] ? shs.sk : null, red = !!(shs && shs.guren), cn = red && shs.gsk === 'cannon', bg = red && shs.gsk === 'batigol', dg = red && shs.gsk === 'drogba', kaku = red && shs.guren >= 2 && !cn && !bg && !dg;   /* 版1470：パワーショット（ドログバン）は濃い青と金の風 */   /* 版1430：バッファローショット（バティストゥ）は水色と白の風 */   /* 版1407：キャノンシュート（レヴァンドフ）は白と赤の風 */   // kaku：凸（覚醒）した紅蓮の牙
     if (shs && shs.rocket) {   /* 版1338：ヴァレンテのロケット：ボールの後ろに、白〜青く光る噴射と橙の炎の尾（ナックルは揺れる尾） */
       if (!shs.rpath || simT < shs.rpathT) shs.rpath = []; shs.rpathT = simT; shs.rpath.push([b.x, b.y, b.z]); if (shs.rpath.length > 60) shs.rpath.shift();
       const RP = shs.rpath.map((w) => { const v = P3(w[0], w[1], w[2] + 0.11); return [v.x, v.y - r * 0.6]; }), n = Math.min(RP.length, 16), wob = shs.rocket === 2;
       ctx.save(); ctx.lineCap = 'round';
       for (let k = 1; k < n; k++) { const a = 1 - k / n, A = RP[RP.length - k], B2 = RP[RP.length - k - 1] || A, jx = wob ? Math.sin((simT * 40) + k) * r * 0.5 * a : shs.rocket === 6 ? (k % 2 ? 1 : -1) * r * 1.1 * a : shs.rocket === 7 ? (((k * 7919 + Math.floor(simT * 30)) % 5) - 2) * r * 0.5 * a : 0, w0 = r * (0.5 + 1.6 * a);
-        ctx.strokeStyle = shs.rocket === 9 ? `rgba(255,${90 + 60 * a | 0},30,${0.85 * a})` : shs.rocket === 10 ? `rgba(255,${50 + 40 * a | 0},${140 + 40 * a | 0},${0.85 * a})` : shs.rocket === 8 ? `rgba(46,${200 + 32 * a | 0},208,${0.85 * a})` : shs.rocket === 7 ? `rgba(90,${180 + 40 * a | 0},255,${0.8 * a})` : shs.rocket === 5 ? `rgba(${60 + 140 * a | 0},10,20,${0.7 * a})` : shs.rocket === 6 ? `rgba(255,${228 + 20 * a | 0},${30 + 40 * a | 0},${0.75 * a})` : shs.rocket === 3 ? `rgba(${140 + 40 * a | 0},90,255,${0.55 * a})` : shs.rocket === 4 ? `rgba(220,${40 + 60 * a | 0},40,${0.6 * a})` : `rgba(255,${120 + 80 * a | 0},40,${0.55 * a})`; ctx.lineWidth = w0 * 1.6; ctx.beginPath(); ctx.moveTo(A[0] + jx, A[1]); ctx.lineTo(B2[0] + jx, B2[1]); ctx.stroke();
-        ctx.strokeStyle = shs.rocket === 9 ? `rgba(255,${220 + 30 * a | 0},${150 + 60 * a | 0},${0.95 * a})` : shs.rocket === 10 ? `rgba(255,${200 + 40 * a | 0},235,${0.95 * a})` : shs.rocket === 8 ? `rgba(240,255,252,${0.95 * a})` : shs.rocket === 7 ? `rgba(235,250,255,${0.95 * a})` : shs.rocket === 5 ? `rgba(255,${70 + 60 * a | 0},80,${0.95 * a})` : shs.rocket === 6 ? `rgba(255,255,${210 + 45 * a | 0},${0.95 * a})` : shs.rocket === 3 ? `rgba(244,236,255,${0.9 * a})` : shs.rocket === 4 ? `rgba(255,${210 + 30 * a | 0},58,${0.95 * a})` : `rgba(${200 + 55 * a | 0},${230 + 25 * a | 0},255,${0.9 * a})`; ctx.lineWidth = w0 * 0.6; ctx.beginPath(); ctx.moveTo(A[0] + jx, A[1]); ctx.lineTo(B2[0] + jx, B2[1]); ctx.stroke(); }
+        ctx.strokeStyle = shs.rocket === 11 ? `rgba(255,${40 + 30 * a | 0},${60 + 20 * a | 0},${0.85 * a})` : shs.rocket === 9 ? `rgba(255,${90 + 60 * a | 0},30,${0.85 * a})` : shs.rocket === 10 ? `rgba(255,${50 + 40 * a | 0},${140 + 40 * a | 0},${0.85 * a})` : shs.rocket === 8 ? `rgba(46,${200 + 32 * a | 0},208,${0.85 * a})` : shs.rocket === 7 ? `rgba(90,${180 + 40 * a | 0},255,${0.8 * a})` : shs.rocket === 5 ? `rgba(${60 + 140 * a | 0},10,20,${0.7 * a})` : shs.rocket === 6 ? `rgba(255,${228 + 20 * a | 0},${30 + 40 * a | 0},${0.75 * a})` : shs.rocket === 3 ? `rgba(${140 + 40 * a | 0},90,255,${0.55 * a})` : shs.rocket === 4 ? `rgba(220,${40 + 60 * a | 0},40,${0.6 * a})` : `rgba(255,${120 + 80 * a | 0},40,${0.55 * a})`; ctx.lineWidth = w0 * 1.6; ctx.beginPath(); ctx.moveTo(A[0] + jx, A[1]); ctx.lineTo(B2[0] + jx, B2[1]); ctx.stroke();
+        ctx.strokeStyle = shs.rocket === 11 ? `rgba(255,255,255,${0.95 * a})` : shs.rocket === 9 ? `rgba(255,${220 + 30 * a | 0},${150 + 60 * a | 0},${0.95 * a})` : shs.rocket === 10 ? `rgba(255,${200 + 40 * a | 0},235,${0.95 * a})` : shs.rocket === 8 ? `rgba(240,255,252,${0.95 * a})` : shs.rocket === 7 ? `rgba(235,250,255,${0.95 * a})` : shs.rocket === 5 ? `rgba(255,${70 + 60 * a | 0},80,${0.95 * a})` : shs.rocket === 6 ? `rgba(255,255,${210 + 45 * a | 0},${0.95 * a})` : shs.rocket === 3 ? `rgba(244,236,255,${0.9 * a})` : shs.rocket === 4 ? `rgba(255,${210 + 30 * a | 0},58,${0.95 * a})` : `rgba(${200 + 55 * a | 0},${230 + 25 * a | 0},255,${0.9 * a})`; ctx.lineWidth = w0 * 0.6; ctx.beginPath(); ctx.moveTo(A[0] + jx, A[1]); ctx.lineTo(B2[0] + jx, B2[1]); ctx.stroke(); }
       { const L0 = RP[RP.length - 1]; ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.arc(L0[0], L0[1], r * 1.5, 0, 7); ctx.fill(); }
       ctx.restore(); }
     if (sfx || red) {
@@ -1935,13 +1935,13 @@
       if (red) {   // 紅蓮の牙：ボールが赤い風（炎のような帯）をまとう。ほかのシュート技の絵はその上に重ねる
         const n = Math.min(P.length, 14);
         for (let k = 1; k < n; k++) { const a = 1 - k / n, A = P[P.length - k], B2 = P[P.length - k - 1] || A, w0 = r * (0.7 + 1.9 * a);
-          ctx.strokeStyle = cn || bg ? `rgba(255,255,255,${0.6 * a})` : kaku ? `rgba(150,${4 + 16 * a | 0},12,${0.75 * a})` : `rgba(200,${20 + 40 * a | 0},20,${0.55 * a})`; ctx.lineWidth = w0 * 1.5; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B2[0], B2[1]); ctx.stroke();
-          ctx.strokeStyle = bg ? `rgba(110,195,255,${0.95 * a})` : cn ? `rgba(220,5,45,${0.95 * a})` : kaku ? `rgba(225,${20 + 60 * a | 0},16,${0.95 * a})` : `rgba(255,${60 + 120 * a | 0},40,${0.9 * a})`; ctx.lineWidth = w0 * 0.7; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B2[0], B2[1]); ctx.stroke(); }
+          ctx.strokeStyle = dg ? `rgba(20,50,190,${0.7 * a})` : cn || bg ? `rgba(255,255,255,${0.6 * a})` : kaku ? `rgba(150,${4 + 16 * a | 0},12,${0.75 * a})` : `rgba(200,${20 + 40 * a | 0},20,${0.55 * a})`; ctx.lineWidth = w0 * 1.5; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B2[0], B2[1]); ctx.stroke();
+          ctx.strokeStyle = dg ? `rgba(70,130,255,${0.95 * a})` : bg ? `rgba(110,195,255,${0.95 * a})` : cn ? `rgba(220,5,45,${0.95 * a})` : kaku ? `rgba(225,${20 + 60 * a | 0},16,${0.95 * a})` : `rgba(255,${60 + 120 * a | 0},40,${0.9 * a})`; ctx.lineWidth = w0 * 0.7; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B2[0], B2[1]); ctx.stroke(); }
         // 風の筋：ボールのうしろで揺れる赤い線
         const L0 = P[P.length - 1], L1 = P[Math.max(0, P.length - 6)], dx0 = L0[0] - L1[0], dy0 = L0[1] - L1[1], dl = Math.hypot(dx0, dy0) || 1, nx = -dy0 / dl, ny = dx0 / dl;
-        ctx.strokeStyle = cn || bg ? 'rgba(255,255,255,0.9)' : 'rgba(255,40,30,0.85)'; ctx.lineWidth = Math.max(1.5, r * 0.25);
+        ctx.strokeStyle = dg ? 'rgba(255,210,60,0.9)' : cn || bg ? 'rgba(255,255,255,0.9)' : 'rgba(255,40,30,0.85)'; ctx.lineWidth = Math.max(1.5, r * 0.25);
         for (let k = -2; k <= 2; k++) { const off = k * r * 0.7 + Math.sin(simT * 40 + k) * r * 0.3, len = r * (3 + (2 - Math.abs(k)) * 1.6); ctx.beginPath(); ctx.moveTo(L0[0] + nx * off - dx0 / dl * r, L0[1] + ny * off - dy0 / dl * r); ctx.lineTo(L0[0] + nx * off - dx0 / dl * (r + len), L0[1] + ny * off - dy0 / dl * (r + len)); ctx.stroke(); }
-        if (age < 0.25) { const u = age / 0.25, Q = P[0], R0 = r * (1.5 + u * 6); ctx.globalAlpha = 1 - u; ctx.strokeStyle = bg ? '#6ec3ff' : cn ? '#dc052d' : kaku ? '#ffc020' : '#ff3020'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(Q[0], Q[1], R0, R0 * 0.45, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+        if (age < 0.25) { const u = age / 0.25, Q = P[0], R0 = r * (1.5 + u * 6); ctx.globalAlpha = 1 - u; ctx.strokeStyle = dg ? '#3c78ff' : bg ? '#6ec3ff' : cn ? '#dc052d' : kaku ? '#ffc020' : '#ff3020'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(Q[0], Q[1], R0, R0 * 0.45, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
         if (kaku) {   // 覚醒：帯の大きさは同じのまま、芯に細い金色の筋が通り、火の粉が散る
           const m2 = Math.min(P.length, 9);
           for (let k = 1; k < m2; k++) { const a = 1 - k / m2, A = P[P.length - k], B2 = P[P.length - k - 1] || A; ctx.strokeStyle = `rgba(255,${225 + 30 * a | 0},${100 + 110 * a | 0},${0.9 * a})`; ctx.lineWidth = r * (0.2 + 0.35 * a); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B2[0], B2[1]); ctx.stroke(); }
@@ -2434,7 +2434,8 @@
         { const ra = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && a.k === 'rocket' && Math.abs(a.t - sh.t) < 0.45); sh.rocket = ra ? (ra.nm === 'ロケットナックル' ? 2 : 1) : 0;
           if (!sh.rocket) { const ya = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && ((a.k === 'royal' && a.nm === 'ロイヤルミドル') || (a.k === 'pinpoint' && a.nm === 'ピンポイントFK')) && Math.abs(a.t - sh.t) < 0.7); if (ya) sh.rocket = ya.k === 'royal' ? 3 : 4; }
           if (!sh.rocket) { const za = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && (a.nm === 'マレデッタ' || a.nm === 'ストライドショット' || a.nm === 'サンダーボルト' || a.nm === 'ボレーキャノン' || a.nm === 'ニアサイドブラスト') && Math.abs(a.t - sh.t) < 0.7); if (za) sh.rocket = za.nm === 'マレデッタ' ? 5 : za.nm === 'ストライドショット' ? 6 : za.nm === 'ニアサイドブラスト' ? 8 : 7; }
-          if (!sh.rocket) { const kv = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && (a.nm === 'キングスボレー' || a.nm === 'オーバーヘッド') && Math.abs(a.t - sh.t) < 0.5); if (kv) sh.rocket = kv.nm === 'キングスボレー' ? 9 : 10; }   // 版1468：キングスボレー（カントナンの橙の尾）・オーバーヘッド（ルーニオの桃色の尾）   // 版1421：マレデッタ（赤と黒の尾）・ストライドショット（金色の尾）
+          if (!sh.rocket) { const kv = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && (a.nm === 'キングスボレー' || a.nm === 'オーバーヘッド') && Math.abs(a.t - sh.t) < 0.5); if (kv) sh.rocket = kv.nm === 'キングスボレー' ? 9 : 10; }
+          if (!sh.rocket) { const fv = (actsOf[sh.i] || []).find((a) => a.a === 'uniq' && a.nm === 'フライングダッチマン' && Math.abs(a.t - sh.t) < 0.5); if (fv) sh.rocket = 11; }   // 版1470：フライングダッチマン（クライフェンの赤と白の尾）   // 版1468：キングスボレー（カントナンの橙の尾）・オーバーヘッド（ルーニオの桃色の尾）   // 版1421：マレデッタ（赤と黒の尾）・ストライドショット（金色の尾）
           if (!sh.rocket) { const inf9 = rinfo(Math.floor(sh.i / 11), sh.i % 11, sh.t); if (inf9 && inf9.uniq === 'rocket') sh.rocket = 1; } } }   // 版1419：クリスティオ（スカイロケット）のシュートは、ボレー・ヘディング・ふつうのシュートも、いつも噴射の尾   // 版1343：ロイヤルミドル（紫の光の尾）・ピンポイントFK（赤と金の尾）   // 紅蓮の牙：赤い風   // 版1338：ロケット（ショット・ナックル・スカイロケットの頭）：白く光る噴射の尾
       return sh; }
     return null;
@@ -3569,7 +3570,7 @@
         for (let k = L5.length - 1; k >= 0; k--) { const a = L5[k]; if (a.t > simT) continue; if (simT - a.t > 6) break;
           if (a.a === 'uend' && a.k === 'miyabi') eM = true;
           if (a.a === 'uend' && a.k === 'kagenui') eG = true;
-          if (!gP && a.a === 'kgpin' && simT - a.t < a.d) { gP = true; defFx.push(['kgpin', q.x, q.y, px5, (simT - a.t) / a.d]); }
+          if (!gP && a.a === 'kgpin' && simT - a.t < a.d) { gP = true; defFx.push(['kgpin', q.x, q.y, px5, (simT - a.t) / a.d, info && info.uniq === 'terry' ? 2 : 0]); }
           if (!gP && a.a === 'pfaura' && simT - a.t < a.d) { gP = true; defFx.push(['kgpin', q.x, q.y, px5, (simT - a.t) / a.d, 1]); }   // 版1365：マルディオがボールを奪った：影縫い（凸）の光の針を、マルディオの色（青）で   // 影縫い（凸）：縫い止められた相手の足もとに、光の針が刺さる
           if (!gN && a.a === 'kgsew' && simT - a.t < a.d) { gN = true; const fr = st.players[a.o]; if (fr) { const fq = proj(fr.x, fr.y); defFx.push(['kgsew', q.x, q.y, fq.x, fq.y, px5, (simT - a.t) / a.d]); } }
           if (!gS && a.a === 'uniq' && a.k === 'sutemi' && simT - a.t < 3 * (a.lv >= 2 ? 1.25 : 1)) { gS = true; if (sp5 > 2) defFx.push(['trail', q.x, q.y, px5, (m5.x - q.x) / dl5, (m5.y - q.y) / dl5, r.top, ...(info && info.uniq === 'neuer' ? [168, 108, 255] : [255, 77, 109]), a.lv || 1]);   /* 版1443：ノイアーンは紫の残像 */ }
@@ -3577,14 +3578,14 @@
           if (!gB && !eM && a.a === 'myb' && simT - a.t < a.d && a.r >= 0) { gB = true; const fr = st.players[a.r]; if (fr && Math.hypot(fr.x - p.x, fr.y - p.y) < 3.4) defFx.push(['pillar', q.x, q.y, px5, r.top, simT, lvM]); }
           if (a.a === 'mtslow' && simT - a.t < a.d && !gT) defFx.push(['mtslow', q.x, q.y, px5, r.top, (simT - a.t) / a.d, a.lc ? 1 : 0]);   // 祭り太鼓の壁（凸）：ぶつけられた相手は、足が重くなる（足もとの青い輪と沈む光）
           if (!gT && a.a === 'taiko' && simT - a.t < 0.75) { gT = true; defFx.push(['drum', q.x, q.y, px5, (simT - a.t) / 0.75, a.lv || 1, a.lc ? 1 : 0]); }   // 祭り太鼓の壁：ドン！
-          if (!gW && a.a === 'uniq' && a.k === 'ikari' && simT - a.t < 2.0) { gW = true; defFx.push(['anchor', q.x, q.y, px5, r.top, (simT - a.t) / 2.0, a.lv || 1]); }   // 白亜の城壁：白いオーラ
+          if (!gW && a.a === 'uniq' && a.k === 'ikari' && simT - a.t < 2.0) { gW = true; defFx.push(['anchor', q.x, q.y, px5, r.top, (simT - a.t) / 2.0, a.lv || 1, info && info.uniq === 'vds' ? 1 : 0]); }   // 白亜の城壁：白いオーラ
           if (!gK && a.a === 'uniq' && a.k === 'sakurajima' && simT - a.t < 1.0) { gK = true; defFx.push(['wave', q.x, q.y, px5, (simT - a.t) / 1.0]); }
           if (a.a === 'sjline' && simT - a.t < a.d && (!sjLine || sjLine.t < a.t)) sjLine = { t: a.t, u: (simT - a.t) / a.d, team: a.dt, lv: a.lv || 1, pf: a.pf || 0 };
         } }
       // 影縫い：続いている間（最長75秒）ずっと、ひがしと狙った相手の影を糸でつなぐ（離れていても、25m以内なら糸が伸びる）
       { const L7 = actsOf[i]; if (L7) for (let k = L7.length - 1; k >= 0; k--) { const a = L7[k]; if (a.t > simT) continue; if (simT - a.t > 130) break;
           if (a.a === 'kgoff' || (a.a === 'uend' && a.k === 'kagenui')) break;   // 張りつきをやめた（味方ボール・ゴール後・止まっている時）→ 糸は出さない
-          if (a.a === 'kgsh' && a.r >= 0) { const fr = st.players[a.r]; if (fr && Math.hypot(fr.x - p.x, fr.y - p.y) < 25) { const fq = proj(fr.x, fr.y); defFx.push(['kgthread', q.x, q.y, fq.x, fq.y, r.px || q.s * 2.6, simT - a.t, a.lv || 1]); } break; } } }
+          if (a.a === 'kgsh' && a.r >= 0) { const fr = st.players[a.r]; if (fr && Math.hypot(fr.x - p.x, fr.y - p.y) < 25) { const fq = proj(fr.x, fr.y); defFx.push(['kgthread', q.x, q.y, fq.x, fq.y, r.px || q.s * 2.6, simT - a.t, a.lv || 1, info && info.uniq === 'terry' ? 1 : 0]); } break; } } }
       // 版1326：タイタンプレッシャー：威圧している間、ケーニヒのまわりに金色のゆらめき。ボールを持った相手の足もとには、締めつける金色の輪
       { const ttA = (j) => { const L0 = actsOf[j]; if (L0) for (let k = L0.length - 1; k >= 0; k--) { const a = L0[k]; if (a.t > simT) continue; if (simT - a.t > 120) break; if (a.a === 'ttoff') return -1; if (a.a === 'tton') return simT - a.t; } return -1; };
         const el = ttA(i); if (el >= 0) defFx.push(['ttaura', q.x, q.y, r.px || q.s * 2.6, r.top, el]);
@@ -3610,7 +3611,7 @@
       // 港の指揮者：指揮棒の合図（おおかわ）・走り出すコースの光の線・受けた味方の「指揮の余韻」
       { const L4 = actsOf[i]; let gotRun = false, gotBuf = false, gotBat = false;
         for (let k = L4.length - 1; k >= 0; k--) { const a = L4[k]; if (a.t > simT) continue; if (simT - a.t > 5) break;
-          if (!gotBat && a.a === 'uniq' && a.k === 'minato' && simT - a.t < 1.4) { gotBat = true; tactFx.push(['baton', q.x, r.top, r.px || q.s * 2.6, simT - a.t, a.lv || 1]); }
+          if (!gotBat && a.a === 'uniq' && a.k === 'minato' && simT - a.t < 1.4) { gotBat = true; tactFx.push(['baton', q.x, r.top, r.px || q.s * 2.6, simT - a.t, a.lv || 1, info && info.uniq === 'cruyff' ? 1 : 0]); }
           if (!gotRun && a.a === 'tact' && simT - a.t < a.d) { gotRun = true; const m3 = proj(a.tx, a.ty); tactFx.push(['run', q.x, q.y, m3.x, m3.y, (simT - a.t) / a.d, r.px || q.s * 2.6]); }
           if (!gotBuf && a.a === 'tactbuf' && simT - a.t < a.d) { gotBuf = true; tactFx.push(['aura', q.x, q.y, r.px || q.s * 2.6, a.lv || 1, simT - a.t, a.d]); } } }
       // 港の指揮者（おおかわ）：指揮が続いている間、味方全員の足もとで紫の輪が同じリズムで脈打ち、ときどき音符が浮かぶ
@@ -3775,20 +3776,20 @@
         for (let k = 0; k < (L2v ? 3 : 2); k++) { const uu = Math.min(1, u * 1.1 + k * 0.15), r1 = px * (3 + uu * (L2v ? 19 : 15)); ctx.strokeStyle = k % 2 ? `rgba(${C9('229,232,250')},${(1 - uu)})` : `rgba(${C9('82,103,224')},${(1 - uu)})`; ctx.lineWidth = Math.max(4, px * (1.8 - k * 0.4)); ctx.beginPath(); ctx.ellipse(x, cy, r1, r1 * 0.62, 0, 0, 7); ctx.stroke(); }
         ctx.restore();
       } else if (f[0] === 'kgthread') {   // 影縫い：2人の足もとに濃いピンクの影。影どうしを、縫い目のついたピンクの糸がつなぐ（凸は糸が2本）
-        const [, x, y, tx2, ty2, px0, el, lv] = f, px = Math.max(2.4, px0), al = Math.min(1, el * 3), L2v = lv >= 2;
+        const [, x, y, tx2, ty2, px0, el, lv, tg] = f, K9 = (c) => (tg ? ({ '120,0,70': '70,45,0', '232,0,138': '255,190,30', '255,51,172': '255,214,70', '255,224,243': '255,250,225' }[c] || c) : c), px = Math.max(2.4, px0), al = Math.min(1, el * 3), L2v = lv >= 2;
         ctx.save();
-        for (const [sx, sy] of [[x, y], [tx2, ty2]]) { const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, px * 4.5); g.addColorStop(0, `rgba(120,0,70,${0.45 * al})`); g.addColorStop(0.7, `rgba(232,0,138,${0.28 * al})`); g.addColorStop(1, 'rgba(232,0,138,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(sx, sy, px * 4.5, px * 1.7, 0, 0, 7); ctx.fill(); }
+        for (const [sx, sy] of [[x, y], [tx2, ty2]]) { const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, px * 4.5); g.addColorStop(0, `rgba(${K9('120,0,70')},${0.45 * al})`); g.addColorStop(0.7, `rgba(${K9('232,0,138')},${0.28 * al})`); g.addColorStop(1, `rgba(${K9('232,0,138')},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(sx, sy, px * 4.5, px * 1.7, 0, 0, 7); ctx.fill(); }
         const dx = tx2 - x, dy = ty2 - y, dl = Math.hypot(dx, dy) || 1, nx = -dy / dl, ny = dx / dl;
         for (let w = 0; w < (L2v ? 2 : 1); w++) {
           const off = L2v ? (w ? 1 : -1) * px * 0.5 : 0, wav = Math.sin(simT * 6 + w) * px * 0.35;
-          ctx.strokeStyle = `rgba(255,51,172,${0.95 * al})`; ctx.lineWidth = Math.max(1.6, px * 0.45); ctx.shadowColor = 'rgba(255,51,172,0.9)'; ctx.shadowBlur = px * 1.5;
+          ctx.strokeStyle = `rgba(${K9('255,51,172')},${0.95 * al})`; ctx.lineWidth = Math.max(1.6, px * 0.45); ctx.shadowColor = `rgba(${K9('255,51,172')},0.9)`; ctx.shadowBlur = px * 1.5;
           ctx.beginPath(); ctx.moveTo(x + nx * off, y + ny * off); ctx.quadraticCurveTo((x + tx2) / 2 + nx * (off + wav), (y + ty2) / 2 + ny * (off + wav) + px * 0.6, tx2 + nx * off, ty2 + ny * off); ctx.stroke();
-          ctx.shadowBlur = 0; ctx.strokeStyle = `rgba(255,224,243,${0.9 * al})`; ctx.lineWidth = Math.max(1.2, px * 0.3);
+          ctx.shadowBlur = 0; ctx.strokeStyle = `rgba(${K9('255,224,243')},${0.9 * al})`; ctx.lineWidth = Math.max(1.2, px * 0.3);
           const n = Math.max(2, Math.floor(dl / (px * 3))); for (let k = 1; k < n; k++) { const u = k / n, cx = x + dx * u + nx * off, cy = y + dy * u + ny * off + Math.sin(Math.PI * u) * px * 0.3, ss = px * 0.55; ctx.beginPath(); ctx.moveTo(cx - ss, cy - ss * 0.6); ctx.lineTo(cx + ss, cy + ss * 0.6); ctx.moveTo(cx + ss, cy - ss * 0.6); ctx.lineTo(cx - ss, cy + ss * 0.6); ctx.stroke(); }   // 縫い目（×）
         }
         ctx.restore();
       } else if (f[0] === 'kgpin') {   // 影縫い（凸）：相手の足もとに光の針が4本刺さり、影が地面に縫いつけられる
-        const [, x, y, px0, u, pfc] = f, C1 = pfc ? '10,31,58' : '90,0,55', C2 = pfc ? '60,140,230' : '232,0,138', C3 = pfc ? '238,247,255' : '255,224,243', C4 = pfc ? '154,208,255' : '255,51,172', px = Math.max(2.4, px0) * 1.2, al = u < 0.8 ? 1 : (1 - u) / 0.2, drop = Math.min(1, u / 0.15);
+        const [, x, y, px0, u, pfc] = f, C1 = pfc === 2 ? '60,40,0' : pfc ? '10,31,58' : '90,0,55', C2 = pfc === 2 ? '255,190,30' : pfc ? '60,140,230' : '232,0,138', C3 = pfc === 2 ? '255,250,225' : pfc ? '238,247,255' : '255,224,243', C4 = pfc === 2 ? '255,214,70' : pfc ? '154,208,255' : '255,51,172',   /* 版1470：テリオは金色 */ px = Math.max(2.4, px0) * 1.2, al = u < 0.8 ? 1 : (1 - u) / 0.2, drop = Math.min(1, u / 0.15);
         ctx.save();
         { const g = ctx.createRadialGradient(x, y, 0, x, y, px * 5); g.addColorStop(0, `rgba(${C1},${0.75 * al})`); g.addColorStop(1, `rgba(${C2},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, px * 5, px * 1.9, 0, 0, 7); ctx.fill(); }
         if (u < 0.25) { const fl = 1 - u / 0.25; ctx.strokeStyle = `rgba(${C3},${fl})`; ctx.lineWidth = Math.max(3, px); ctx.beginPath(); ctx.ellipse(x, y, px * (2 + (1 - fl) * 7), px * (0.8 + (1 - fl) * 2.6), 0, 0, 7); ctx.stroke(); }
@@ -3874,11 +3875,11 @@
         for (let k = 0; k < 6; k++) { const ph = (simT * 1.4 + k * 0.37) % 1, ox = Math.sin(k * 2.1) * px * 2.6; ctx.fillStyle = `rgba(${lc ? '255,220,40' : '150,175,255'},${(1 - ph) * 0.85 * al})`; ctx.fillRect(x + ox - 1.5, top + ph * hgt - 1.5, 3, 3); }
         ctx.restore();
       } else if (f[0] === 'anchor') {   // 白亜の城壁：体を包む白いオーラ（立ちのぼる光の粒）と、足もとの白い輪。凸はオーラが大きく明るい
-        const [, x, y, px0, top, u, lv] = f, px = Math.max(2.4, px0), L2v = lv >= 2, al = Math.min(1, (1 - u) * 2.5) * Math.min(1, u * 8 + 0.3), hgt = y - top, cy = y - hgt * 0.5;
+        const [, x, y, px0, top, u, lv, vo] = f, A9 = (c) => (vo ? ({ '255,255,255': '255,236,200', '240,246,255': '255,190,110', '235,242,255': '255,160,60' }[c] || c) : c),   /* 版1470：ファンデルサールは橙 */ px = Math.max(2.4, px0), L2v = lv >= 2, al = Math.min(1, (1 - u) * 2.5) * Math.min(1, u * 8 + 0.3), hgt = y - top, cy = y - hgt * 0.5;
         ctx.save();
-        { const R0 = px * (L2v ? 11 : 9), gr = ctx.createRadialGradient(x, cy, 0, x, cy, R0); gr.addColorStop(0, `rgba(255,255,255,${0.9 * al})`); gr.addColorStop(0.5, `rgba(240,246,255,${0.55 * al})`); gr.addColorStop(1, 'rgba(235,242,255,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(x, cy, R0 * 0.8, R0 * 1.15, 0, 0, 7); ctx.fill(); }
-        for (let k = 0; k < (L2v ? 14 : 9); k++) { const ph = (simT * 1.6 + k * 0.29) % 1, ox = Math.sin(k * 2.3) * px * 3.2, yy = y - ph * hgt * 1.6; ctx.fillStyle = `rgba(255,255,255,${(1 - ph) * 0.9 * al})`; ctx.fillRect(x + ox - 1.5, yy - 1.5, 3, 3); }   // 立ちのぼる白い光の粒
-        for (let k = 0; k < (L2v ? 2 : 1); k++) { const uu = Math.min(1, u * 1.3 + k * 0.2); ctx.strokeStyle = `rgba(255,255,255,${(1 - uu) * 0.9})`; ctx.lineWidth = Math.max(2.5, px * 0.8); ctx.beginPath(); ctx.ellipse(x, y, px * (3.5 + uu * 8), px * (1.3 + uu * 3), 0, 0, 7); ctx.stroke(); }
+        { const R0 = px * (L2v ? 11 : 9), gr = ctx.createRadialGradient(x, cy, 0, x, cy, R0); gr.addColorStop(0, `rgba(${A9('255,255,255')},${0.9 * al})`); gr.addColorStop(0.5, `rgba(${A9('240,246,255')},${0.55 * al})`); gr.addColorStop(1, `rgba(${A9('235,242,255')},0)`); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(x, cy, R0 * 0.8, R0 * 1.15, 0, 0, 7); ctx.fill(); }
+        for (let k = 0; k < (L2v ? 14 : 9); k++) { const ph = (simT * 1.6 + k * 0.29) % 1, ox = Math.sin(k * 2.3) * px * 3.2, yy = y - ph * hgt * 1.6; ctx.fillStyle = `rgba(${A9('255,255,255')},${(1 - ph) * 0.9 * al})`; ctx.fillRect(x + ox - 1.5, yy - 1.5, 3, 3); }   // 立ちのぼる白い光の粒
+        for (let k = 0; k < (L2v ? 2 : 1); k++) { const uu = Math.min(1, u * 1.3 + k * 0.2); ctx.strokeStyle = `rgba(${A9('255,255,255')},${(1 - uu) * 0.9})`; ctx.lineWidth = Math.max(2.5, px * 0.8); ctx.beginPath(); ctx.ellipse(x, y, px * (3.5 + uu * 8), px * (1.3 + uu * 3), 0, 0, 7); ctx.stroke(); }
         ctx.restore();
       } else if (f[0] === 'wave') {   // 桜島の号令：号令をかけた瞬間、ミントの波紋
         const [, x, y, px0, u] = f, px = Math.max(2.4, px0);
@@ -4203,13 +4204,13 @@
         for (let k = 0; k < (lv >= 2 ? 2 : 1); k++) { const u = (ph + k * 0.5) % 1; ctx.strokeStyle = `rgba(255,${lv >= 2 ? 236 : 214},${lv >= 2 ? 140 : 80},${(1 - u) * 0.95 * fade})`; ctx.lineWidth = Math.max(3, px * 1.1);
           ctx.beginPath(); ctx.ellipse(x, y, px * (4 + u * 6), px * (1.5 + u * 2.2), 0, 0, 7); ctx.stroke(); }
       } else if (f[0] === 'baton') {   // 指揮棒：頭の上で大きく振る金色の棒と、きらきら
-        const [, x, top, px0, el, lv] = f, px = Math.max(2.6, px0), sw = Math.sin(el * 10) * 1.0, cx = x + px * 5, cy = top + px * 8, len = px * 12, al = Math.min(1, (1.4 - el) / 0.4);
+        const [, x, top, px0, el, lv, cr] = f, px = Math.max(2.6, px0), sw = Math.sin(el * 10) * 1.0,   /* 版1470：クライフェンは赤と白 */ cx = x + px * 5, cy = top + px * 8, len = px * 12, al = Math.min(1, (1.4 - el) / 0.4);
         ctx.save(); ctx.globalAlpha = al; ctx.lineCap = 'round';
-        ctx.strokeStyle = 'rgba(255,220,110,0.45)'; ctx.lineWidth = px * 3; ctx.beginPath(); ctx.arc(cx, cy, len, -Math.PI / 2 - 1.0, -Math.PI / 2 + 1.0); ctx.stroke();
+        ctx.strokeStyle = cr ? 'rgba(255,70,90,0.45)' : 'rgba(255,220,110,0.45)'; ctx.lineWidth = px * 3; ctx.beginPath(); ctx.arc(cx, cy, len, -Math.PI / 2 - 1.0, -Math.PI / 2 + 1.0); ctx.stroke();
         const ex = cx + Math.sin(sw) * len, ey = cy - Math.cos(sw) * len;
-        ctx.strokeStyle = '#4a300c'; ctx.lineWidth = px * 1.6; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
-        ctx.strokeStyle = '#fff4c8'; ctx.lineWidth = px * 0.9; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
-        ctx.fillStyle = '#ffd34a'; for (let k = 0; k < (lv >= 2 ? 7 : 5); k++) { const a2 = el * 9 + k * 1.3; ctx.fillRect(ex + Math.cos(a2) * px * 3 - px * 0.5, ey + Math.sin(a2) * px * 3 - px * 0.5, px, px); }
+        ctx.strokeStyle = cr ? '#5a0010' : '#4a300c'; ctx.lineWidth = px * 1.6; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.strokeStyle = cr ? '#ffffff' : '#fff4c8'; ctx.lineWidth = px * 0.9; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.fillStyle = cr ? '#ff3c50' : '#ffd34a'; for (let k = 0; k < (lv >= 2 ? 7 : 5); k++) { const a2 = el * 9 + k * 1.3; ctx.fillRect(ex + Math.cos(a2) * px * 3 - px * 0.5, ey + Math.sin(a2) * px * 3 - px * 0.5, px, px); }
         ctx.restore();
       }
     });
