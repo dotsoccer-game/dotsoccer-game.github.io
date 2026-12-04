@@ -2356,10 +2356,17 @@
   // ---------- 演出の描画 ----------
   const JP = '"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
   var TEAM_MAIN = ['#2f6fd6', '#e2453a'], TEAM_DARK = ['#1d4796', '#a12a22'];
+  // 版1474：旗やカードの丸は、クラブのエンブレムの絵があればそれを。無い時は「◎」に見えないよう、丸の中にチーム名の頭文字を入れる
   function emblem(x, y, r, team) {
+    const src = typeof mctx !== 'undefined' && mctx && mctx.opts && (team ? mctx.opts.embA : mctx.opts.embH);
+    const im = src && (embImgs[src] || (embImgs[src] = Object.assign(new Image(), { src })));
+    if (im && im.complete && im.naturalWidth) { ctx.drawImage(im, x - r, y - r, r * 2, r * 2); return; }
     ctx.fillStyle = TEAM_DARK[team]; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r * 0.62, 0, 7); ctx.fill();
-    ctx.fillStyle = TEAM_MAIN[team]; ctx.beginPath(); ctx.arc(x, y, r * 0.38, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r * 0.8, 0, 7); ctx.fill();
+    ctx.fillStyle = TEAM_MAIN[team]; ctx.beginPath(); ctx.arc(x, y, r * 0.68, 0, 7); ctx.fill();
+    const nm = String((typeof match !== 'undefined' && match && (team ? (match.awayShort || match.away) : (match.homeShort || match.home))) || '').trim();
+    const ch = nm ? Array.from(nm)[0] : '';
+    if (ch) { const fs = Math.round(r * 0.95); ctx.save(); ctx.font = `900 ${fs}px ${JP}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = ledTxt(TEAM_MAIN[team]); ctx.fillText(ch, x, y + 1); ctx.restore(); }
   }
   function goalBanner(age) {
     // 「GOAL!!」が横から勢いよく入ってくる
@@ -4548,13 +4555,14 @@
   const ISSUE_CARD = { video: 'video', setplay: 'setplay', running: 'running', man_marking: 'manMark', press: 'press', pass: 'pass', dash: 'dash', shoot: 'shoot', line_control: 'line' };
   // 育成画面のカードと同じ縁の色（戦術＝緑・技術＝オレンジ・フィジカル＝青・サポート＝黄）
   const ISSUE_CC = { video: '#2aa83a', setplay: '#2aa83a', running: '#2a62d8', man_marking: '#2aa83a', press: '#2aa83a', pass: '#e8501e', dash: '#2a62d8', shoot: '#e8501e', line_control: '#2aa83a' };
+  function ledTxt(c) { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(c || ''); if (!m) return '#fff'; const v = parseInt(m[1], 16) * 0.3 + parseInt(m[2], 16) * 0.59 + parseInt(m[3], 16) * 0.11; return v > 150 ? '#111' : '#fff'; }   // 版1474：交代ボードのチーム名の文字色（地の色が明るい時は黒）
   function startSubShow(list, after) {
     if (!list.length) return;
     show = { phase: 'sub', hold: true, rt: 0, list, k: -1, after: after || null };
     const led = document.getElementById('subLed');
     if (led) {
       const n2 = (n) => `<span class="ld"><i>88</i><b>${String(n).padStart(2, ' ')}</b></span>`;
-      led.innerHTML = list.map((e) => `<div class="led-p ${e.team ? 'aw' : 'hm'}"><div class="led-r out"><em>OUT</em>${n2(e.outNumber)}</div><div class="led-r in"><em>IN</em>${n2(e.number)}</div></div>`).join('');
+      led.innerHTML = list.map((e) => `<div class="led-p ${e.team ? 'aw' : 'hm'}" style="border-color:${TEAM_MAIN[e.team] || '#2b2f2d'}"><div class="led-t" style="background:${TEAM_MAIN[e.team] || '#333'};color:${ledTxt(TEAM_MAIN[e.team])}">${plvEsc((e.team ? (match.awayShort || match.away) : (match.homeShort || match.home)) || '')}</div><div class="led-r out"><em>OUT</em>${n2(e.outNumber)}</div><div class="led-r in"><em>IN</em>${n2(e.number)}</div></div>`).join('');
       led.classList.add('show');
     }
   }
@@ -5316,7 +5324,7 @@
   function labPeek(t, snap) { if (!match) return; stop(); if (show && show.phase !== "endOut") show = null; koWhistleT = -1; if (snap) lastDrawT = -99; simT = Math.max(0, Math.min(t, match.duration)); evIndex = 0; while (evIndex < match.events.length && match.events[evIndex].t <= simT) evIndex++; try { draw(); } catch (err) { showErr(err, '確認画面'); } }
   function labPlay() { if (match && !playing) play(); }
   window.__app = { openSub: (h, pg) => openSub(h, pg), get stopAtT() { return stopAtT; }, stopAt: (t, cb) => { if (!match || simT >= t) { if (stopAtT < 0) { try { SND().play('whistle'); } catch (_) {} } stopAtT = -1; stopAtCb = null; stop(); if (cb) cb(); return; } stopAtT = t; stopAtCb = cb; }, setSync: (k) => { syncK = k; }, get theirs() { return mctx && mctx.theirs; }, get mine() { return mctx && mctx.mine; }, applyExt: (list) => { careerChanges = list.slice(); tacChange = null; applyHalf(list); }, get inLocker() { return !!lk; }, presim, labPeek, labPlay, champDemo, applyKits, artSprite, kitSprite, kitCol, lockerTalk, startWith, showScreen, stop, spriteCanvas, SPR: { W: SPR_W, H: SPR_H }, get match() { return match; }, catchUp, get simT() { return simT; }, get realT() { return realT(); }, get inShow() { return !!(show && show.hold); }, koAfter: (t) => koTimeAfter(t), sprite: (info, view, frame, run) => { try { return spriteCanvas(info, 0, view || 'side', frame || 0, !!run, false); } catch (_) { return null; } }, sprW: SPR_W, sprH: SPR_H, runArt: (info, phase) => { try { return artSprite(info, 0, 0, phase, true, false); } catch (_) { return null; } }, skipExt: (k) => { extSkipKey = k; }, gateAt: (t, cb) => { gateT = t; gateCb = cb; }, get gateT() { return gateT; }, get playing() { return playing; }, RATE };
-  window.__demo = { simT: () => simT, showPh: () => (show ? show.phase + (show.phase === "sub" ? "#" + show.rt.toFixed(2) + "k" + show.k + "n" + show.list.length : "") : null), playingNow: () => playing, poses: (list) => {
+  window.__demo = { crowdTest: (t) => { drawCrowd(t, 1.3, false); }, subTest: (l) => startSubShow(l), simT: () => simT, showPh: () => (show ? show.phase + (show.phase === "sub" ? "#" + show.rt.toFixed(2) + "k" + show.k + "n" + show.list.length : "") : null), playingNow: () => playing, poses: (list) => {
     ctx.fillStyle = '#45a31d'; ctx.fillRect(0, 0, CW, CH);
     list.forEach((pz, k) => { sprite(90 + k * 165, 270, 4.2, match.roster[0][9], 0, 1, 0, false, false, false, pz === 'side' ? null : pz, 0, 'side'); ctx.fillStyle = '#fff'; ctx.font = '12px sans-serif'; ctx.fillText(pz, 60 + k * 165, 300); });
   }, sheet: () => {

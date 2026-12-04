@@ -513,6 +513,7 @@ html.short .sb-side{width:300px}html.short .sb-head{margin-bottom:2px}
 .subled.show{opacity:1;transform:none}
 .led-p{background:#0b0d0c;border:3px solid #2b2f2d;border-radius:6px;padding:4px 6px;display:flex;flex-direction:column;gap:3px;box-shadow:0 3px 0 rgba(0,0,0,.4)}
 .led-p.aw{border-color:#5a2a2a}
+.led-t{font:900 11px/1.2 sans-serif;text-align:center;border-radius:3px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
 .led-r{display:flex;align-items:center;gap:5px}
 .led-r em{font:900 10px sans-serif;font-style:normal;color:#0b0d0c;padding:1px 3px;border-radius:2px;writing-mode:horizontal-tb;min-width:26px;text-align:center}
 .led-r.out em{background:#e33a2c}.led-r.in em{background:#2fd24a}
