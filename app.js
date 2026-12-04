@@ -3875,7 +3875,7 @@
         for (let k = 0; k < 6; k++) { const ph = (simT * 1.4 + k * 0.37) % 1, ox = Math.sin(k * 2.1) * px * 2.6; ctx.fillStyle = `rgba(${lc ? '255,220,40' : '150,175,255'},${(1 - ph) * 0.85 * al})`; ctx.fillRect(x + ox - 1.5, top + ph * hgt - 1.5, 3, 3); }
         ctx.restore();
       } else if (f[0] === 'anchor') {   // 白亜の城壁：体を包む白いオーラ（立ちのぼる光の粒）と、足もとの白い輪。凸はオーラが大きく明るい
-        const [, x, y, px0, top, u, lv, vo] = f, A9 = (c) => (vo ? ({ '255,255,255': '255,236,200', '240,246,255': '255,190,110', '235,242,255': '255,160,60' }[c] || c) : c),   /* 版1470：ファンデルサールは橙 */ px = Math.max(2.4, px0), L2v = lv >= 2, al = Math.min(1, (1 - u) * 2.5) * Math.min(1, u * 8 + 0.3), hgt = y - top, cy = y - hgt * 0.5;
+        const [, x, y, px0, top, u, lv, vo] = f, A9 = (c) => (vo ? ({ '255,255,255': '255,236,200', '240,246,255': '255,190,110', '235,242,255': '255,160,60' }[c] || c) : c),   /* 版1470：ファンデルは橙 */ px = Math.max(2.4, px0), L2v = lv >= 2, al = Math.min(1, (1 - u) * 2.5) * Math.min(1, u * 8 + 0.3), hgt = y - top, cy = y - hgt * 0.5;
         ctx.save();
         { const R0 = px * (L2v ? 11 : 9), gr = ctx.createRadialGradient(x, cy, 0, x, cy, R0); gr.addColorStop(0, `rgba(${A9('255,255,255')},${0.9 * al})`); gr.addColorStop(0.5, `rgba(${A9('240,246,255')},${0.55 * al})`); gr.addColorStop(1, `rgba(${A9('235,242,255')},0)`); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(x, cy, R0 * 0.8, R0 * 1.15, 0, 0, 7); ctx.fill(); }
         for (let k = 0; k < (L2v ? 14 : 9); k++) { const ph = (simT * 1.6 + k * 0.29) % 1, ox = Math.sin(k * 2.3) * px * 3.2, yy = y - ph * hgt * 1.6; ctx.fillStyle = `rgba(${A9('255,255,255')},${(1 - ph) * 0.9 * al})`; ctx.fillRect(x + ox - 1.5, yy - 1.5, 3, 3); }   // 立ちのぼる白い光の粒
