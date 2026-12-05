@@ -2459,14 +2459,14 @@
     } catch (_) {} for (const p of [...save.team.players, ...(save.reserve || [])]) { if (p.gsrc && (p.gweak || 0) < 2) gachaWeak(p); if (p.gsrc && p.uniq && D.UNIQ[p.uniq] && D.UNIQ[p.uniq].hair) p.hairColor = D.UNIQ[p.uniq].hair; if (p.gsrc && p.uniq && D.UNIQ[p.uniq] && D.UNIQ[p.uniq].skin != null) p.skin = D.UNIQ[p.uniq].skin; if (p.gsrc && !p.faceKey && !(p.gen > 0) && root.STAR_FACES && p.gsrc in root.STAR_FACES) p.faceKey = p.gsrc; }   /* 版1379：前に来たドリームの選手にも顔の絵 */ }   // 版555：前に来た国内屈指級の髪の色も直す
   /* 版1503：海外スカウト。版1504：アジアとワールドを1つにまとめた。毎月1日に、アジア1チーム＋ワールド1チームの組み合わせに入れかわる（12か月で全チームが1回ずつ）。
      ☆5（1%）＝今月の2チームのスター選手、☆4（4%）＝今月の2チームのふつうの選手、☆3〜☆1（95%）＝国内の選手。値段・天井（200回で☆5確定）は国内のスカウトと同じ。
-     アジアの招待が届いてから引ける。ワールドのチームの選手は、ワールドの招待が届くまでは出ない（その間は、アジアのチームの選手だけ） */
+     版1505：ワールドリーグへの進出が決まってから引ける（アジアの選手も、それまでは出ない） */
   const OV_ORDER = { asia: ['seoul', 'tehran', 'riyadh', 'sydney', 'beijing', 'doha', 'ulsan', 'abudhabi', 'shanghai', 'tashkent', 'bangkok', 'hanoi'],
     dream: ['madrid', 'barcelona', 'manchester', 'milano', 'paris', 'munchen', 'london', 'rio', 'lisboa', 'buenosaires', 'amsterdam', 'istanbul'] };
   const worldKnown = (save) => !!(save && (save.worldSeen || (save.league && save.league.id === 'dream') || (save.history || []).some((h) => h.lgId === 'dream')));
-  const ovOpen = (save) => dreamKnown(save);
+  const ovOpen = (save) => dreamKnown(save) && worldKnown(save);
   function ovBanner(save, date) {
     const d = date || new Date(), m = (d.getFullYear() - GACHA_START[0]) * 12 + d.getMonth() - GACHA_START[1], k = ((m % 12) + 12) % 12, end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
-    const wOpen = worldKnown(save), teams = [{ tid: OV_ORDER.asia[k], lg: 'asia', open: true }, { tid: OV_ORDER.dream[k], lg: 'dream', open: wOpen }].filter((t) => ROSTERS[t.tid]);
+    const teams = [{ tid: OV_ORDER.asia[k], lg: 'asia', open: true }, { tid: OV_ORDER.dream[k], lg: 'dream', open: true }].filter((t) => ROSTERS[t.tid]);
     const stars = [], regs = [];
     for (const t of teams) if (t.open) for (const q of rosterAt(t.tid, 1).players) (starOf(t.tid, q) >= 5 ? stars : regs).push({ tid: t.tid, no: q.no });
     return { id: 'ov', ov: true, name: '海外スカウト', teams, stars, regs, until: `${end.getMonth() + 1}月${end.getDate()}日` };
