@@ -124,6 +124,9 @@
     onMatchDone = done || null;
     pendTok++; pendAt = -1; doneKeys = new Set(); pendQ = [];
     mctx = { mine, theirs, seed, opts: opts || {}, homeShort, awayShort };
+    // 版1477：エンブレムの絵が渡されていない試合でも、両チームのエンブレム（emblems/<id>.png）を出す（旗・得点の表示・カード）。最初の場面から出るよう、先に読み込んでおく
+    if (!mctx.opts.embH || !mctx.opts.embA) { const eo = { ...mctx.opts }; if (!eo.embH) eo.embH = embByName(eo.homeName || (mine && mine.name), homeShort); if (!eo.embA) eo.embA = embByName(eo.awayName || (theirs && theirs.name), awayShort); mctx.opts = eo; }
+    for (const src of [mctx.opts.embH, mctx.opts.embA]) if (src && !embImgs[src]) embImgs[src] = Object.assign(new Image(), { src });
     venue = mctx.opts.venue != null ? Math.max(0, Math.min(4, mctx.opts.venue)) : 4;
     applyKits(mctx.opts.kits);
     careerChanges = []; tacChange = null; tacState = null; soPicked = false; soBench = false; soToss = null; { const mt = document.getElementById('match'); if (mt) mt.classList.remove('so-pick', 'so-run'); const sp = document.getElementById('soPick'); if (sp) sp.hidden = true; const tm = document.getElementById('soTossMsg'); if (tm) tm.hidden = true; } closeLocker();
@@ -2356,18 +2359,25 @@
   // ---------- 演出の描画 ----------
   const JP = '"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
   var TEAM_MAIN = ['#2f6fd6', '#e2453a'], TEAM_DARK = ['#1d4796', '#a12a22'];
-  // 版1474：旗やカードの丸は、クラブのエンブレムの絵があればそれを。無い時は「◎」に見えないよう、丸の中にチーム名の頭文字を入れる
+  // 版1477：旗・得点の表示・カードの印は、そのチームのエンブレムの絵（無い時だけ、チームカラーの盾）
+  function embByName(name, short) {
+    const T = window.DOT_TEAMS || [], art = (window.DOT_ART && window.DOT_ART.emblems) || [], my = window.DOT_MY_TEAM;
+    const ns = [name, short].filter(Boolean).map((v) => String(v).trim());
+    if (!ns.length) return null;
+    let t = T.find((x) => ns.includes(x.name)) || T.find((x) => ns.includes(x.short)) || T.find((x) => ns.some((v) => v.length >= 2 && (x.name.startsWith(v) || v.startsWith(x.short))));
+    if (!t && my && ns.some((v) => v === my.name || v === my.short)) t = my;
+    return t && art.includes(t.id) ? `emblems/${t.id}.png` : null;
+  }
   function emblem(x, y, r, team) {
     const src = typeof mctx !== 'undefined' && mctx && mctx.opts && (team ? mctx.opts.embA : mctx.opts.embH);
     const im = src && (embImgs[src] || (embImgs[src] = Object.assign(new Image(), { src })));
     if (im && im.complete && im.naturalWidth) { ctx.drawImage(im, x - r, y - r, r * 2, r * 2); return; }
-    ctx.fillStyle = TEAM_DARK[team]; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r * 0.8, 0, 7); ctx.fill();
-    ctx.fillStyle = TEAM_MAIN[team]; ctx.beginPath(); ctx.arc(x, y, r * 0.68, 0, 7); ctx.fill();
-    const nm = String((typeof match !== 'undefined' && match && (team ? (match.awayShort || match.away) : (match.homeShort || match.home))) || '').trim();
-    const ch = nm ? Array.from(nm)[0] : '';
-    if (ch) { const fs = Math.round(r * 0.95); ctx.save(); ctx.font = `900 ${fs}px ${JP}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = ledTxt(TEAM_MAIN[team]); ctx.fillText(ch, x, y + 1); ctx.restore(); }
+    // 絵が無い時（読み込み中など）：文字は入れず、チームカラーの盾だけ
+    const sh = () => { ctx.beginPath(); ctx.moveTo(x - r * 0.82, y - r * 0.9); ctx.lineTo(x + r * 0.82, y - r * 0.9); ctx.lineTo(x + r * 0.82, y + r * 0.05); ctx.quadraticCurveTo(x + r * 0.8, y + r * 0.7, x, y + r); ctx.quadraticCurveTo(x - r * 0.8, y + r * 0.7, x - r * 0.82, y + r * 0.05); ctx.closePath(); };
+    ctx.save(); sh(); ctx.fillStyle = TEAM_MAIN[team]; ctx.fill(); ctx.clip(); ctx.fillStyle = TEAM_DARK[team]; ctx.fillRect(x - r * 0.18, y - r, r * 0.36, r * 2); ctx.restore();
+    sh(); ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, r * 0.12); ctx.stroke();
   }
+
   function goalBanner(age) {
     // 「GOAL!!」が横から勢いよく入ってくる
     const u = Math.min(1, age / 0.25), x = CW / 2 + (1 - u) * (1 - u) * CW * 0.8;
