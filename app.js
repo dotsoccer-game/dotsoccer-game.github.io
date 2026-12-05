@@ -4323,14 +4323,14 @@
     drawCardBanner();
     skillChips.forEach(([x, y, k, ov]) => {
       // スキル発動の表示（選手の頭上に小さく）
-      ctx.font = `900 18px ${JP}`; const w = ctx.measureText(k).width + 18;   // 版1362：スキルの吹き出しを少し小さく（24→18）
+      ctx.font = `900 24px ${JP}`; const w = ctx.measureText(k).width + 24;   // 版1510：スキルの吹き出しを元の大きさに戻した（版1362で24→18にしていた）
       // 固有スキル：スキルごとの色（engine の UNIQ の chip：地・ふち・文字）。覚醒（凸）は、ふちが太く光る
       const uq = k.includes('【'), kk = k.includes('・覚醒'), U2 = uq && D.UNIQ ? Object.values(D.UNIQ).find((u) => k.includes('【' + u.name) || (u.alias || []).some((n) => k.includes('【' + n))) : null, BZ_F9 = ['偽9番', 'ワンタッチレイオフ', 'キラーパス', 'アシストキング'], BZ_ST = ['ストライカー', 'ゴールセンス', 'ダイレクトフィニッシュ', 'クラッチショット'], cc = BZ_F9.some((n) => k.includes('【' + n)) ? ['#0a2a9a', '#6a9aff', '#ffffff'] : BZ_ST.some((n) => k.includes('【' + n)) ? ['#0a6a8a', '#9ff0ff', '#ffffff'] : U2 && U2.chip ? U2.chip : ['#c8141e', '#ffd23a', '#ffe45a'];   // 版1389：ベンゼールは、偽9番の技は青・ストライカーの技は水色
       if (kk) { ctx.save(); ctx.shadowColor = cc[1]; ctx.shadowBlur = 14; }
       const oc = !uq && ov ? ov : null;
-      ctx.fillStyle = uq ? cc[0] : oc ? oc[0] : '#ffd400'; rrect(x - w / 2, y - 22, w, 27, 13); ctx.fill(); ctx.strokeStyle = uq ? cc[1] : oc ? oc[1] : '#3a2a00'; ctx.lineWidth = kk ? 3.5 : 2; ctx.stroke();
+      ctx.fillStyle = uq ? cc[0] : oc ? oc[0] : '#ffd400'; rrect(x - w / 2, y - 29, w, 36, 17); ctx.fill(); ctx.strokeStyle = uq ? cc[1] : oc ? oc[1] : '#3a2a00'; ctx.lineWidth = kk ? 3.5 : 2; ctx.stroke();
       if (kk) ctx.restore();
-      ctx.fillStyle = uq ? cc[2] : oc ? oc[2] : '#3a2a00'; ctx.textAlign = 'center'; ctx.fillText(k, x, y - 2);
+      ctx.fillStyle = uq ? cc[2] : oc ? oc[2] : '#3a2a00'; ctx.textAlign = 'center'; ctx.fillText(k, x, y - 3);
     });
     if (hiBall) { ballOwned = hiBall[3]; ballDraw(hiBall[0], hiBall[1], hiBall[2], hiBall[4]); }
     { // 版864：GKがボールに触った瞬間（はじく・パンチング・指先・足・体）：ボールの所に白い衝撃の光を出す（手に当たったと見て分かるように）
