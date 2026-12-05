@@ -305,12 +305,13 @@
     doublenine: { alias: ['偽9番', 'ストライカー', 'ワンタッチレイオフ', 'ゴールセンス', 'キラーパス', 'ダイレクトフィニッシュ', 'アシストキング', 'クラッチショット'], sw: 'いつも（パッシブ）。点差と時間で2つのモードが切り替わる', se: '偽9番：中盤まで下りてCBを2人引きつけ、走り込む味方へ出す（ゴール前では自分でも打つ）。ストライカー：マークを外してフリーで受け、チームが集め、自分で決める', st: '1凸：ワンタッチレイオフ／ゴールセンス　2凸：キラーパス／ダイレクトフィニッシュ　3凸：アシストキング／クラッチショット', name: 'ダブルナイン', chip: ['#1a1a1a', '#f0f0f0', '#d4a017'], who: 'ベンゼール', face: null, hair: '#1e1a1a', type: 'ワールドクラス9番', dream: 1, when: 'いつも（切り替わった時に帯とオーラの色が変わる：偽9番＝青／ストライカー＝水色）', what: 'ベンゼマ型。モードが切り替わる。2点以上リード：偽9番。負けている時・75分からの同点：ストライカー。同点か1点リードの間は、8分ごとに偽9番とストライカーが入れ替わる。偽9番：中盤まで下りて受け、CBを2人引きつけて、空いた所へ走り込む味方へ出す（ゴール前では自分でも打つ）。ストライカー：最前線でマークを外してフリーで受け、チームがこの選手に集める。ゴール前で受けたら自分で打つ。1凸：偽9番「ワンタッチレイオフ」縦パスをワンタッチで走り込む味方へ落とす（続けて何度でも）／ストライカー「ゴールセンス」こぼれ球やクロスに誰より先に触る。2凸：偽9番「キラーパス」下りた位置から、DFラインの裏へ走る味方へ決定的なスルーパス／ストライカー「ダイレクトフィニッシュ」クロスや折り返しを止めずに枠の隅へ。3凸：偽9番「アシストキング」この選手のパスを受けた味方は、シュートが正確でGKも止めにくい／ストライカー「クラッチショット」ゴール前（約20m以内）の速く強いシュートで、決定力が大きく上がる', dur: 1, cd: 0, ch: 1 },
   };
   // 版1377：固有スキルと中身が同じ通常スキル（固有スキルの中に、その技が入っている）。この固有スキルを持つ選手は、これらを覚えない（枠を無駄にしない）。試合では、固有スキルがその技も兼ねる
+  /* 版1500：本当に中身が同じスキルだけ（ふだんのプレーでも使う場面があるスキルは、覚えてよい）。外した：ゼログラビティのカーブ、針の穴通しのスルーパス、白夜のロングフィード、渦潮の裏への抜け出し、紫電の高速ドリブル、ロイヤルのスルーパス、ティキタカのワンタッチパス、キャプテンの空中戦、エンジンのプレスの鬼 */
   const UNIQ_NG = {
     storm: ['overlap', 'powerMid', 'fk'], angel: ['cutIn'], perfect: ['intercept'], pinpoint: ['pinpointCross', 'ckMaster'], rocket: ['aerial', 'knuckle', 'bicycle', 'volley'],
-    acro: ['bicycle', 'volley', 'postPlay', 'heelPass'], hunter: ['looseBall', 'behindRun'], lastmin: ['slide', 'aerial'], royal: ['roulette', 'throughPass', 'powerMid'],
-    zerog: ['curve', 'fk'], trivela: ['powerMid'], tikitaka: ['oneTouchPass'], croqueta: ['doubleTouch'],  captain: ['captaincy', 'powerMid', 'aerial'], engine: ['pressMonster', 'looseBall', 'powerMid'],
-    tsukikage: ['behindRun'], harinoana: ['throughPass'], byakuya: ['longFeed'], kagenui: ['manMark'], miyabi: ['cover'], tetsurou: ['intercept'], sutemi: ['rushOut'],
-    uzushio: ['behindRun'], shiden: ['speedDribble'], aonoouza: ['postPlay'], matsuri: ['fighting', 'aerial'], ikari: ['superReflex'],
+    acro: ['bicycle', 'volley', 'postPlay', 'heelPass'], hunter: ['looseBall', 'behindRun'], lastmin: ['slide', 'aerial'], royal: ['roulette', 'powerMid'],
+    zerog: ['fk'], trivela: ['powerMid'], croqueta: ['doubleTouch'],  captain: ['captaincy', 'powerMid'], engine: ['looseBall', 'powerMid'],
+    tsukikage: ['behindRun'], kagenui: ['manMark'], miyabi: ['cover'], tetsurou: ['intercept'], sutemi: ['rushOut'],
+    aonoouza: ['postPlay'], matsuri: ['fighting', 'aerial'], ikari: ['superReflex'],
   };
   // 最初の持ち主（rosters.js の国内屈指）→ 固有スキル
   const UNIQ_BY_TOP = Object.fromEntries(Object.entries(UNIQ).map(([k, u]) => [u.type, k]));
@@ -541,7 +542,7 @@
         touchCd: 0, tackleCd: 0, stun: 0, run: 0, runCd: R.range(2, 6), mark: -1,
         gk: i === 0, notGK: i === 0 && p.position !== 'GK', sk: new Set((p.skills || []).concat(i === 0 && globalThis.__labLP ? ['lowPunt'] : []).concat(i > 0 && globalThis.__labBic ? ['bicycle'] : []).concat(i > 0 && globalThis.__labCi && (p.position === 'FW' || p.position === 'MF') ? ['cutIn', 'controlShot'] : []).map((k) => (k === 'feint' ? 'bodyFeint' : k === 'dribbleShot' ? 'driveShot' : k))),   // 旧ドリブルシュートはドライブシュートに
       };
-      if (q.uniq && UNIQ_NG[q.uniq]) for (const k of UNIQ_NG[q.uniq]) q.sk.add(k);
+      { const u0 = q.uniq && UNIQ[q.uniq], ng0 = q.uniq && (UNIQ_NG[q.uniq] || (u0 && (UNIQ_NG[u0.like] || UNIQ_NG[u0.base]))); if (ng0) for (const k of ng0) q.sk.add(k); }   // 固有スキルと中身が同じ通常スキルは、固有スキルの持ち主は覚えなくても持っている（版1500：ドリーム・アジアの選手は元の固有スキルの分）
       if (q.uniq === 'zerog') q.sk.delete('fk');   // 版1413：ルナはFKマイスターを使わない（直接FKはシャープカーブ）
       if (q.uniq === 'rocket') { q.sk.delete('volley'); q.sk.delete('bicycle'); }   // 版1420：クリスティオはふつうのボレー・バイシクルを持たない（アクロバティックボレーだけ）
       if (q.uniq === 'zerog') q.sk.delete('fk');   // 版1413：ルナはFKマイスターを持たない（直接FKはシャープカーブ。覚えられないだけでなく、持っていても使わない）
