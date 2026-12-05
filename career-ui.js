@@ -46,7 +46,7 @@
     ['btn_players', 'btn_status', 'btn_change', 'off_kit', 'off_emblem', 'off_name', 'off_retire', 'off_setting', 'off_biz', 'off_team', 'ui_back', 'ui_change', 'ui_next', 'pc_number', 'pc_pos', 'pc_name', 'coin', 'dash', 'defense', 'dribble', 'jump', 'kick', 'mental', 'pass', 'physical', 'speed', 'stamina', 'technique', 'top_mark', 'vision'].forEach((k) => pre(`icons/${k}.png`));
     ['d1', 'd2', 'd3', 'reg1', 'reg2', 'regE1', 'regE2', 'regW1', 'regW2'].forEach((k) => pre(`icons/lg/${k}.png?v=768`));
     ['coach', 'secretary'].forEach((k) => pre(`staff/${k}.png`));
-    ['reg2', 'reg1', 'd3', 'd2', 'd1', 'cup'].forEach((k) => pre(`img/trophy/${k}.png`));
+    ['reg2', 'reg1', 'd3', 'd2', 'd1', 'cup'].forEach((k) => pre(`img/trophy/${k}.png`)); ['asia', 'dream'].forEach((k) => pre(`img/trophy/${k}.png?v=1495`));
     // 自分のチームの顔は、顔の元絵が読めたら少しずつ作っておく
     const t0 = Date.now();
     const mk = () => {
@@ -1353,7 +1353,7 @@
   // 版544：エンブレム・リーグのマーク・お店やスカウトの絵を、起動した時に先に読みこんでおく（チームの画面を開いた時に遅れて出ないように）
   const preImgs = [];
   function preloadArt() {
-    const urls = ART.emblems.map((id) => `emblems/${id}.png`).concat(ART.leagues.map((k) => `icons/lg/${k}.png?v=768`), ['img/gacha/stage.jpg', 'img/gacha/ring.png', 'img/gacha/ball_white.png', 'img/gacha/ball_silver.png', 'img/gacha/ball_gold.png', 'img/gacha/ball_black.png', 'img/gacha_bg.jpg', 'img/shop_rec.jpg', 'img/shop_cards.jpg', 'img/shop_prem.jpg', 'icons/btn_ok.png', 'icons/btn_no.png', 'icons/btn_blue.png', 'icons/btn_white.png']);
+    const urls = ART.emblems.map((id) => `emblems/${id}.png`).concat(ART.leagues.map((k) => `icons/lg/${k}.png?v=${k === 'cup' ? 1168 : (k === 'dream' || k === 'asia') ? 1495 : 768}`), ['img/gacha/stage.jpg', 'img/gacha/ring.png', 'img/gacha/ball_white.png', 'img/gacha/ball_silver.png', 'img/gacha/ball_gold.png', 'img/gacha/ball_black.png', 'img/gacha_bg.jpg', 'img/shop_rec.jpg', 'img/shop_cards.jpg', 'img/shop_prem.jpg', 'icons/btn_ok.png', 'icons/btn_no.png', 'icons/btn_blue.png', 'icons/btn_white.png']);
     // 版701：アイコン・特訓カード・お店などの絵も全部、起動した時に先に読みこむ（あとから遅れて出ないように）。アイコンとカードを先に
     { const seen = new Set(urls); const pre = (window.DOT_PRELOAD || []).filter((u) => !seen.has(u)); urls.unshift(...pre); }
     let i = 0; const next = () => { const batch = urls.slice(i, i + 12); i += 12; if (!batch.length) return; Promise.all(batch.map((u) => new Promise((ok) => { const im = new Image(); im.decoding = 'async'; im.onload = im.onerror = () => { try { im.decode && im.decode().catch(() => {}); } catch (_) {} ok(); }; im.src = u; preImgs.push(im); }))).then(() => setTimeout(next, 0)); };
@@ -1375,7 +1375,7 @@
   // 利き足のマーク（本家のように、利き足のほうが光る）
   const footSVG = (foot) => { const sole = (x, on, mir) => `<g transform="translate(${x},0)${mir ? ' scale(-1,1) translate(-14,0)' : ''}"><path d="M7 1c3 0 5 3 5 7 0 3-1 5-1 8 0 3 1 5-1 7-2 1-5 1-6-1-1-2 0-4 0-6 0-3-2-5-2-8C2 4 4 1 7 1z" fill="${on ? '#c8f03a' : '#222'}" stroke="#111" stroke-width="1"/>${on ? `<text x="7" y="12" font-size="8" font-weight="900" text-anchor="middle" fill="#2a4a00">${mir ? 'R' : 'L'}</text>` : ''}</g>`; return `<svg class="footsvg" viewBox="0 0 32 25">${sole(1, foot === 'L', false)}${sole(17, foot === 'R', true)}</svg>`; };
   const lgKey = (id) => id;   // 地域リーグは東西で別のマーク
-  const lgBadge = (id) => { const k = lgKey(id); if (ART.leagues.includes(k)) return `<img class="lgi" src="icons/lg/${k}.png?v=${k === 'cup' ? 1168 : 768}" alt="">`; const b = LG_BADGE[id] || ['?', 'b-r2']; return `<i class="lgb ${b[1]}">${b[0]}</i>`; };
+  const lgBadge = (id) => { const k = lgKey(id); if (ART.leagues.includes(k)) return `<img class="lgi" src="icons/lg/${k}.png?v=${k === 'cup' ? 1168 : (k === 'dream' || k === 'asia') ? 1495 : 768}" alt="">`; const b = LG_BADGE[id] || ['?', 'b-r2']; return `<i class="lgb ${b[1]}">${b[0]}</i>`; };
   // ================= 選手データ（カルチョビットAの一覧表のように、詰めて見やすく） =================
   function renderData() {
     const head = D.PARAMS.map((q) => `<th title="${q.name}" class="th-ico">${ico(q.k)}</th>`).join('');
@@ -4473,7 +4473,7 @@
     return (clubBg = cv.toDataURL());
   }
   // 版588：トロフィーの絵（監督の絵）。リーグごとに違う。カップは今は金（D1）と同じ
-  const trophyImg = (kind, lgId) => { if (kind === 'cup') return 'img/trophy/cup.png'; const id = lgId || save.league.id; return `img/trophy/${/^reg.2/.test(id) ? 'reg2' : /^reg.1/.test(id) ? 'reg1' : (id === 'dream' || id === 'asia') ? 'd1' : id}.png`; };
+  const trophyImg = (kind, lgId) => { if (kind === 'cup') return 'img/trophy/cup.png'; const id = lgId || save.league.id; return `img/trophy/${/^reg.2/.test(id) ? 'reg2' : /^reg.1/.test(id) ? 'reg1' : id}.png${(id === 'dream' || id === 'asia') ? '?v=1495' : ''}`; };
   // ================= 版580：優勝 =================
   // 試合の最後に出す演出のための情報（app.js の優勝演出が使う）
   function champView(fx, sc) {
