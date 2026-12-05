@@ -299,7 +299,7 @@
       if ((globalThis.__Khjb ?? 0) && a.a === 'head' && simT - a.t < 1.3 && shotsList.some((sh) => sh.i === i && Math.abs(sh.t - a.t) < 0.35) && !L2.some((b2) => (b2.a === 'skill' || b2.a === 'uniq') && Math.abs(b2.t - a.t) < 0.4)) return 'ヘディングシュート';   // 版1305：頭で打ったシュートは、吹き出しで分かるように
       if (a.a === 'skill' || a.a === 'uniq') {
         // 固有スキルは【】で囲む（ほかの技と同時なら「【紅蓮の牙】＋強烈ミドル」）
-        const nm = (x) => (x.a === 'uniq' ? (x.nm ? `【${x.nm}】` : `【${(D.UNIQ && D.UNIQ[x.k] && D.UNIQ[x.k].name) || x.k}${x.lv >= 2 ? '・覚醒' : ''}】`) : x.k === 'sharpCurve' ? '【シャープカーブ】' : SKILL_NAME[x.k] || x.k);   /* 版1332：シャープカーブは、ゼログラビティと同じ色 */   // 凸で強化した固有スキルは「・覚醒」
+        const nm = (x) => (x.a === 'uniq' ? ((x.nmShow || x.nm) ? `【${x.nmShow || x.nm}】` : `【${(D.UNIQ && D.UNIQ[x.k] && D.UNIQ[x.k].name) || x.k}${x.lv >= 2 ? '・覚醒' : ''}】`) : x.k === 'sharpCurve' ? '【シャープカーブ】' : SKILL_NAME[x.k] || x.k);   /* 版1332：シャープカーブは、ゼログラビティと同じ色 */   // 凸で強化した固有スキルは「・覚醒」
         { const u9 = a.a === 'uniq' ? a : L2.find((b2) => b2.a === 'uniq' && Math.abs(b2.t - a.t) < 0.05 && b2.t <= simT); return nm(u9 || a); }   // 版1363：吹き出しは1つ。続けて技が出たら、新しい方に切り替える（同時なら固有スキルを優先）
         const names = [nm(a)];
         for (let j = k - 1; j >= 0 && a.t - L2[j].t < (a.a === 'uniq' || L2[j].a === 'uniq' ? 0.8 : 0.05); j--) if ((L2[j].a === 'skill' || L2[j].a === 'uniq') && L2[j].nm !== 'ロイヤルタッチ' && !names.includes(nm(L2[j]))) names.unshift(nm(L2[j]));
@@ -1882,7 +1882,34 @@
       ctx.beginPath(); ctx.ellipse(cx + sx * r * 0.92, cy + sy * r * 0.92, rr * sq, rr, Math.atan2(sy, sx) + Math.PI / 2, 0, Math.PI * 2); ctx.fill(); }
     ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(cx - r * 0.35, cy - r * 0.38, r * 0.28, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
-  function ballDraw(b, spinCode, bs, held) {
+  // 版1489：アジアの☆5の演出は、土台にしたワールドの☆5の絵のまま、色だけその選手の色に塗りかえる（色相を置きかえ。白・黒・灰色はそのまま）
+  const TINT_C = new Map();
+  function tintOf(k) { const u = k && D.UNIQ && D.UNIQ[k]; return u && u.fx ? u.fx : null; }
+  function tintColor(t, v) {
+    if (typeof v !== 'string') return v; const key = t[0] + '|' + t[1] + '|' + v; const hit = TINT_C.get(key); if (hit) return hit;
+    let r, g, b, a = 1, m;
+    if ((m = /^#([0-9a-f]{3})$/i.exec(v))) { r = parseInt(m[1][0] + m[1][0], 16); g = parseInt(m[1][1] + m[1][1], 16); b = parseInt(m[1][2] + m[1][2], 16); }
+    else if ((m = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(v))) { r = parseInt(m[1].slice(0, 2), 16); g = parseInt(m[1].slice(2, 4), 16); b = parseInt(m[1].slice(4, 6), 16); if (m[2]) a = parseInt(m[2], 16) / 255; }
+    else if ((m = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(v))) { r = +m[1]; g = +m[2]; b = +m[3]; if (m[4] != null) a = +m[4]; }
+    else { TINT_C.set(key, v); return v; }
+    const R = r / 255, G = g / 255, B = b / 255, mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = (mx + mn) / 2, d = mx - mn, sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    let out = v;
+    if (sat >= 0.18 && l > 0.06 && l < 0.97) { const s2 = Math.min(1, Math.max(0.12, sat * t[1] + (t[1] < 0.5 ? 0 : 0.1))); out = `hsla(${t[0]},${(s2 * 100).toFixed(0)}%,${(l * 100).toFixed(0)}%,${a})`; }
+    if (TINT_C.size > 4000) TINT_C.clear(); TINT_C.set(key, out); return out;
+  }
+  function withTint(t, fn) {
+    if (!t) return fn();
+    const P2 = CanvasRenderingContext2D.prototype, dF = Object.getOwnPropertyDescriptor(P2, 'fillStyle'), dS = Object.getOwnPropertyDescriptor(P2, 'strokeStyle'), dH = Object.getOwnPropertyDescriptor(P2, 'shadowColor');
+    const wrapG = (f) => function (...args) { const gr = f.apply(ctx, args), add = gr.addColorStop.bind(gr); gr.addColorStop = (o, c) => add(o, tintColor(t, c)); return gr; };
+    Object.defineProperty(ctx, 'fillStyle', { configurable: true, get() { return dF.get.call(ctx); }, set(v) { dF.set.call(ctx, tintColor(t, v)); } });
+    Object.defineProperty(ctx, 'strokeStyle', { configurable: true, get() { return dS.get.call(ctx); }, set(v) { dS.set.call(ctx, tintColor(t, v)); } });
+    Object.defineProperty(ctx, 'shadowColor', { configurable: true, get() { return dH.get.call(ctx); }, set(v) { dH.set.call(ctx, tintColor(t, v)); } });
+    ctx.createLinearGradient = wrapG(P2.createLinearGradient); ctx.createRadialGradient = wrapG(P2.createRadialGradient);
+    try { return fn(); } finally { delete ctx.fillStyle; delete ctx.strokeStyle; delete ctx.shadowColor; delete ctx.createLinearGradient; delete ctx.createRadialGradient; }
+  }
+  const tintEach = (arr, fn) => arr.forEach((f, k) => withTint(f && f.tint, () => fn(f, k)));
+  function ballDraw(b, spinCode, bs, held) { const sh9 = ballOwned ? null : curShot(), in9 = sh9 && rinfo(Math.floor(sh9.i / 11), sh9.i % 11, sh9.t); return withTint(in9 && tintOf(in9.uqShow), () => ballDraw0(b, spinCode, bs, held)); }
+  function ballDraw0(b, spinCode, bs, held) {
     if (match && match.shootout && simT > match.regEnd && b.x > 114.2) return;   // 版1039：PK戦で観客席に飛び込んだ球は、見えなくなる
     let speed = 0;
     if (lastBall) {
@@ -3119,7 +3146,10 @@
       if (rival) tagged.add(rival.i);
     }
     let hiBall = null; let sjLine = null; const defFx = [], tactFx = [], tags = [], skillChips = [], flashes = [], chargeFx = [], dusts = [], speedFx = [], scisFx = [], dtFx = [], moonFx = [];
+    const TG = [defFx, tactFx, flashes, chargeFx, speedFx, scisFx, dtFx, moonFx]; let tgT = null, tgM = TG.map((x) => x.length);   // 版1489：アジアの☆5の演出に、その選手の色の印
+    const tagFx = () => { if (tgT) TG.forEach((x, k) => { for (let j = tgM[k]; j < x.length; j++) if (x[j] && typeof x[j] === 'object') x[j].tint = tgT; }); tgT = null; tgM = TG.map((x) => x.length); };
     for (const it of items) {
+      tagFx();
       if (it.ball) {
         let bb = st.ball;
         if (st.owner >= 0 && st.owner < 22) {
@@ -3143,7 +3173,7 @@
       const q = proj(p.x, p.y);
       if (q.f < 4 || q.x < -60 || q.x > CW + 60 || q.y < -40 || q.y > CH + 120) continue;
       const team = i < 11 ? 0 : 1;
-      const info = rinfo(team, i % 11);
+      const info = rinfo(team, i % 11); tgT = info && tintOf(info.uqShow);
       const sx = proj(p.x + p.vx * 4, p.y).x - q.x;
       // 攻める向き：後半はコートが入れ替わる
       const attackX = (team === 0) === (st.side > 0) ? 105 : 0;
@@ -3597,7 +3627,7 @@
           if (!gT && a.a === 'taiko' && simT - a.t < 0.75) { gT = true; defFx.push(['drum', q.x, q.y, px5, (simT - a.t) / 0.75, a.lv || 1, a.lc ? 1 : 0]); }   // 祭り太鼓の壁：ドン！
           if (!gW && a.a === 'uniq' && a.k === 'ikari' && simT - a.t < 2.0) { gW = true; defFx.push(['anchor', q.x, q.y, px5, r.top, (simT - a.t) / 2.0, a.lv || 1, info && info.uniq === 'vds' ? 1 : 0]); }   // 白亜の城壁：白いオーラ
           if (!gK && a.a === 'uniq' && a.k === 'sakurajima' && simT - a.t < 1.0) { gK = true; defFx.push(['wave', q.x, q.y, px5, (simT - a.t) / 1.0]); }
-          if (a.a === 'sjline' && simT - a.t < a.d && (!sjLine || sjLine.t < a.t)) sjLine = { t: a.t, u: (simT - a.t) / a.d, team: a.dt, lv: a.lv || 1, pf: a.pf || 0 };
+          if (a.a === 'sjline' && simT - a.t < a.d && (!sjLine || sjLine.t < a.t)) sjLine = { t: a.t, u: (simT - a.t) / a.d, team: a.dt, lv: a.lv || 1, pf: a.pf || 0, tint: tgT };
         } }
       // 影縫い：続いている間（最長75秒）ずっと、ひがしと狙った相手の影を糸でつなぐ（離れていても、25m以内なら糸が伸びる）
       { const L7 = actsOf[i]; if (L7) for (let k = L7.length - 1; k >= 0; k--) { const a = L7[k]; if (a.t > simT) continue; if (simT - a.t > 130) break;
@@ -3732,7 +3762,8 @@
     drawContacts(st);
     // 高速ドリブル：体の後ろに流れる風の線（スピード感）
     // 桜島の号令：DFライン（2番目に後ろの守備者の位置）に、ミント色の光の壁が横一線に現れて、DFと一緒にせり上がる
-    if (sjLine) { const tm5 = sjLine.team, base5 = tm5 * 11, gkx5 = st.players[base5].x, toR5 = gkx5 > 52.5, xs5 = [];
+    tagFx();
+    if (sjLine) withTint(sjLine.tint, () => { const tm5 = sjLine.team, base5 = tm5 * 11, gkx5 = st.players[base5].x, toR5 = gkx5 > 52.5, xs5 = [];
       for (let k5 = 0; k5 < 11; k5++) { const pp = st.players[base5 + k5]; if (pp) xs5.push(pp.x); }
       xs5.sort((a, b) => (toR5 ? b - a : a - b)); const lx5 = xs5[1], al5 = Math.min(1, (1 - sjLine.u) * 2.2) * Math.min(1, sjLine.u * 6 + 0.2);
       const a5 = proj(lx5, 0), b5 = proj(lx5, 68);
@@ -3745,8 +3776,8 @@
       // 押し上げるDFの足もとに、ミントのスピード線
       for (let k5 = 1; k5 < 11; k5++) { const pp = st.players[base5 + k5]; if (!pp || (pp.sp || 0) < 2.5) continue; const qq = proj(pp.x, pp.y), dir5 = toR5 ? 1 : -1;
         for (let j5 = 0; j5 < 3; j5++) { const o5 = proj(pp.x + dir5 * (0.8 + j5 * 0.7), pp.y + (j5 - 1) * 0.35); ctx.strokeStyle = `rgba(${sjLine.pf ? '154,208,255' : '124,255,196'},${0.75 * al5 * (1 - j5 * 0.25)})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(o5.x, o5.y - 4); ctx.lineTo(o5.x + (o5.x - qq.x) * 0.6, o5.y - 4 + (o5.y - qq.y) * 0.6); ctx.stroke(); } }
-      ctx.restore(); }
-    defFx.forEach((f) => {
+      ctx.restore(); });
+    tintEach(defFx, (f) => {
       if (f[0] === 'trail') {   // 捨て身の守護神：深紅の残像と風
         const [, x, y, px0, dx, dy, top, cr, cg, cb, lv] = f, px = Math.max(2.4, px0), hgt = y - top;
         if (lv >= 2) { const gr = ctx.createRadialGradient(x, y - hgt * 0.5, 0, x, y - hgt * 0.5, px * 7); gr.addColorStop(0, `rgba(${cr},${cg},${cb},0.4)`); gr.addColorStop(1, `rgba(${cr},${cg},${cb},0)`); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y - hgt * 0.5, px * 7, 0, 7); ctx.fill(); }   // 凸：体を包む深紅の光（残像は5つ）
@@ -3903,7 +3934,7 @@
         for (let k = 0; k < 3; k++) { const uu = (u + k * 0.22) % 1; ctx.strokeStyle = `rgba(124,255,196,${(1 - uu) * 0.9})`; ctx.lineWidth = Math.max(2.5, px * 0.9); ctx.beginPath(); ctx.ellipse(x, y, px * (3 + uu * 16), px * (1.2 + uu * 6), 0, 0, 7); ctx.stroke(); }
       }
     });
-    tactFx.forEach((f) => {
+    tintEach(tactFx, (f) => {
       if (f[0] === 'run') {   // 走り出すコース：金色の光の点線と、行き先の矢じり（はっきり見える太さ）
         const [, x, y, tx, ty, u, px0] = f, px = Math.max(2.6, px0), al = Math.min(1, (1 - u) * 1.8);
         ctx.save(); ctx.lineCap = 'round';
@@ -4237,7 +4268,7 @@
         ctx.restore();
       }
     });
-    moonFx.forEach(([x, y, px, dx, dy, lv, top, gd]) => {   /* 版1421：シェフチェン（ブレイクアウェイ）は金色 */   // 月影の抜け出し：青白い光の風の線と、体のうしろに淡い残像（覚醒は少し長く明るい）
+    tintEach(moonFx, ([x, y, px, dx, dy, lv, top, gd]) => {   /* 版1421：シェフチェン（ブレイクアウェイ）は金色 */   // 月影の抜け出し：青白い光の風の線と、体のうしろに淡い残像（覚醒は少し長く明るい）
       const hgt = y - top, kk = lv >= 2;
       for (let g = 3; g >= 1; g--) { ctx.fillStyle = gd ? `rgba(255,214,110,${(kk ? 0.42 : 0.32) * (4 - g) / 3})` : `rgba(175,200,255,${(kk ? 0.42 : 0.32) * (4 - g) / 3})`; ctx.beginPath(); ctx.ellipse(x - dx * px * g * 4.5, y - hgt * 0.45 - dy * px * g * 2.2, px * 4.6, hgt * 0.5, 0, 0, 7); ctx.fill(); }
       for (let k = 0; k < (kk ? 8 : 6); k++) {
@@ -4248,7 +4279,7 @@
       }
       if (kk) for (let k = 0; k < 3; k++) { const ph = simT * 24 + k * 2.3; ctx.fillStyle = gd ? '#fff1c8' : '#eef3ff'; ctx.fillRect(x - dx * px * (4 + k * 3) + Math.sin(ph) * px * 2, y - hgt * (0.3 + 0.2 * k) + Math.cos(ph) * px, Math.max(2, px * 0.5), Math.max(2, px * 0.5)); }   // 覚醒：月の光の粒
     });
-    speedFx.forEach(([x, y, px, dx, dy]) => {
+    tintEach(speedFx, ([x, y, px, dx, dy]) => {
       const vy = Math.abs(dy) > 0.6 ? Math.abs(dy) : 0;   // 手前・奥へ走る時は、体の左右に風の線を流す（体に隠れないように）
       for (let k = 0; k < 5; k++) {
         const off = ((simT * 9 + k * 0.37) % 1), len = px * (7 + (k % 3) * 3), h = -px * (3 + k * 2.2) * (1 - vy * 0.6), sd = vy * (k % 2 ? 1 : -1) * px * (5 + k * 1.2);
@@ -4258,7 +4289,7 @@
       }
     });
     // シザース：足がボールの上を回って通る道を白い弧で（ボールの手前→真上→向こう側）
-    scisFx.forEach(([x, y, sc, lr, ph]) => {   // 弧の中心＝ボール。lr＝足が画面の左→右へ通るなら1、右→左なら−1（横・手前・奥どの向きでも）
+    tintEach(scisFx, ([x, y, sc, lr, ph]) => {   // 弧の中心＝ボール。lr＝足が画面の左→右へ通るなら1、右→左なら−1（横・手前・奥どの向きでも）
       const d = 2.6 * sc * 24 / 30, cx = x, cy = y - 2 * d, R = 6 * d, span = Math.PI * 0.96 * Math.min(1, ph * 1.2);
       ctx.save(); ctx.lineCap = 'round';
       for (let k = 0; k < 3; k++) { ctx.strokeStyle = `rgba(255,255,255,${0.85 - k * 0.25})`; ctx.lineWidth = Math.max(1.5, d * (1.1 - k * 0.3)); ctx.beginPath();
@@ -4267,7 +4298,7 @@
       ctx.restore();
     });
     // ダブルタッチ：ボールが横へ滑った跡に、ボールの残像と白い線
-    dtFx.forEach(([x, y, lx, ly, fx2, fy2, u, sc]) => {
+    tintEach(dtFx, ([x, y, lx, ly, fx2, fy2, u, sc]) => {
       const px = 2.6 * sc * 24 / 30, at = (lat, fw) => { const g = proj(x + lx * lat + fx2 * fw, y + ly * lat + fy2 * fw); return [g.x, g.y - px * 1.6]; };
       const c1 = (v) => Math.max(0, Math.min(1, v)), lat = (uu) => uu < 0.12 ? -0.22 : uu < 0.28 ? -0.22 + 0.55 * c1((uu - 0.12) / 0.12) : 0.33 + 0.3 * c1((uu - 0.28) / 0.13), fw = (uu) => uu < 0.28 ? 0.32 : 0.32 + 0.25 * c1((uu - 0.28) / 0.13);
       ctx.save();
