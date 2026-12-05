@@ -452,6 +452,7 @@
     if (lu) {   // 並びはそのまま（フォーメーションの名前はマスの人数から）
       t.cells = [null, ...lu.cells.slice(1, 11).map((c) => ({ r: clamp(c.r | 0, 0, GRID_R - 1), c: clamp(c.c | 0, 0, GRID_C - 1) }))];
       t.formation = formationLabel(t.cells); t.style = st.name; t.coach = ro.coach;
+      { const sp = (root.DOT_SETPIECE || {})[tm.id]; if (sp) { t.roles = t.roles || {}; for (const k of ['ck', 'fk', 'pk']) { const i = sp[k] ? ps.slice(0, 11).findIndex((q) => q.name === sp[k]) : -1; if (i >= 0) t.roles[k] = i; } } }   // 版1502：セットプレーのキッカー（lineups.js の DOT_SETPIECE）
       return t;
     }
     t.players = fitLines(ps.slice(0, 11), ro.formation).concat(ps.slice(11));
