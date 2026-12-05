@@ -1359,7 +1359,9 @@
     let i = 0; const next = () => { const batch = urls.slice(i, i + 12); i += 12; if (!batch.length) return; Promise.all(batch.map((u) => new Promise((ok) => { const im = new Image(); im.decoding = 'async'; im.onload = im.onerror = () => { try { im.decode && im.decode().catch(() => {}); } catch (_) {} ok(); }; im.src = u; preImgs.push(im); }))).then(() => setTimeout(next, 0)); };
     next();
     // 選手の顔の絵（スター・モブ）も、少しあとから少しずつ読みこむ
-    setTimeout(() => { const keys = Object.keys(window.STAR_FACES || {}); let j = 0; const step = () => { for (let k = 0; k < 6 && j < keys.length; k++, j++) { try { starFace(keys[j], '#ffffff', false); } catch (_) {} } if (j < keys.length) setTimeout(step, 120); }; step(); }, 2500);
+    /* 版1512：前は296人分の顔を、読みこむだけでなくシャツの塗り替えまで先にやっていた（1人ずつ画素を全部読む重い処理）。試合中も裏で続いて、スマホで画面がカクついていた。
+       今は画像のファイルを読みこむだけ。塗り替えは、その顔が初めて要る時に1回だけ（そのあとは覚えておく） */
+    setTimeout(() => { const keys = Object.keys(window.STAR_FACES || {}); let j = 0; const step = () => { for (let k = 0; k < 8 && j < keys.length; k++, j++) { const key = keys[j]; if (!starImgs[key]) { const L = starImgs[key] = { img: new Image(), n: 0 }; L.img.decoding = 'async'; L.img.onload = L.img.onerror = () => { L.n = 1; if (L.want) { try { starFill(); faceFill(); } catch (_) {} } }; L.img.src = `faces/star/${key}.png`; } } if (j < keys.length) setTimeout(step, 200); }; step(); }, 2500);
   }
   setTimeout(preloadArt, 0);
   function embImg(id) { if (!ART.emblems.includes(id)) return null; if (!artImgs[id]) { const im = new Image(); im.src = `emblems/${id}.png`; artImgs[id] = im; } return artImgs[id]; }
@@ -4021,7 +4023,7 @@
     const ck = key + '|' + shirt + '|' + K.sub + '|' + K.pat + '|' + (gk ? gkShirt : 0) + '|' + (fit || 1); if (starURLs.has(ck)) return starURLs.get(ck);
     let L = starImgs[key];
     if (!L) { L = starImgs[key] = { img: new Image(), n: 0 }; L.img.onload = L.img.onerror = () => { L.n = 1; starFill(); try { faceFill(); } catch (_) {} }; L.img.src = `faces/star/${key}.png`; }
-    if (!L.n) return null;
+    if (!L.n) { L.want = 1; return null; }
     let url = `faces/star/${key}.png`;
     try {
       const W = L.img.naturalWidth, H = L.img.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
