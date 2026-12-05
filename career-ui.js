@@ -3554,7 +3554,7 @@
     runMatch('試合の日！', `${esc(fx.comp)}　${esc(fx.label)}（${fx.home ? 'ホーム' : 'アウェイ'}）`, fx.opp, (score, ev, played) => officialDone(fx, score, ev, played), { comp: fx.comp, label: fx.label, home: !!fx.home, fx, shootout: fx.kind === 'cup' || (fx.kind === 'post' && !!(fx.m && fx.m.ko)) });
   }
   // 練習試合申し込み（カルチョビットAの黒板）：相手を選ぶ
-  const LG_BADGE = { regE2: ['東2', 'b-e2'], regW2: ['西2', 'b-w2'], regE1: ['東1', 'b-e1'], regW1: ['西1', 'b-w1'], d3: ['D3', 'b-d3'], d2: ['D2', 'b-d2'], d1: ['D1', 'b-d1'], dream: ['DR', 'b-dr'] };
+  const LG_BADGE = { regE2: ['東2', 'b-e2'], regW2: ['西2', 'b-w2'], regE1: ['東1', 'b-e1'], regW1: ['西1', 'b-w1'], d3: ['D3', 'b-d3'], d2: ['D2', 'b-d2'], d1: ['D1', 'b-d1'], asia: ['AS', 'b-as'], dream: ['WL', 'b-dr'] };
   function practiceBoard(info) {
     const list = C.practiceOptions(save);
     const slots = [...list, ...Array(Math.max(0, 8 - list.length)).fill(null)].slice(0, 8);
@@ -3718,12 +3718,13 @@
     }, { confirmQuit: () => coachAsk('観戦をやめますか？'), onQuit: () => { open(); openAssoc({ tab: 'watch' }); }, venue: 4, kits: C.kitsPair(save, f.A, f.B), watch: true, noIntro: true, comp: 'D1観戦', label: `第${R.round + 1}節`, homeName: f.A, awayName: f.B, embH: emblemURL(f.A, 48), embA: emblemURL(f.B, 48), grade: (q, k, tm) => { const tp = ((tm ? tb : ta) || {}).players || [], pl = tp.find((x) => x.name === q.name && x.number === q.number) || tp.find((x) => x.name === q.name); if (pl && pl.bg && pl.bg[k]) return pl.bg[k]; return C.rankInfo(C.toPts((q.params || q)[k])).g; } });   // 版629：クラブ画面と同じ、素の能力ランクを表示
   }
   // ================= サッカー協会（本家の N.LEAGUE の画面）：試合日程・成績・監督成績・移籍情報 =================
-  const LG_ORDER = ['dream', 'd1', 'd2', 'd3', 'regE1', 'regW1', 'regE2', 'regW2'];
-  const LG_LABEL = { dream: 'ドリームリーグ', d1: 'D1リーグ', d2: 'D2リーグ', d3: 'D3リーグ', regE1: '地域1部 東', regW1: '地域1部 西', regE2: '地域2部 東', regW2: '地域2部 西' };
+  const LG_ORDER = ['dream', 'asia', 'd1', 'd2', 'd3', 'regE1', 'regW1', 'regE2', 'regW2'];
+  const LG_LABEL = { dream: 'ワールドリーグ', asia: 'アジアチャレンジリーグ', d1: 'D1リーグ', d2: 'D2リーグ', d3: 'D3リーグ', regE1: '地域1部 東', regW1: '地域1部 西', regE2: '地域2部 東', regW2: '地域2部 西' };
   // 順位表の色分け（シーズンの終わりにどうなるか）
   function zoneOf(id, k, n) {
-    if (id === 'dream') return k === 0 ? ['champ', '優勝'] : k >= n - 2 ? ['dn', '日本のD1へ戻る'] : null;   // 版1313
-    if (id === 'd1') return k === 0 ? ['champ', C.dreamKnown(save) ? '優勝（ドリームリーグの招待）' : '優勝'] : k >= n - 2 ? ['ex', 'D1/D2入れ替え戦（残留をかけて）'] : null;
+    if (id === 'dream') return k === 0 ? ['champ', '優勝（世界一）'] : k >= n - 2 ? ['dn', 'アジアチャレンジリーグへ戻る'] : null;   // 版1313（版1486）
+    if (id === 'asia') return k === 0 ? ['champ', '優勝（ワールドリーグへ）'] : k >= n - 2 ? ['dn', '日本のD1へ戻る'] : null;   // 版1486
+    if (id === 'd1') return k === 0 ? ['champ', C.dreamKnown(save) ? '優勝（アジアチャレンジリーグの招待）' : '優勝'] : k >= n - 2 ? ['ex', 'D1/D2入れ替え戦（残留をかけて）'] : null;
     if (id === 'd2') return k < 2 ? ['up', 'D1/D2入れ替え戦'] : k === n - 2 ? ['ex', '入れ替え戦'] : k === n - 1 ? ['dn', '降格'] : null;
     if (id === 'd3') return k === 0 ? ['up', '昇格'] : k === 1 ? ['ex', '入れ替え戦'] : k >= n - 2 ? ['dn', '降格'] : null;
     if (id === 'regE1' || id === 'regW1') return k < 2 ? ['up', 'D3昇格トーナメント'] : k === n - 1 ? ['dn', '降格'] : null;
@@ -3840,7 +3841,7 @@
       add(C.SEASON_WEEKS, { badge: '<i class="sc-b end">次へ</i>', label: '3月から新シーズン', plan: true }); }
     const others = (w) => {
       let h = '';
-      for (const id of LG_ORDER) { if (id === lg.id || (id === 'dream' && !C.dreamKnown(save))) continue; const o = save.lgs && save.lgs[id]; if (o && o.weeks.includes(w)) h += lgBadge(id); }
+      for (const id of LG_ORDER) { if (id === lg.id || ((id === 'dream' || id === 'asia') && !C.dreamKnown(save))) continue; const o = save.lgs && save.lgs[id]; if (o && o.weeks.includes(w)) h += lgBadge(id); }
       if (C.CUP_WEEKS.includes(w)) h += lgBadge('cup');
       return h;
     };
@@ -3860,7 +3861,7 @@
   }
   // ---- 成績のメニュー ----
   function statMenuHTML(myLg) {
-    const rows = LG_ORDER.filter((id) => id !== 'dream' || C.dreamKnown(save)).map((id) => `<div class="sm-row${id === myLg ? ' mine' : ''}"><span class="sm-n">${lgBadge(id)}${LG_LABEL[id]}</span><button data-sub="table:${id}">順位表</button><button data-sub="goal:${id}">ゴール</button><button data-sub="assist:${id}">アシスト</button></div>`).join('');
+    const rows = LG_ORDER.filter((id) => (id !== 'dream' && id !== 'asia') || C.dreamKnown(save)).map((id) => `<div class="sm-row${id === myLg ? ' mine' : ''}"><span class="sm-n">${lgBadge(id)}${LG_LABEL[id]}</span><button data-sub="table:${id}">順位表</button><button data-sub="goal:${id}">ゴール</button><button data-sub="assist:${id}">アシスト</button></div>`).join('');
     const cup = `<div class="sm-row"><span class="sm-n">${lgBadge('cup')}国内カップ</span><button data-sub="cup">組み合わせ</button><button data-sub="goal:cup">ゴール</button><button data-sub="assist:cup">アシスト</button></div>`;
     const post = save.post ? `<div class="sm-row"><span class="sm-n"><i class="lgb b-post">決</i>昇格・入れ替え戦</span><button data-sub="post">結果</button></div>` : '';
     return `<div class="std-body"><div class="sm-menu">${rows}${cup}${post}<div class="sm-pkrow"><button class="sm-pk" data-sub="perk:${myLg}">各リーグの優勝特典</button></div></div></div>`;   // 版1166：優勝特典のボタンは1つだけ
@@ -3880,8 +3881,9 @@
     const my = save.league.id, regOf = (id) => id.replace(/[EW]/, '');
     const coin = (n) => `<b class="yp-c">${DCOIN}${n.toLocaleString()}</b>`;
     const ROWS = [
-      ...(C.dreamKnown(save) ? [{ id: 'dream', ids: ['dream'], name: 'ドリームリーグ（海外）', up: '世界一のクラブ（下位2チームは日本のD1へ戻る）', upB: 0 },
-        { id: 'd1', ids: ['d1'], name: 'D1リーグ', up: '日本一のクラブ。海外のドリームリーグから招待が届く（行くかどうかは選べる）', upB: C.PRIZE_UP[5] }] : [{ id: 'd1', ids: ['d1'], name: 'D1リーグ', up: '日本一のクラブ（いちばん上のリーグ）', upB: 0 }]),
+      ...(C.dreamKnown(save) ? [{ id: 'dream', ids: ['dream'], name: 'ワールドリーグ（海外）', up: '世界一のクラブ（下位2チームはアジアチャレンジリーグへ戻る）', upB: 0 },
+        { id: 'asia', ids: ['asia'], name: 'アジアチャレンジリーグ（海外）', up: 'アジア一のクラブ。優勝するとワールドリーグへ（下位2チームは日本のD1へ戻る）', upB: C.PRIZE_UP[6] },
+        { id: 'd1', ids: ['d1'], name: 'D1リーグ', up: '日本一のクラブ。海外のアジアチャレンジリーグから招待が届く（行くかどうかは選べる）', upB: C.PRIZE_UP[5] }] : [{ id: 'd1', ids: ['d1'], name: 'D1リーグ', up: '日本一のクラブ（いちばん上のリーグ）', upB: 0 }]),
       { id: 'd2', ids: ['d2'], name: 'D2リーグ', up: 'D1への入れ替え戦へ（2位までが出場。勝てばD1へ）', upB: C.PRIZE_UP[4] },
       { id: 'd3', ids: ['d3'], name: 'D3リーグ', up: 'そのままD2へ昇格', upB: C.PRIZE_UP[3] },
       { id: 'reg1', ids: ['regE1', 'regW1'], name: '地域1部リーグ（東・西）', up: '「D3昇格トーナメント」へ（2位までが出場。勝てばD3へ）', upB: C.PRIZE_UP[2] },
@@ -4464,7 +4466,7 @@
     return (clubBg = cv.toDataURL());
   }
   // 版588：トロフィーの絵（監督の絵）。リーグごとに違う。カップは今は金（D1）と同じ
-  const trophyImg = (kind, lgId) => { if (kind === 'cup') return 'img/trophy/cup.png'; const id = lgId || save.league.id; return `img/trophy/${/^reg.2/.test(id) ? 'reg2' : /^reg.1/.test(id) ? 'reg1' : id === 'dream' ? 'd1' : id}.png`; };
+  const trophyImg = (kind, lgId) => { if (kind === 'cup') return 'img/trophy/cup.png'; const id = lgId || save.league.id; return `img/trophy/${/^reg.2/.test(id) ? 'reg2' : /^reg.1/.test(id) ? 'reg1' : (id === 'dream' || id === 'asia') ? 'd1' : id}.png`; };
   // ================= 版580：優勝 =================
   // 試合の最後に出す演出のための情報（app.js の優勝演出が使う）
   function champView(fx, sc) {
@@ -4474,14 +4476,14 @@
       sec: staffImg.sec || '', small: ch.kind === 'cup' ? 'DOT SOCCER CUP' : 'DOT SOCCER LEAGUE' };
   }
   // だれかが話す画面（背景・顔・名前・文）。タップで次へ
-  // 版1313：ドリームリーグの招待（D1で優勝した時だけ。前もっては知らせない）
+  // 版1313：海外リーグの招待（D1で優勝した時だけ。前もっては知らせない。版1486からはアジアチャレンジリーグから）
   async function dreamSurprise(of) {
     const F = { name: '秘書', face: staffFace('sec'), art: !!staffImg.sec }, bg = `<img class="sec-bg" src="${clubhouseBg()}" alt="">`;
-    await talkScreen([{ ...F, text: '監督……！\nたった今、海外から一通の手紙が届きました。' }, { ...F, text: '差出人は……「ドリームリーグ」。\n世界中の名門クラブだけが集まる、海外のリーグです。' }, { ...F, text: '日本一になったクラブだけが、招かれるそうです。\n開けてみますね……！' }], bg);
+    await talkScreen([{ ...F, text: '監督……！\nたった今、海外から一通の手紙が届きました。' }, { ...F, text: '差出人は……「アジアチャレンジリーグ」。\nアジア中の強豪クラブが集まる、海外のリーグです。' }, { ...F, text: '日本一になったクラブだけが、招かれるそうです。\n開けてみますね……！' }], bg);
     const el = fullScreen('dreamScreen', 'dr-wrap'), box = el.querySelector('.lk-box');
     const emb = of.teams.map((n) => `<div class="dr-t"><img src="${emblemURL(n, 72)}" alt=""><b>${esc(n)}</b></div>`).join('');
-    box.innerHTML = `<div class="dr-bg"></div><div class="dr-in"><div class="dr-k">INVITATION</div><h2 class="dr-h">DREAM LEAGUE</h2><p class="dr-s">${esc(save.team.name)} 殿<br>日本一、おめでとうございます。来シーズン、ドリームリーグへお迎えしたく、ここにご招待いたします。</p>
-      <div class="dr-g">${emb}</div><p class="dr-n">世界の名門12クラブのリーグ（能力はD1よりずっと上）。下位2チームになると、日本のD1へ戻ります。<br>ドリームリーグにいる間は、国内カップには出られません。</p>
+    box.innerHTML = `<div class="dr-bg"></div><div class="dr-in"><div class="dr-k">INVITATION</div><h2 class="dr-h">ASIA CHALLENGE LEAGUE</h2><p class="dr-s">${esc(save.team.name)} 殿<br>日本一、おめでとうございます。来シーズン、アジアチャレンジリーグへお迎えしたく、ここにご招待いたします。</p>
+      <div class="dr-g">${emb}</div><p class="dr-n">アジアの強豪12クラブのリーグ（能力はD1よりずっと上）。優勝すると、世界の名門が集まるワールドリーグへ。下位2チームになると、日本のD1へ戻ります。<br>海外のリーグにいる間は、国内カップには出られません。</p>
       <div class="dr-b"><button data-v="1" class="dr-go">挑戦する</button><button data-v="0" class="dr-st">日本に残る</button></div></div>`;
     el.hidden = false; el._fit();
     try { DotSound.play('reveal5'); } catch (_) {}
@@ -4490,7 +4492,7 @@
     if (!go) { const sure = await coachAsk('招待を断って、来年も日本のD1で戦いますか？<br>（また D1で優勝すれば、招待は届きます）', [{ label: '日本に残る', value: true }, { label: 'やっぱり挑戦する', value: false }], 'sec'); if (!sure) go = true; }
     C.decideDream(save, go); store();
     await blackFade(300); el.hidden = true;
-    await talkScreen(go ? [{ ...F, text: '来年は、世界が相手ですね……！\n選手たちにも伝えておきます。' }, { ...F, text: 'ドリームリーグの順位表は、サッカー協会の「成績」から見られます。\n相手を、よく調べておきましょう！' }]
+    await talkScreen(go ? [{ ...F, text: '来年は、アジアが相手ですね……！\nその先には、世界が待っています。' }, { ...F, text: 'アジアチャレンジリーグの順位表は、サッカー協会の「成績」から見られます。\n相手を、よく調べておきましょう！' }]
       : [{ ...F, text: 'わかりました。来年も、日本の王者として戦いましょう。\nまたD1で優勝すれば、招待は届くはずです。' }], bg);
   }
   function talkScreen(lines, bg) {

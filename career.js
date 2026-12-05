@@ -224,7 +224,8 @@
     { id: 'd3', name: 'D3リーグ', tier: 2, size: 12, base: [50, 58], skills: [1, 2] },
     { id: 'd2', name: 'D2リーグ', tier: 3, size: 14, base: [58, 67], skills: [2, 3] },
     { id: 'd1', name: 'D1リーグ', tier: 4, size: 12, base: [67, 78], skills: [3, 5] },
-    { id: 'dream', name: 'ドリームリーグ', tier: 5, size: 12, base: [85, 95], skills: [4, 6], abroad: true },   // 版1313：海外。D1で優勝すると招待が届く（行くかどうかは選べる）。下位2チームはD1へ戻る
+    { id: 'asia', name: 'アジアチャレンジリーグ', tier: 5, size: 12, base: [85, 92], skills: [4, 6], abroad: true },   // 版1486：海外。D1で優勝すると招待が届く（行くかどうかは選べる）。優勝でワールドリーグへ、下位2チームはD1へ戻る
+    { id: 'dream', name: 'ワールドリーグ', tier: 6, size: 12, base: [85, 95], skills: [4, 6], abroad: true },   // 版1313（版1486で名前をワールドリーグに。アジアチャレンジリーグで優勝すると来る。下位2チームはアジアへ戻る）   // 版1313：海外。D1で優勝すると招待が届く（行くかどうかは選べる）。下位2チームはD1へ戻る
   ];
   const LG = Object.fromEntries(LEAGUES.map((l) => [l.id, l]));
   const TOWN_W = ['宿毛', '土佐', '四万十', '高松', '松山', '徳島', '今治', '宇和島', '室戸', '鳴門', '丸亀', '新居浜', '岡山', '倉敷', '広島', '福山', '下関', '小倉', '博多', '久留米', '佐賀', '長崎', '熊本', '別府', '宮崎', '薩摩', '那覇', '姫路', '堺', '奈良', '和歌山', '鳥取', '出雲', '尾道', '呉', '周南'];
@@ -262,16 +263,21 @@
   }
   const myLgId = (save) => save.world.me;
   // 版1313：ドリームリーグ（海外）ができる前のセーブに、ドリームリーグの12チームを足す。今シーズンの試合も、今の週まで進めておく
-  function ensureDream(save) {
-    if (!save.world || !save.world.leagues || save.world.leagues.dream) return;
-    const r = rng(save), lg = LG.dream;
-    save.world.leagues.dream = TEAMS.filter((m) => m.lg === 'dream').map((m) => teamEntry(m, lg, r));
-    if (save.lgs && !save.lgs.dream && save.lgs.season === save.season) {
-      const teams = save.world.leagues.dream.map((t) => ({ name: t.name, stats: newStats() }));
-      const rounds = makeSchedule(teams.length);
-      save.lgs.dream = { id: 'dream', name: lg.name, teams, rounds, weeks: leagueWeeks(rounds.length, 'dream'), round: 0, results: [] };
-      advanceOthers(save, (save.week || 1) - 1);
+  function ensureDream(save) {   // 版1486：アジアチャレンジリーグ（asia）も同じように足す
+    if (!save.world || !save.world.leagues) return;
+    let added = false;
+    for (const id of ['asia', 'dream']) {
+      if (save.world.leagues[id]) { if (save.lgs && save.lgs[id]) save.lgs[id].name = LG[id].name; continue; }
+      const r = rng(save), lg = LG[id], mine = save.world.me === id;
+      save.world.leagues[id] = TEAMS.filter((m) => m.lg === id).map((m) => teamEntry(m, lg, r));
+      if (mine) continue;
+      if (save.lgs && !save.lgs[id] && save.lgs.season === save.season) {
+        const teams = save.world.leagues[id].map((t) => ({ name: t.name, stats: newStats() }));
+        const rounds = makeSchedule(teams.length);
+        save.lgs[id] = { id, name: lg.name, teams, rounds, weeks: leagueWeeks(rounds.length, id), round: 0, results: [] }; added = true;
+      }
     }
+    if (added) advanceOthers(save, (save.week || 1) - 1);
   }
   // 版610：対戦（空港）の相手チーム。友達のチームコードから作る（セーブには入れない）
   const GUESTS = {};
@@ -556,7 +562,7 @@
     return r2;
   }
   // 版850：D3から上はプロ。CPUのチームは、名簿の能力より少し上の力で試合をする（D3 +6・D2 +5・D1 +4）
-  const PRO_BOOST = { d3: 6, d2: 5, d1: 4, dream: 0 };   // 版1321：ドリームリーグは名簿そのままの力（レギュラー平均95）
+  const PRO_BOOST = { d3: 6, d2: 5, d1: 4, asia: 0, dream: 0 };   // 版1321：ドリームリーグは名簿そのままの力（レギュラー平均95）
   // ===== 版1213：ランクマッチのCPUクラブ =====
   //  級ごとの相手：D級＝地域リーグ、C級＝D3、B級＝D1の下半分、A級＝D1の上半分（スキルは1人2〜3個）、S級＝国内屈指の選手を集めた選抜チーム（毎回メンバーが変わる）
   //  同じ級の中でも、RPが上がるほど少し強くなる（prog：0〜1）
@@ -1070,8 +1076,8 @@
   }
   // 公式戦の結果を反映
   /* v747 賞金：シーズン中にためて、シーズンが終わった時にまとめてコインで受け取る */
-  const PRIZE_LG = [30, 60, 120, 200, 300, 500];   /* v748：多すぎたので約3分の1に */   // リーグの格ごとの順位賞金（優勝の額。順位が下がるほど少なく）
-  const PRIZE_UP = [0, 100, 150, 250, 500, 1000];
+  const PRIZE_LG = [30, 60, 120, 200, 300, 500, 800];   /* v748：多すぎたので約3分の1に */   // リーグの格ごとの順位賞金（優勝の額。順位が下がるほど少なく）
+  const PRIZE_UP = [0, 100, 150, 250, 500, 1000, 1500];
   const GOLD_LG = {};   // 版1173：Dリーグ優勝の金のコインはやめた（金のコインはランクマッチでもらえる）     // 昇格ボーナス（上がった先のリーグ）
   /* v762：リーグの賞金を足して、たまった賞金をまとめて払う */
   function payPrize(save, fromId, pos, n0, toId) {
@@ -1328,16 +1334,23 @@
       if (m.w === d2t) { move(d2t, 'd2', 'd1'); move(d1t, 'd1', 'd2'); }
     }
     /* 版1313：ドリームリーグ（海外）への移籍と、戻り。日本の中の数は、1つずつ下のリーグから上げて（戻る時は下げて）そろえる */
-    const W0 = save.world, abroadNow = fromId === 'dream';
-    if (!abroadNow && fromId === 'd1' && pos === 1 && dreamGo(save)) { if (!lists.dream) lists.dream = (W.dream || []).map((t) => t.name);
-      move(me, 'd1', 'dream');
-      const rest = (fin.dream || []).slice().reverse().find((n) => n !== me && lists.dream.includes(n));   // ドリームリーグの最下位のクラブは、1年休む（自分が入る分）
-      if (rest) { lists.dream = lists.dream.filter((n) => n !== rest); W0.dreamRest = W.dream.find((t) => t.name === rest) || null; }
+    /* 版1486：D1 → アジアチャレンジリーグ → ワールドリーグ。海外のリーグに入る時は、そのリーグの最下位のクラブが1年休む（自分が入る分）。出る時は、休んでいたクラブが戻る */
+    const W0 = save.world, RK = { asia: 'asiaRest', dream: 'dreamRest' };
+    for (const id of ['asia', 'dream']) if (!lists[id]) lists[id] = (W[id] || []).map((t) => t.name);
+    const enterAb = (id) => { const rest = (fin[id] || lists[id]).slice().reverse().find((n) => n !== me && lists[id].includes(n));
+      if (rest) { lists[id] = lists[id].filter((n) => n !== rest); W0[RK[id]] = (W[id] || []).find((t) => t.name === rest) || null; } };
+    const leaveAb = (id) => { const t = W0[RK[id]]; if (t && !lists[id].includes(t.name)) lists[id].push(t.name); };
+    const nAb = (id) => (fin[id] || lists[id]).length;
+    if (fromId === 'd1' && pos === 1 && dreamGo(save)) {   // D1優勝で招待を受けた：アジアへ
+      move(me, 'd1', 'asia'); enterAb('asia');
       dreamCascade(lists, fin, me, +1, (n) => (findTeam(save, n) || {}).region);
-    } else if (abroadNow && pos >= fin.dream.length - 1) {
-      move(me, 'dream', 'd1');
-      if (W0.dreamRest) { lists.dream.push(W0.dreamRest.name); }
+    } else if (fromId === 'asia' && pos === 1) {   // アジア優勝：ワールドリーグへ
+      move(me, 'asia', 'dream'); leaveAb('asia'); enterAb('dream');
+    } else if (fromId === 'asia' && pos >= nAb('asia') - 1) {   // アジアの下位2チーム：日本のD1へ
+      move(me, 'asia', 'd1'); leaveAb('asia');
       dreamCascade(lists, fin, me, -1, (n) => (findTeam(save, n) || {}).region);
+    } else if (fromId === 'dream' && pos >= nAb('dream') - 1) {   // ワールドの下位2チーム：アジアへ
+      move(me, 'dream', 'asia'); leaveAb('dream'); enterAb('asia');
     }
     /* 地域2部の東西を6チームずつにそろえる（あふれた方から移す） */
     for (let guard = 0; guard < 6 && Math.abs(lists.regE2.length - lists.regW2.length) > 1; guard++) {
@@ -1351,7 +1364,7 @@
     }
     // 新しい世界：AIチームは少しずつ強さが変わる
     const all = {}; for (const id in W) for (const t of W[id]) all[t.name] = t;
-    if (save.world.dreamRest) { all[save.world.dreamRest.name] = save.world.dreamRest; if (lists.dream && lists.dream.includes(save.world.dreamRest.name)) save.world.dreamRest = null; }
+    for (const [id, k] of [['dream', 'dreamRest'], ['asia', 'asiaRest']]) if (save.world[k]) { all[save.world[k].name] = save.world[k]; if (lists[id] && lists[id].includes(save.world[k].name)) save.world[k] = null; }
     const nw = {}; let myNew = fromId;
     for (const id in lists) {
       nw[id] = [];
@@ -1364,7 +1377,7 @@
     const up = LG[myNew].tier > LG[fromId].tier, down = LG[myNew].tier < LG[fromId].tier;
     if (save.prizePaid !== save.season) payPrize(save, fromId, pos, fin[fromId].length, myNew);   /* v762：ふつうは1月の試合が終わった時に払い済み */
     else save.lastPrize = null;
-    const msg = myNew === 'dream' && fromId === 'd1' ? `D1リーグ優勝！！ ${LG.dream.name}へ挑戦！` : fromId === 'dream' && myNew === 'd1' ? `${pos}位…日本の${LG.d1.name}へ戻る` : up ? `${pos}位！${LG[myNew].name}へ昇格！` : down ? `${pos}位…${LG[myNew].name}へ降格` : LG[fromId].tier === 4 && pos === 1 ? 'D1リーグ優勝！！' : fromId === 'dream' && pos === 1 ? 'ドリームリーグ優勝！！' : `${pos}位。${LG[fromId].name}に残留`;
+    const msg = myNew === 'asia' && fromId === 'd1' ? `D1リーグ優勝！！ ${LG.asia.name}へ挑戦！` : myNew === 'dream' && fromId === 'asia' ? `アジア制覇！！ ${LG.dream.name}へ挑戦！` : fromId === 'asia' && myNew === 'd1' ? `${pos}位…日本の${LG.d1.name}へ戻る` : fromId === 'dream' && myNew === 'asia' ? `${pos}位…${LG.asia.name}へ戻る` : up ? `${pos}位！${LG[myNew].name}へ昇格！` : down ? `${pos}位…${LG[myNew].name}へ降格` : LG[fromId].tier === 4 && pos === 1 ? 'D1リーグ優勝！！' : fromId === 'dream' && pos === 1 ? 'ワールドリーグ優勝！！ 世界一！！' : `${pos}位。${LG[fromId].name}に残留`;
     { const rec = (() => { const t = (save.league && save.league.teams || []).find((x) => x.name === me); return t ? { ...t.stats } : null; })();   // 版834：監督成績用に、成績・リーグの数・行き先も残す
       save.history.push({ season: save.season, league: LG[fromId].name, lgId: fromId, pos, n: (fin[fromId] || []).length || 0, msg, move: up ? 'up' : down ? 'dn' : 'st', to: LG[myNew].name, rec, club: save.team.name, cup: save.cup && save.cup.champion === me ? '国内カップ優勝' : '' }); }
     save.season++; save.week = 1; save.post = null;
@@ -1552,6 +1565,7 @@
     if (q.top) return 5;
     const lg = (TEAM_BY_ID[tid] || {}).lg || '';
     if (lg === 'dream') return q.role === 'ace' || q.role === 'core' ? 5 : 4;   // 版1313：ドリームリーグは世界の名門
+    if (lg === 'asia') return q.role === 'ace' || q.role === 'core' ? 5 : 4;   // 版1486：アジアの強豪
     if (q.role === 'ace' || q.role === 'core') return 4;
     return lg === 'd1' || lg === 'd2' ? 3 : lg === 'd3' || /1$/.test(lg) ? 2 : 1;
   }
@@ -2080,7 +2094,7 @@
     if (!DREAM_GATE && !dreamKnown(save)) return null;
     if (standings(save).findIndex((t) => t.me) !== 0) return null;
     const d = save.dream && save.dream.season === save.season ? save.dream : null;
-    return { season: save.season, decided: !!d, go: !!(d && d.go), teams: (save.world.leagues.dream || []).map((t) => t.name) };
+    return { season: save.season, decided: !!d, go: !!(d && d.go), teams: (save.world.leagues.asia || []).map((t) => t.name) };   // 版1486：招待はアジアチャレンジリーグから
   }
   /* 招待は、まずは決まったアカウントだけ（DREAM_GATE。画面の側で決める）。一度招待が届いたセーブは、そのあともずっと届く */
   let DREAM_GATE = false;
@@ -2099,8 +2113,9 @@
     const st = standings(save), n = st.length, pos = st.findIndex((t) => t.me) + 1, post = save.post;
     const regOne = (two) => (two === 'regE2' ? 'regE1' : 'regW1'), regTwo = (one) => (one === 'regE1' ? 'regE2' : 'regW2');
     const ko = (comp) => post && post.matches.find((m) => m.comp === comp && (m.a === me || m.b === me) && m.label !== '決勝');
-    if (id === 'dream') return pos >= n - 1 ? 'd1' : 'dream';   // 版1313：ドリームリーグの下位2チームは、日本のD1へ戻る
-    if (id === 'd1' && pos === 1 && dreamGo(save)) return 'dream';   // 版1313：D1優勝で、ドリームリーグの招待を受けた
+    if (id === 'dream') return pos >= n - 1 ? 'asia' : 'dream';   // 版1486：ワールドリーグの下位2チームは、アジアへ戻る
+    if (id === 'asia') return pos === 1 ? 'dream' : pos >= n - 1 ? 'd1' : 'asia';   // 版1486：アジア優勝でワールドへ、下位2チームは日本のD1へ
+    if (id === 'd1' && pos === 1 && dreamGo(save)) return 'asia';   // 版1486：D1優勝で、アジアチャレンジリーグの招待を受けた
     if (/^reg.2$/.test(id)) return pos === 1 ? regOne(id) : id;
     if (/^reg.1$/.test(id)) {
       if (pos === n) return regTwo(id);

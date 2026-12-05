@@ -1317,7 +1317,7 @@ html.short .ct-bust img.art{width:250px}
 .tm-tier{font-style:normal;font:800 13px/1 sans-serif;padding:4px 8px;border-radius:12px;background:#ddd;color:#333;margin-left:10px;vertical-align:5px}.tm-tier.top{background:#ffd27a;color:#6a3a00}.tm-tier.low{background:#cfd8e0;color:#334}
 .std-tiles i{white-space:nowrap;font-size:13px;display:flex;align-items:center;justify-content:center}.std-tiles i b{font-size:15px}.std-tiles .t-r1,.std-tiles .t-r2{font-size:12px}
 /* リーグの色：D1赤・D2青・D3緑・地域1部黄・地域2部くすんだ灰黄 */
-.lgb.b-d1{background:#d8202a}.lgb.b-dr{background:linear-gradient(135deg,#1a1a4a,#7a3fc4);color:#ffe27a}.lgb.b-d2{background:#1f5fd0}.lgb.b-d3{background:#2f9e44}.lgb.b-r1{background:#e8b416;color:#3a2a00}.lgb.b-r2{background:#9a926a}
+.lgb.b-d1{background:#d8202a}.lgb.b-dr{background:linear-gradient(135deg,#1a1a4a,#7a3fc4);color:#ffe27a}.lgb.b-as{background:linear-gradient(135deg,#7a1010,#d4501a);color:#ffe9a8}.lgb.b-d2{background:#1f5fd0}.lgb.b-d3{background:#2f9e44}.lgb.b-r1{background:#e8b416;color:#3a2a00}.lgb.b-r2{background:#9a926a}
 .std-tiles .t-d1{background:#d8202a}.std-tiles .t-d2{background:#1f5fd0}.std-tiles .t-d3{background:#2f9e44}.std-tiles .t-r1{background:#e8b416;color:#3a2a00}.std-tiles .t-r1 b{color:#fff}.std-tiles .t-r2{background:#9a926a}
 
 .sn-t{font-size:14px;color:#555;margin:2px 0}.sn-r{font-size:14px;color:#555;margin-top:8px;line-height:1.5}.sn-r b{display:inline-block;background:#666;color:#fff;padding:0 6px;margin-right:6px;border-radius:3px}
