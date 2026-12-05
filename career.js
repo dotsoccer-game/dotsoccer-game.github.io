@@ -74,7 +74,9 @@
   const SKILL_LIST = Object.keys(D.SKILLS).filter((k) => k !== 'feint');
   const isGKSkill = (k) => (D.SKILLS[k] || {}).group === 'gk';
 
-  const ngOf = (p) => (p && p.uniq && D.UNIQ_NG && D.UNIQ_NG[p.uniq]) || [];   // 版1377：固有スキルと中身が同じ通常スキルは覚えない
+  /* 版1377：固有スキルと中身が同じ通常スキルは覚えない。版1499：ドリームの選手（base）・アジアの選手（like）は、元になった固有スキルの決まりを使う */
+  const ngKey = (k) => { const N = D.UNIQ_NG || {}, u = k && D.UNIQ && D.UNIQ[k]; return (k && N[k]) || (u && (N[u.like] || N[u.base])) || []; };
+  const ngOf = (p) => (p && p.uniq ? ngKey(p.uniq) : []);
   function skillChance(team, p, k) {
     if (ngOf(p).includes(k)) return 0;
     const ps = skillParams(k);
@@ -413,7 +415,8 @@
     GK: { tech: ['superReflex', 'punching', 'pkStopper', 'oneOnOne', 'lowThrow', 'lowPunt', 'coaching'], trait: ['moodMaker', 'captaincy', 'ironMan'] },
   };
   function cpuSkills(q, lg, ro) {
-    const base = (q.skills || []).slice();
+    const ng = ngKey((q.gen > 0 ? null : q.uq) || (q.top && D.UNIQ_BY_TOP && D.UNIQ_BY_TOP[q.top]));   // 版1499：試合・画面のスキルも、固有スキルと被るものは入れない
+    const base = (q.skills || []).filter((k) => !ng.includes(k));
     if (/^reg.2$/.test(lg || '')) return [];
     const hs = (str) => { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
     if (/^reg/.test(lg || '')) {   // 地域1部：エースか中心選手のどちらか1人に、1つだけ
@@ -427,7 +430,7 @@
     const out = [];
     for (const kind of ['tech', 'trait']) {
       const have = base.filter((k) => D.SKILLS[k] && skKind(k) === kind && !(q.pos === 'GK' ? !isGKSkill(k) && kind === 'tech' : isGKSkill(k)));
-      const pool = ((CPU_POOL[q.pos] || CPU_POOL.MF)[kind] || []).filter((k) => !have.includes(k));
+      const pool = ((CPU_POOL[q.pos] || CPU_POOL.MF)[kind] || []).filter((k) => !have.includes(k) && !ng.includes(k));
       const list = have.slice(0, want[kind]);
       while (list.length < want[kind] && pool.length) { const k = pool.splice(Math.floor(rnd() * pool.length), 1)[0]; if (kind === 'trait' && k === 'captaincy' && rnd() < 0.6) continue; list.push(k); }
       out.push(...list);
