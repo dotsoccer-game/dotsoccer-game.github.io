@@ -3845,7 +3845,7 @@
       add(C.SEASON_WEEKS, { badge: '<i class="sc-b end">次へ</i>', label: '3月から新シーズン', plan: true }); }
     const others = (w) => {
       let h = '';
-      for (const id of LG_ORDER) { if (id === lg.id || ((id === 'dream' || id === 'asia') && !C.dreamKnown(save))) continue; const o = save.lgs && save.lgs[id]; if (o && o.weeks.includes(w)) h += lgBadge(id); }
+      for (const id of LG_ORDER) { if (id === lg.id || !lgShown(id)) continue; const o = save.lgs && save.lgs[id]; if (o && o.weeks.includes(w)) h += lgBadge(id); }
       if (C.CUP_WEEKS.includes(w)) h += lgBadge('cup');
       return h;
     };
@@ -3865,7 +3865,7 @@
   }
   // ---- 成績のメニュー ----
   function statMenuHTML(myLg) {
-    const rows = LG_ORDER.filter((id) => (id !== 'dream' && id !== 'asia') || C.dreamKnown(save)).map((id) => `<div class="sm-row${id === myLg ? ' mine' : ''}"><span class="sm-n">${lgBadge(id)}${LG_LABEL[id]}</span><button data-sub="table:${id}">順位表</button><button data-sub="goal:${id}">ゴール</button><button data-sub="assist:${id}">アシスト</button></div>`).join('');
+    const rows = LG_ORDER.filter(lgShown).map((id) => `<div class="sm-row${id === myLg ? ' mine' : ''}"><span class="sm-n">${lgBadge(id)}${LG_LABEL[id]}</span><button data-sub="table:${id}">順位表</button><button data-sub="goal:${id}">ゴール</button><button data-sub="assist:${id}">アシスト</button></div>`).join('');
     const cup = `<div class="sm-row"><span class="sm-n">${lgBadge('cup')}国内カップ</span><button data-sub="cup">組み合わせ</button><button data-sub="goal:cup">ゴール</button><button data-sub="assist:cup">アシスト</button></div>`;
     const post = save.post ? `<div class="sm-row"><span class="sm-n"><i class="lgb b-post">決</i>昇格・入れ替え戦</span><button data-sub="post">結果</button></div>` : '';
     return `<div class="std-body"><div class="sm-menu">${rows}${cup}${post}<div class="sm-pkrow"><button class="sm-pk" data-sub="perk:${myLg}">各リーグの優勝特典</button></div></div></div>`;   // 版1166：優勝特典のボタンは1つだけ
@@ -3879,13 +3879,16 @@
     if (sub.kind === 'team') return teamHTML(sub.id, sub.view);
     return '';
   }
+  /* 版1494：ワールドリーグは、ワールドリーグの招待が届いてから（またはいたことがあれば）協会の画面に出す */
+  const wlKnown = () => !!(save && (save.worldSeen || (save.league && save.league.id === 'dream') || (save.history || []).some((h) => h.lgId === 'dream')));
+  const lgShown = (id) => (id === 'dream' ? C.dreamKnown(save) && wlKnown() : id === 'asia' ? C.dreamKnown(save) : true);
   const lgName = (id) => (id === 'cup' ? '国内カップ' : id === 'post' ? '昇格・入れ替え戦' : LG_LABEL[id] || '');
   /* 版1163：それぞれのリーグ（と国内カップ）で優勝すると、何がもらえるか。いつでも「成績」から見られる */
   function perkHTML(focus) {
     const my = save.league.id, regOf = (id) => id.replace(/[EW]/, '');
     const coin = (n) => `<b class="yp-c">${DCOIN}${n.toLocaleString()}</b>`;
     const ROWS = [
-      ...(C.dreamKnown(save) ? [{ id: 'dream', ids: ['dream'], name: 'ワールドリーグ（海外）', up: '世界一のクラブ（下位2チームはアジアチャレンジリーグへ戻る）', upB: 0 },
+      ...(C.dreamKnown(save) ? [...(wlKnown() ? [{ id: 'dream', ids: ['dream'], name: 'ワールドリーグ（海外）', up: '世界一のクラブ（下位2チームはアジアチャレンジリーグへ戻る）', upB: 0 }] : []),
         { id: 'asia', ids: ['asia'], name: 'アジアチャレンジリーグ（海外）', up: 'アジア一のクラブ。優勝するとワールドリーグへ（下位2チームは日本のD1へ戻る）', upB: C.PRIZE_UP[6] },
         { id: 'd1', ids: ['d1'], name: 'D1リーグ', up: '日本一のクラブ。海外のアジアチャレンジリーグから招待が届く（行くかどうかは選べる）', upB: C.PRIZE_UP[5] }] : [{ id: 'd1', ids: ['d1'], name: 'D1リーグ', up: '日本一のクラブ（いちばん上のリーグ）', upB: 0 }]),
       { id: 'd2', ids: ['d2'], name: 'D2リーグ', up: 'D1への入れ替え戦へ（2位までが出場。勝てばD1へ）', upB: C.PRIZE_UP[4] },
@@ -4481,7 +4484,7 @@
   }
   // だれかが話す画面（背景・顔・名前・文）。タップで次へ
   // 版1313：海外リーグの招待（D1で優勝した時だけ。前もっては知らせない。版1486からはアジアチャレンジリーグから）
-  async function dreamSurprise(of) {
+  async function dreamSurprise(of, demo) {
     const F = { name: '秘書', face: staffFace('sec'), art: !!staffImg.sec }, bg = `<img class="sec-bg" src="${clubhouseBg()}" alt="">`;
     await talkScreen([{ ...F, text: '監督……！\nたった今、海外から一通の手紙が届きました。' }, { ...F, text: '差出人は……「アジアチャレンジリーグ」。\nアジア中の強豪クラブが集まる、海外のリーグです。' }, { ...F, text: '日本一になったクラブだけが、招かれるそうです。\n開けてみますね……！' }], bg);
     const el = fullScreen('dreamScreen', 'dr-wrap'), box = el.querySelector('.lk-box');
@@ -4494,10 +4497,11 @@
     await blackClear(400);
     let go = await new Promise((res) => box.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => res(b.dataset.v === '1')));
     if (!go) { const sure = await coachAsk('招待を断って、来年も日本のD1で戦いますか？<br>（また D1で優勝すれば、招待は届きます）', [{ label: '日本に残る', value: true }, { label: 'やっぱり挑戦する', value: false }], 'sec'); if (!sure) go = true; }
-    C.decideDream(save, go); store();
+    if (!demo) { C.decideDream(save, go); store(); }   // 版1494：開発用の確認では、記録は変えない
     await blackFade(300); el.hidden = true;
     await talkScreen(go ? [{ ...F, text: '来年は、アジアが相手ですね……！\nその先には、世界が待っています。' }, { ...F, text: 'アジアチャレンジリーグの順位表は、サッカー協会の「成績」から見られます。\n相手を、よく調べておきましょう！' }]
       : [{ ...F, text: 'わかりました。来年も、日本の王者として戦いましょう。\nまたD1で優勝すれば、招待は届くはずです。' }], bg);
+    if (demo) await blackClear(300);
   }
   /* 版1493：アジアで優勝した時：ワールドリーグから招待状が届く（アジアの優勝は、そのままワールドリーグへ上がる） */
   async function worldInvite(demo) {
@@ -4514,6 +4518,7 @@
     try { DotSound.play('reveal5'); } catch (_) {}
     await blackClear(400);
     await new Promise((res) => { box.querySelector('[data-v]').onclick = res; });
+    if (!demo) { save.worldSeen = 1; store(); }
     await blackFade(300); el.hidden = true;
     await talkScreen([{ ...F, text: 'ついに、世界ですね……。\n日本の小さなクラブが、ここまで来ました。' }, { ...F, text: 'ワールドリーグの順位表は、サッカー協会の「成績」から見られます。\n世界の名門を、よく調べておきましょう！' }], bg);
     if (demo) await blackClear(300);
@@ -6530,7 +6535,7 @@
     if (loading) { try { const r = await DotNet.cloudInfo(code()); cloud = r ? { info: r.info, at: r.at } : null; } catch (_) { flash('通信できませんでした（クラウドの情報が読めません）'); } loading = false; if (document.body.contains(scr) && !scr.querySelector('.cs-dlg')) draw(); }
   }
   window.__career_rw = (i) => { const main = Object.keys(C.CARDS).filter((c) => C.CARDS[c].cat !== 'sup' && !C.CARDS[c].sp); const RW = RANK_REWARD[i]; resCard(rewardCard({ rank: i, coins: RW.coins, kak: RW.kak, cards: Array.from({ length: RW.cards }, () => main[Math.floor(Math.random() * main.length)]) })); };
-  window.__career = { openAssoc: (o) => openAssoc(o), dreamSurprise: (of) => dreamSurprise(of), dreamGateCheck: () => dreamGateCheck(), faceURL: (p, b, k) => faceURL(p, b, k), modal: (h, b, o) => modal(h, b, o), pmToast: (m) => pmToast(m), airport: () => airport(), startRank: () => startRank(), rkForfeit: () => rkForfeit(), halfOthers: (m, mi) => halfOthers(m, mi), rankConfirm: (...a) => rankConfirm(...a), resTest: (n) => { save.reserve = save.team.players.slice(11, 11 + (n || 6)).map((q, k) => ({ ...JSON.parse(JSON.stringify(q)), name: q.name + "R" + k })); }, spTest: (pi, idx, all) => { if (all) save.spFound = C.SP.map((x) => x.id); spSel = idx; spList(pi); }, abilDoc: (k) => abilDoc(k), abilOne: (k) => abilOne(k), totsuDoc: (t) => totsuDoc(t), friendSquad: (k) => friendSquad(k), friendCard: (...a) => friendCard(...a), roomScreen: (id, r) => roomScreen(id, r), friendMenu: (b) => friendMenu(b), roomPrep: (r, me) => roomPrep(r, me), playRoom: (r, me) => playRoom(r, me), packCode: (o) => packCode(o), openKitEditor: (o) => openKitEditor(o), drawEmblem: (c, x, y, s, lk) => drawEmblem(c, x, y, s, lk), openClub: (o) => openClub(o), playerDetail: (i, o) => playerDetail(i, o), resCard: (o) => resCard(o), seasonEndCard: (o) => seasonEndCard(o), coachNews: (l) => coachNews(l), rewardCard: (r) => rewardCard(r), gachaDemo: (st, pr, fx) => gachaDemo(st, pr, fx), storyCard: (o) => storyCard(o), gotCardsHTML: (got) => `<div class="gc-cards${got.length > 8 ? ' lots' : got.length > 4 ? ' many' : ''}">${got.map((c) => artCard(c, { ups: true })).join('')}</div><p class="cp-msg gc-msg">クラブハウスの「特訓」で、選手に最大3枚セットできます。</p>`, trainResult: (o) => trainResult(o), airport, openPost, syncPost, onlineDone, setVenue: (k) => { venueNow = k; }, champDemo, champAfter, worldInvite, worldChampion, coinShop, faceFill: () => faceFill(), openGacha, venueTalk: (se) => venueTalk(se), matchFace, openOffice, cpuCard, openClub, openAssoc, open, go, stadium, advance, subSheet, labMatch, townRect, tutPractice, shop, store: () => store(), renderHome: () => renderHome(), clubhouseBg: () => clubhouseBg(), isMatchWeek: () => isMatchWeek(), get view() { return view; }, staffFace: (k) => staffFace(k), get save() { return save; }, get drill() { return clubDrill; }, faceURL, starFace, setDrill(d) { clubDrill = d; drillT0 = -1; drillSnap = true; } };
+  window.__career = { openAssoc: (o) => openAssoc(o), dreamSurprise: (of) => dreamSurprise(of), dreamGateCheck: () => dreamGateCheck(), faceURL: (p, b, k) => faceURL(p, b, k), modal: (h, b, o) => modal(h, b, o), pmToast: (m) => pmToast(m), airport: () => airport(), startRank: () => startRank(), rkForfeit: () => rkForfeit(), halfOthers: (m, mi) => halfOthers(m, mi), rankConfirm: (...a) => rankConfirm(...a), resTest: (n) => { save.reserve = save.team.players.slice(11, 11 + (n || 6)).map((q, k) => ({ ...JSON.parse(JSON.stringify(q)), name: q.name + "R" + k })); }, spTest: (pi, idx, all) => { if (all) save.spFound = C.SP.map((x) => x.id); spSel = idx; spList(pi); }, abilDoc: (k) => abilDoc(k), abilOne: (k) => abilOne(k), totsuDoc: (t) => totsuDoc(t), friendSquad: (k) => friendSquad(k), friendCard: (...a) => friendCard(...a), roomScreen: (id, r) => roomScreen(id, r), friendMenu: (b) => friendMenu(b), roomPrep: (r, me) => roomPrep(r, me), playRoom: (r, me) => playRoom(r, me), packCode: (o) => packCode(o), openKitEditor: (o) => openKitEditor(o), drawEmblem: (c, x, y, s, lk) => drawEmblem(c, x, y, s, lk), openClub: (o) => openClub(o), playerDetail: (i, o) => playerDetail(i, o), resCard: (o) => resCard(o), seasonEndCard: (o) => seasonEndCard(o), coachNews: (l) => coachNews(l), rewardCard: (r) => rewardCard(r), gachaDemo: (st, pr, fx) => gachaDemo(st, pr, fx), storyCard: (o) => storyCard(o), gotCardsHTML: (got) => `<div class="gc-cards${got.length > 8 ? ' lots' : got.length > 4 ? ' many' : ''}">${got.map((c) => artCard(c, { ups: true })).join('')}</div><p class="cp-msg gc-msg">クラブハウスの「特訓」で、選手に最大3枚セットできます。</p>`, trainResult: (o) => trainResult(o), airport, openPost, syncPost, onlineDone, setVenue: (k) => { venueNow = k; }, champDemo, champAfter, asiaInviteDemo: () => dreamSurprise({ teams: ((save.world && save.world.leagues && save.world.leagues.asia) || []).map((t) => t.name).slice(0, 12) }, true), worldInvite, worldChampion, coinShop, faceFill: () => faceFill(), openGacha, venueTalk: (se) => venueTalk(se), matchFace, openOffice, cpuCard, openClub, openAssoc, open, go, stadium, advance, subSheet, labMatch, townRect, tutPractice, shop, store: () => store(), renderHome: () => renderHome(), clubhouseBg: () => clubhouseBg(), isMatchWeek: () => isMatchWeek(), get view() { return view; }, staffFace: (k) => staffFace(k), get save() { return save; }, get drill() { return clubDrill; }, faceURL, starFace, setDrill(d) { clubDrill = d; drillT0 = -1; drillSnap = true; } };
   window.__career.openCloud = openCloud; window.__career.cpuCard = (t, i) => cpuCard(t, i, $("#career"));
   window.__career.shop = (t) => shop(t); window.__career.premDaily = () => premDaily(); window.__career.loginDaily = () => loginDaily(); window.__career.unpack = (c) => unpackCode(c); window.__career.cloudInfo = (sv) => cloudInfoOf(sv); window.__career.go = (v) => go(v);
   window.__career.embURL = () => { try { return save ? embFromLook(C.ensureClub(save).emb, 96) : ''; } catch (_) { return ''; } };   // 版680：設定のアカウントIDの横に出す、自分のクラブのエンブレム
@@ -6632,6 +6637,7 @@
     if (m === 'career') window.__career.open();
     else if (m === 'cloud') { window.__career.openCloud(); return; }
     else if (m === 'free') $('#newGame').click();
+    else if (m === 'asdemo') { sheet.hidden = true; if (!window.__career.save) window.__career.open(); setTimeout(() => { window.__career.asiaInviteDemo(); }, 300); return; }   // 版1494：（テスト用）D1優勝のあとの、アジアの招待状
     else if (m === 'wldemo' || m === 'wcdemo') { sheet.hidden = true; if (!window.__career.save) window.__career.open(); setTimeout(() => { window.__career[m === 'wldemo' ? 'worldInvite' : 'worldChampion'](true); }, 300); return; }   // 版1493：（テスト用）記録は何も変えない
     else if (m === 'champdemo') { sheet.hidden = true; if (!window.__career.save) window.__career.open(); setTimeout(() => { window.__career.champDemo(); }, 300); return; }   // 版581：（テスト用）
     else if (m === 'testkk') { const sv = window.__career.save; sv.kakera = (sv.kakera || 0) + 1000; window.__career.store(); sheet.hidden = true; try { window.__career.renderHome(); } catch (_) {} return; }
