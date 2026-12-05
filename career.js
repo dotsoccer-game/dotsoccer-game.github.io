@@ -925,6 +925,13 @@
     }
   }
   // リーグ戦の結果
+  /* 版1509：自分のリーグが奇数（海外のリーグ）の時、自分が休みの節は、その週が来たら自動で進める */
+  const myBye = (lg) => lg && lg.round < lg.rounds.length && !lg.rounds[lg.round].some(([a, b]) => lg.teams[a].me || lg.teams[b].me);
+  function byeTick(save) {
+    const lg = save.league; let n = 0;
+    while (myBye(lg) && lg.weeks[lg.round] <= save.week) { finishRound(save, [0, 0], null); n++; }
+    return n;
+  }
   function finishRound(save, myScore, playedIdx) {
     const lg = save.league, r = rng(save), me = meIdx(save);
     const res = [];
@@ -935,7 +942,7 @@
       record(lg, a, b, s[0], s[1]); res.push({ a, b, s });
     }
     lg.results.push(res); lg.round++;
-    afterPlayed(save, playedIdx, r, false);
+    if (playedIdx !== null) afterPlayed(save, playedIdx, r, false);   // 版1509：自分が休みの節（null）は、選手の疲れや成長はない
     return res;
   }
   // ハーフタイムの「途中経過」：このあと finishRound で出る結果を、乱数を進めずに先に計算する（前半の点数は、その中から前半に入った分）
@@ -1073,8 +1080,11 @@
   function nextFixture(save) {
     const me = save.team.name, list = [];
     const lg = save.league;
+    if (lg && lg.rounds) byeTick(save);   // 版1509：試合の前に、もう来ている休みの節を進めておく（自分の試合の節が、必ずいまの節になるように）
     if (lg.round < lg.rounds.length) {
-      const pr = lg.rounds[lg.round].find(([a, b]) => lg.teams[a].me || lg.teams[b].me);
+      let ri = lg.round; while (ri < lg.rounds.length && !lg.rounds[ri].some(([a, b]) => lg.teams[a].me || lg.teams[b].me)) ri++;   // 版1509：自分が休みの節は飛ばす
+      const pr = ri < lg.rounds.length && ri === lg.round ? lg.rounds[ri].find(([a, b]) => lg.teams[a].me || lg.teams[b].me) : null;
+      if (ri > lg.round && ri < lg.rounds.length) { const p2 = lg.rounds[ri].find(([a, b]) => lg.teams[a].me || lg.teams[b].me), home = lg.teams[p2[0]].me; list.push({ kind: 'league', comp: lg.name, label: `第${ri + 1}節`, round: ri + 1, week: lg.weeks[ri], home, bye: true, opp: findTeam(save, lg.teams[home ? p2[1] : p2[0]].name) }); }
       if (pr) { const home = lg.teams[pr[0]].me; list.push({ kind: 'league', comp: lg.name, label: `第${lg.round + 1}節`, round: lg.round + 1, week: lg.weeks[lg.round], home, opp: findTeam(save, lg.teams[home ? pr[1] : pr[0]].name) }); }
     }
     const cup = save.cup;
@@ -1356,8 +1366,7 @@
     /* 版1486：D1 → アジアチャレンジリーグ → ワールドリーグ。海外のリーグに入る時は、そのリーグの最下位のクラブが1年休む（自分が入る分）。出る時は、休んでいたクラブが戻る */
     const W0 = save.world, RK = { asia: 'asiaRest', dream: 'dreamRest' };
     for (const id of ['asia', 'dream']) if (!lists[id]) lists[id] = (W[id] || []).map((t) => t.name);
-    const enterAb = (id) => { const rest = (fin[id] || lists[id]).slice().reverse().find((n) => n !== me && lists[id].includes(n));
-      if (rest) { lists[id] = lists[id].filter((n) => n !== rest); W0[RK[id]] = (W[id] || []).find((t) => t.name === rest) || null; } };
+    const enterAb = () => {};   // 版1509：海外のリーグに入っても、どのクラブも休まない（12クラブ＋自分の13チームで戦う。毎節1チームが休み）
     const leaveAb = (id) => { const t = W0[RK[id]]; if (t && !lists[id].includes(t.name)) lists[id].push(t.name); };
     const nAb = (id) => (fin[id] || lists[id]).length;
     if (fromId === 'd1' && pos === 1 && dreamGo(save)) {   // D1優勝で招待を受けた：アジアへ
@@ -1371,6 +1380,7 @@
     } else if (fromId === 'dream' && pos >= nAb('dream') - 1) {   // ワールドの下位2チーム：アジアへ
       move(me, 'dream', 'asia'); leaveAb('dream'); enterAb('asia');
     }
+    for (const id of ['asia', 'dream']) leaveAb(id);   // 版1509：前の版で休んでいたクラブは、シーズンの終わりに戻す
     /* 地域2部の東西を6チームずつにそろえる（あふれた方から移す） */
     for (let guard = 0; guard < 6 && Math.abs(lists.regE2.length - lists.regW2.length) > 1; guard++) {
       const [big, small] = lists.regE2.length > lists.regW2.length ? ['regE2', 'regW2'] : ['regW2', 'regE2'];
@@ -2184,6 +2194,7 @@
     save.week++;
     out.campStart = CAMPS.some((c) => c.from === save.week);
     const lg = save.league;
+    byeTick(save);   // 版1509：自分が休みの節を進める
     out.leagueDone = lg.round >= lg.rounds.length && !lg.doneShown;
     if (out.leagueDone) { lg.doneShown = true; out.pos = standings(save).findIndex((t) => t.me) + 1; }
     seasonWrapTick(save, out);
