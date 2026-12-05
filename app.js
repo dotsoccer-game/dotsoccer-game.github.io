@@ -417,7 +417,7 @@
   }
   function loop0(now) {
     if (!playing || !match) return;
-    const dt = Math.min(0.1, (now - lastNow) / 1000);
+    const dt = Math.min(0.25, (now - lastNow) / 1000);   // 版1511：重い1コマがあっても試合の時間を落とさない（前は0.1秒で止めていて、スマホで動きが重い時に全体がスローに見えていた）
     lastNow = now;
     window.__showPh = show ? show.phase : '';
     { const fb = document.getElementById('premFF'); if (fb && fb.hidden !== ffHide()) fb.hidden = ffHide(); }   // 版769：試合が終わったら（ハーフタイムのロッカーでも）早送りは消す
