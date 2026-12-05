@@ -2457,25 +2457,24 @@
         { const h2 = hc || (np.faceKey && root.STAR_HAIR && root.STAR_HAIR[np.faceKey]); if (h2 != null) np.hairColor = h2; }
         np.gweak = 0; gachaWeak(np); L[i] = np; }
     } catch (_) {} for (const p of [...save.team.players, ...(save.reserve || [])]) { if (p.gsrc && (p.gweak || 0) < 2) gachaWeak(p); if (p.gsrc && p.uniq && D.UNIQ[p.uniq] && D.UNIQ[p.uniq].hair) p.hairColor = D.UNIQ[p.uniq].hair; if (p.gsrc && p.uniq && D.UNIQ[p.uniq] && D.UNIQ[p.uniq].skin != null) p.skin = D.UNIQ[p.uniq].skin; if (p.gsrc && !p.faceKey && !(p.gen > 0) && root.STAR_FACES && p.gsrc in root.STAR_FACES) p.faceKey = p.gsrc; }   /* 版1379：前に来たドリームの選手にも顔の絵 */ }   // 版555：前に来た国内屈指級の髪の色も直す
-  /* 版1503：海外スカウト（アジアスカウト・ワールドスカウト）。毎月1日に、そのリーグの2チームずつ入れかわる（6か月で全12チームが1回ずつ）。
+  /* 版1503：海外スカウト。版1504：アジアとワールドを1つにまとめた。毎月1日に、アジア1チーム＋ワールド1チームの組み合わせに入れかわる（12か月で全チームが1回ずつ）。
      ☆5（1%）＝今月の2チームのスター選手、☆4（4%）＝今月の2チームのふつうの選手、☆3〜☆1（95%）＝国内の選手。値段・天井（200回で☆5確定）は国内のスカウトと同じ。
-     アジアスカウトはアジアの招待が届いてから、ワールドスカウトはワールドの招待が届いてから引ける */
+     アジアの招待が届いてから引ける。ワールドのチームの選手は、ワールドの招待が届くまでは出ない（その間は、アジアのチームの選手だけ） */
   const OV_ORDER = { asia: ['seoul', 'tehran', 'riyadh', 'sydney', 'beijing', 'doha', 'ulsan', 'abudhabi', 'shanghai', 'tashkent', 'bangkok', 'hanoi'],
     dream: ['madrid', 'barcelona', 'manchester', 'milano', 'paris', 'munchen', 'london', 'rio', 'lisboa', 'buenosaires', 'amsterdam', 'istanbul'] };
-  const OV_NAME = { asia: 'アジアスカウト', dream: 'ワールドスカウト' };
   const worldKnown = (save) => !!(save && (save.worldSeen || (save.league && save.league.id === 'dream') || (save.history || []).some((h) => h.lgId === 'dream')));
-  const ovOpen = (save, tier) => (tier === 'asia' ? dreamKnown(save) : tier === 'dream' ? dreamKnown(save) && worldKnown(save) : false);
-  function ovBanner(tier, date) {
-    const d = date || new Date(), m = (d.getFullYear() - GACHA_START[0]) * 12 + d.getMonth() - GACHA_START[1], L = OV_ORDER[tier], k = ((m % 6) + 6) % 6;
-    const teams = [L[k * 2], L[k * 2 + 1]].filter((id) => ROSTERS[id]), end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+  const ovOpen = (save) => dreamKnown(save);
+  function ovBanner(save, date) {
+    const d = date || new Date(), m = (d.getFullYear() - GACHA_START[0]) * 12 + d.getMonth() - GACHA_START[1], k = ((m % 12) + 12) % 12, end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+    const wOpen = worldKnown(save), teams = [{ tid: OV_ORDER.asia[k], lg: 'asia', open: true }, { tid: OV_ORDER.dream[k], lg: 'dream', open: wOpen }].filter((t) => ROSTERS[t.tid]);
     const stars = [], regs = [];
-    for (const tid of teams) for (const q of rosterAt(tid, 1).players) (starOf(tid, q) >= 5 ? stars : regs).push({ tid, no: q.no });
-    return { id: 'ov-' + tier, ov: tier, name: OV_NAME[tier], teams, stars, regs, until: `${end.getMonth() + 1}月${end.getDate()}日` };
+    for (const t of teams) if (t.open) for (const q of rosterAt(t.tid, 1).players) (starOf(t.tid, q) >= 5 ? stars : regs).push({ tid: t.tid, no: q.no });
+    return { id: 'ov', ov: true, name: '海外スカウト', teams, stars, regs, until: `${end.getMonth() + 1}月${end.getDate()}日` };
   }
   function gachaPull(save, n, r, bnIn) {
     r = r || Math.random; const bn = bnIn || gachaBanner(), cost = n >= 10 ? GACHA_COST.ten : GACHA_COST.one * n;
     if (bn.all && !gachaReady(save)) return null;   // 版981：ピックアップを4人選ぶまでは引けない
-    if (bn.ov && (!ovOpen(save, bn.ov) || !bn.stars.length)) return null;   // 版1503：海外スカウトは、招待が届いてから
+    if (bn.ov && (!ovOpen(save) || !bn.stars.length)) return null;   // 版1503：海外スカウトは、招待が届いてから
     if (goldOf(save) < cost) return null;   // 版1195：スカウトは金のコインだけで（銀のDコインは特訓カード用）
     { const e = earnedOf(save); save.coins -= cost; save.earned = e; } ensureGacha(save).total += n;
     const picks = []; for (let i = 0; i < n; i++) picks.push(gachaOne(save, bn, r, n >= 10 && i === n - 1 && !picks.some((x) => x.star >= 3) ? 3 : 0));   // 10連は☆3以上を1人確定

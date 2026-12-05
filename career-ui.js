@@ -4988,13 +4988,12 @@
   let gcTier = 'jp';   // 版1503：スカウトのタブ（国内・アジア・ワールド）
   function openGacha() {
     const el = fullScreen('gachaScreen', 'std-wrap gc-wrap'), box = el.querySelector('.lk-box');
-    const tiers = () => ['asia', 'dream'].filter((t) => C.ovOpen(save, t));
-    const tabsHTML = () => { const ts = tiers(); if (!ts.length) return ''; return `<div class="gc7-tabs">${[['jp', '国内'], ...ts.map((t) => [t, t === 'asia' ? 'アジア' : 'ワールド'])].map(([k, l]) => `<button data-tier="${k}" class="${gcTier === k ? 'on' : ''}">${l}</button>`).join('')}</div>`; };
+    const tabsHTML = () => { if (!C.ovOpen(save)) return ''; return `<div class="gc7-tabs">${[['jp', '国内'], ['ov', '海外']].map(([k, l]) => `<button data-tier="${k}" class="${gcTier === k ? 'on' : ''}">${l}</button>`).join('')}</div>`; };
     const g = C.ensureGacha(save);
     if (!g.gift) { g.gift = 1; save.coins = (save.coins || 0) + 2000; store(); setTimeout(() => coachAsk('スカウトがオープンしました！<br>記念に <b>2,000コイン</b> をプレゼントします。<br>さっそく選手をスカウトしてみましょう！', [{ label: 'OK', value: true }], 'sec'), 300); }
     const draw = () => {
-      if (gcTier !== 'jp' && !C.ovOpen(save, gcTier)) gcTier = 'jp';
-      if (gcTier !== 'jp') { const ob = C.ovBanner(gcTier); drawOv(ob, C.GACHA_PITY - (g.pity[ob.id] || 0)); return; }
+      if (gcTier !== 'jp' && !C.ovOpen(save)) gcTier = 'jp';
+      if (gcTier !== 'jp') { const ob = C.ovBanner(save); drawOv(ob, C.GACHA_PITY - (g.pity[ob.id] || 0)); return; }
       const bn = C.gachaBanner(), left = C.GACHA_PITY - (g.pity[bn.id] || 0);
       if (bn.all) { drawAll(bn, left); return; }   // 版910：国内屈指の全員集合
       const U = bn.uniq, q = C.rosterAt(bn.tid, 1).players.find((x) => x.no === bn.no);
@@ -5043,14 +5042,15 @@
       wire({ chip: cc, all: true });
     };
     const drawOv = (bn, left) => {   // 版1503：海外スカウト（今月の2チーム）
-      const cc = bn.ov === 'asia' ? ['#0f7a52', '#ffd23a', '#7dffc0'] : ['#1a3fa0', '#ffd23a', '#9fc2ff'];
-      const team = (tid) => { const t = C.TEAM_BY_ID[tid] || {}, ss = bn.stars.filter((x) => x.tid === tid);
-        return `<div class="gc7-tm"><div class="gc7-th"><img src="${emblemURL(t.name, 72)}" alt=""><b>${esc(t.name || '')}</b></div><div class="gc7-ss">${ss.map((x) => { const q = C.gachaQ ? C.gachaQ(x.tid, x.no) : C.rosterAt(x.tid, 1).players.find((y) => y.no === x.no), U = (q && q.uq && D.UNIQ[q.uq]) || {}, own = [...save.team.players, ...(save.reserve || [])].find((p) => p.gsrc === x.tid + '_' + x.no);
+      const cc = ['#1a3fa0', '#ffd23a', '#9fc2ff'];
+      const team = (tm) => { const tid = tm.tid, t = C.TEAM_BY_ID[tid] || {}, ss = bn.stars.filter((x) => x.tid === tid);
+        if (!tm.open) return `<div class="gc7-tm ${tm.lg} lock"><div class="gc7-th"><i class="gc7-lg">ワールド</i><b>？？？</b></div><div class="gc7-ss"><p class="gc7-lk">ワールドリーグの招待が届くと、<br>このチームの選手も出るようになります</p></div></div>`;
+        return `<div class="gc7-tm ${tm.lg}"><div class="gc7-th"><img src="${emblemURL(t.name, 72)}" alt=""><b>${esc(t.name || '')}</b><i class="gc7-lg">${tm.lg === 'asia' ? 'アジア' : 'ワールド'}</i></div><div class="gc7-ss">${ss.map((x) => { const q = C.gachaQ ? C.gachaQ(x.tid, x.no) : C.rosterAt(x.tid, 1).players.find((y) => y.no === x.no), U = (q && q.uq && D.UNIQ[q.uq]) || {}, own = [...save.team.players, ...(save.reserve || [])].find((p) => p.gsrc === x.tid + '_' + x.no);
           return `<div class="gc7-s">${gcFace(x.tid, q, 'gc7-f')}<b>${esc(q.name)}</b><span><i class="${POSC[q.pos] || ''}">${esc(q.pos)}</i>☆5</span><small>${esc((U.rn && Object.values(U.rn)[0]) || U.name || '')}</small>${own ? `<em>所持 ${own.totsu || 0}凸</em>` : ''}</div>`; }).join('')}</div></div>`; };
       box.innerHTML = `<div class="gc gc2 gc3 gc4 gc7" style="--c0:${cc[0]};--c1:${cc[1]};--c2:${cc[2]}">
         <div class="gc2-bg"></div>
-        <div class="gc7-art ${bn.ov}"><div class="gc7-h"><b>${esc(bn.name)}</b><span>今月の2チーム（${esc(bn.until)}まで）</span></div><div class="gc7-tms">${bn.teams.map(team).join('')}</div>
-          <p class="gc7-n">☆5は、この2チームのスター選手（${bn.stars.length}人）のだれか。☆4は、この2チームのふつうの選手のだれか。毎月1日に、次の2チームに入れかわります。</p></div>${tabsHTML()}
+        <div class="gc7-art"><div class="gc7-h"><b>${esc(bn.name)}</b><span>今月の組み合わせ：アジア＋ワールド（${esc(bn.until)}まで）</span></div><div class="gc7-tms">${bn.teams.map(team).join('')}</div>
+          <p class="gc7-n">☆5は、このスター選手（${bn.stars.length}人）のだれか。☆4は、このチームのふつうの選手のだれか。毎月1日に、アジア1チーム＋ワールド1チームの次の組み合わせに入れかわります。</p></div>${tabsHTML()}
         <div class="gc3-ttl"><b>スカウト</b></div>
         <div class="gc3-pills"><span class="gc3-coin">${COIN}<b>${C.goldOf(save).toLocaleString()}</b></span>
         <span class="gc3-kk"><img class="kk-ico" src="icons/kakera.png" alt="カケラ" draggable="false">覚醒のカケラ<b>${(save.kakera || 0).toLocaleString()}</b></span></div>
@@ -5087,11 +5087,11 @@
       box.querySelector('.gc-auto').onclick = () => { g.auto = ((g.auto || 0) + 1) % 4;   /* 版979：★3以下も */ store(); draw(); };
       box.querySelectorAll('[data-tier]').forEach((b) => b.onclick = () => { gcTier = b.dataset.tier; draw(); });
       if (U.ov) { const bn = U.ov, r5 = C.GACHA_RATE[0][1], r4 = C.GACHA_RATE[1][1];
-        box.querySelector('.gc-rate').onclick = () => coachAsk(`<b>出る確率（${esc(bn.name)}）</b><br>${C.GACHA_RATE.map(([st, pc]) => `☆${st}：${pc}%`).join('　')}<br><small>☆5は、今月の2チームのスター選手${bn.stars.length}人のだれか（1人あたり約${(r5 / bn.stars.length).toFixed(3)}%）。<br>☆4は、今月の2チームのふつうの選手${bn.regs.length}人のだれか（1人あたり約${(r4 / bn.regs.length).toFixed(3)}%）。<br>☆3〜☆1は、国内の選手（国内のスカウトと同じ）。<br>このスカウトで${C.GACHA_PITY}回引くまでに☆5が出なければ、${C.GACHA_PITY}回目で☆5が確定（☆5が出たら数え直し。月が変わっても数は引きつぐ）。<br>10回スカウトは、☆3以上が1人確定。</small>`, [{ label: 'とじる', value: true }], 'sec'); }
+        box.querySelector('.gc-rate').onclick = () => coachAsk(`<b>出る確率（${esc(bn.name)}）</b><br>${C.GACHA_RATE.map(([st, pc]) => `☆${st}：${pc}%`).join('　')}<br><small>☆5は、今月のスター選手${bn.stars.length}人のだれか（1人あたり約${(r5 / bn.stars.length).toFixed(3)}%）。<br>☆4は、今月のチームのふつうの選手${bn.regs.length}人のだれか（1人あたり約${(r4 / bn.regs.length).toFixed(3)}%）。<br>☆3〜☆1は、国内の選手（国内のスカウトと同じ）。<br>このスカウトで${C.GACHA_PITY}回引くまでに☆5が出なければ、${C.GACHA_PITY}回目で☆5が確定（☆5が出たら数え直し。月が変わっても数は引きつぐ）。<br>10回スカウトは、☆3以上が1人確定。</small>`, [{ label: 'とじる', value: true }], 'sec'); }
       else box.querySelector('.gc-rate').onclick = () => U.all ? coachAsk(`<b>出る確率</b><br>${C.GACHA_RATE.map(([st, pc]) => `☆${st}：${pc}%`).join('　')}<br><small>☆5が出たら、${Math.round(C.GACHA_PU_RATE * 100)}%で選んだピックアップ${C.GACHA_PU_N}人のだれか（1人あたり約${(C.GACHA_RATE[0][1] * C.GACHA_PU_RATE / C.GACHA_PU_N).toFixed(3)}%）、${Math.round((1 - C.GACHA_PU_RATE) * 100)}%でそれ以外の国内屈指${C.gachaUniqList().length - C.GACHA_PU_N}人のだれか（1人あたり約${(C.GACHA_RATE[0][1] * (1 - C.GACHA_PU_RATE) / (C.gachaUniqList().length - C.GACHA_PU_N)).toFixed(3)}%）。<br>${C.GACHA_PITY}回引くまでにピックアップの☆5が出なければ、${C.GACHA_PITY}回目でピックアップの☆5が確定（ピックアップの☆5が出たら数え直し。ピックアップ外の☆5では数え直さない）。<br>10回スカウトは、☆3以上が1人確定。</small>`, [{ label: 'とじる', value: true }], 'sec') : coachAsk(`<b>出る確率</b><br>${C.GACHA_RATE.map(([st, pc]) => `☆${st}：${pc}%`).join('　')}<br><small>☆5は今月のピックアップの${esc(U.who)}だけ。<br>このスカウトで${C.GACHA_PITY}回引くと、${esc(U.who)}が確定（出たら数え直し）。<br>10回スカウトは、☆3以上が1人確定。</small>`, [{ label: 'とじる', value: true }], 'sec');
       box.querySelectorAll('.gc2-btn').forEach((b) => b.onclick = async () => {
         if (!U.ov && !C.gachaReady(save)) { await coachAsk('先にピックアップを4人選んでね。<br>☆5が出たら、選んだ4人のだれかが出やすくなります。', [{ label: '選ぶ', value: true }], 'sec'); if (await puPick()) draw(); return; }
-        const n = +b.dataset.n, res = C.gachaPull(save, n, null, U.ov ? C.ovBanner(U.ov.ov) : undefined);
+        const n = +b.dataset.n, res = C.gachaPull(save, n, null, U.ov ? C.ovBanner(save) : undefined);
         if (!res) { coachAsk('コインが足りません。<br>カップ戦で勝つと、コインがもらえますよ。', [{ label: 'OK', value: true }], 'sec'); return; }
         store(); await gachaShow(el, res); draw();
       });

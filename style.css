@@ -5217,8 +5217,7 @@ html,body,button,a,[data-go],[data-a]{touch-action:manipulation}   /* 版1079：
 .gc7-tabs button{min-width:104px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.55);background:rgba(10,18,40,.8);color:#dfe6ff;font:900 20px/1 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;cursor:pointer}
 .gc7-tabs button.on{background:linear-gradient(180deg,#ffe27a,#d4a017);color:#2a1a00;border-color:#fff3c0}
 .gc7-art{position:absolute;left:30px;top:82px;width:808px;height:606px;border-radius:18px;border:4px solid #e8b52a;box-shadow:0 0 22px rgba(232,181,42,.55),0 10px 24px rgba(0,0,0,.6);box-sizing:border-box;padding:14px 18px;color:#fff;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;overflow:hidden}
-.gc7-art.asia{background:radial-gradient(ellipse at 50% 0%,#1f8a63 0%,#0b3d2c 55%,#04160f 100%)}
-.gc7-art.dream{background:radial-gradient(ellipse at 50% 0%,#2a5fc4 0%,#0d2560 55%,#040b1f 100%)}
+.gc7-art{background:linear-gradient(90deg,#0b3d2c 0%,#0a2a3e 50%,#0d2560 100%)}
 .gc7-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid rgba(255,226,122,.6);padding-bottom:8px}
 .gc7-h b{font:900 34px/1 inherit;color:#ffe27a;letter-spacing:.06em;text-shadow:0 2px 0 #000}
 .gc7-h span{font:800 18px/1 inherit;color:#e8eeff}
@@ -5236,6 +5235,12 @@ html,body,button,a,[data-go],[data-a]{touch-action:manipulation}   /* 版1079：
 .gc7-s small{font:800 15px/1.2 inherit;color:#d8e4ff}
 .gc7-s em{position:absolute;right:8px;top:6px;font:900 13px/1 inherit;font-style:normal;background:#ffe27a;color:#2a1a00;border-radius:6px;padding:3px 6px}
 .gc7-n{margin:10px 0 0;font:700 15px/1.5 inherit;color:#dfe6ff}
-.gc7-art.asia .gc7-s{grid-template-columns:150px 1fr;padding:10px}
-.gc7-art.asia .gc7-f{width:150px;height:150px}
-.gc7-art.asia .gc7-s b{font-size:30px}
+.gc7-tm.asia{background:rgba(20,140,95,.22);border:2px solid rgba(125,255,192,.35)}
+.gc7-tm.dream{background:rgba(42,95,196,.25);border:2px solid rgba(159,194,255,.35)}
+.gc7-tm.asia .gc7-s{grid-template-columns:150px 1fr;padding:10px}
+.gc7-tm.asia .gc7-f{width:150px;height:150px}
+.gc7-tm.asia .gc7-s b{font-size:30px}
+.gc7-lg{margin-left:auto;font-style:normal;font:900 14px/1 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;padding:5px 8px;border-radius:6px;background:rgba(255,255,255,.15);color:#fff;white-space:nowrap}
+.gc7-tm.asia .gc7-lg{background:#0f7a52}.gc7-tm.dream .gc7-lg{background:#1a3fa0}
+.gc7-tm.lock{opacity:.75}
+.gc7-lk{margin:0;text-align:center;font:800 18px/1.6 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#cfd8f0}
