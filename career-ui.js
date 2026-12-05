@@ -3892,7 +3892,7 @@
     const ROWS = [
       ...(C.dreamKnown(save) ? [...(wlKnown() ? [{ id: 'dream', ids: ['dream'], name: 'ワールドリーグ（海外）', up: '世界一のクラブ（下位2チームはアジアチャレンジリーグへ戻る）', upB: 0 }] : []),
         ...(asKnown() ? [{ id: 'asia', ids: ['asia'], name: 'アジアチャレンジリーグ（海外）', up: 'アジア一のクラブ。優勝するとワールドリーグへ（下位2チームは日本のD1へ戻る）', upB: C.PRIZE_UP[6] }] : []),
-        { id: 'd1', ids: ['d1'], name: 'D1リーグ', up: '日本一のクラブ。海外のアジアチャレンジリーグから招待が届く（行くかどうかは選べる）', upB: C.PRIZE_UP[5] }] : [{ id: 'd1', ids: ['d1'], name: 'D1リーグ', up: '日本一のクラブ（いちばん上のリーグ）', upB: 0 }]),
+        { id: 'd1', ids: ['d1'], name: 'D1リーグ', up: '日本一のクラブ。海外のアジアチャレンジリーグへ（招待が届く）', upB: C.PRIZE_UP[5] }] : [{ id: 'd1', ids: ['d1'], name: 'D1リーグ', up: '日本一のクラブ（いちばん上のリーグ）', upB: 0 }]),
       { id: 'd2', ids: ['d2'], name: 'D2リーグ', up: 'D1への入れ替え戦へ（2位までが出場。勝てばD1へ）', upB: C.PRIZE_UP[4] },
       { id: 'd3', ids: ['d3'], name: 'D3リーグ', up: 'そのままD2へ昇格', upB: C.PRIZE_UP[3] },
       { id: 'reg1', ids: ['regE1', 'regW1'], name: '地域1部リーグ（東・西）', up: '「D3昇格トーナメント」へ（2位までが出場。勝てばD3へ）', upB: C.PRIZE_UP[2] },
@@ -4493,16 +4493,14 @@
     const emb = of.teams.map((n) => `<div class="dr-t"><img src="${emblemURL(n, 72)}" alt=""><b>${esc(n)}</b></div>`).join('');
     box.innerHTML = `<div class="dr-bg"></div><div class="dr-in"><div class="dr-k">INVITATION</div><h2 class="dr-h">ASIA CHALLENGE LEAGUE</h2><p class="dr-s">${esc(save.team.name)} 殿<br>日本一、おめでとうございます。来シーズン、アジアチャレンジリーグへお迎えしたく、ここにご招待いたします。</p>
       <div class="dr-g">${emb}</div><p class="dr-n">アジアの強豪12クラブのリーグ（能力はD1よりずっと上）。優勝すると、世界の名門が集まるワールドリーグへ。下位2チームになると、日本のD1へ戻ります。<br>海外のリーグにいる間は、国内カップには出られません。</p>
-      <div class="dr-b"><button data-v="1" class="dr-go">挑戦する</button><button data-v="0" class="dr-st">日本に残る</button></div></div>`;
+      <div class="dr-b"><button data-v="1" class="dr-go">アジアへ挑む</button></div></div>`;   /* 版1507：招待は断れない（D1で優勝したら必ずアジアへ） */
     el.hidden = false; el._fit();
     try { DotSound.play('reveal5'); } catch (_) {}
     await blackClear(400);
-    let go = await new Promise((res) => box.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => res(b.dataset.v === '1')));
-    if (!go) { const sure = await coachAsk('招待を断って、来年も日本のD1で戦いますか？<br>（また D1で優勝すれば、招待は届きます）', [{ label: '日本に残る', value: true }, { label: 'やっぱり挑戦する', value: false }], 'sec'); if (!sure) go = true; }
+    await new Promise((res) => { box.querySelector('[data-v]').onclick = res; }); const go = true;
     if (!demo) { C.decideDream(save, go); store(); }   // 版1494：開発用の確認では、記録は変えない
     await blackFade(300); el.hidden = true;
-    await talkScreen(go ? [{ ...F, text: '来年は、アジアが相手ですね……！\nその先には、世界が待っています。' }, { ...F, text: 'アジアチャレンジリーグの順位表は、サッカー協会の「成績」から見られます。\n相手を、よく調べておきましょう！' }]
-      : [{ ...F, text: 'わかりました。来年も、日本の王者として戦いましょう。\nまたD1で優勝すれば、招待は届くはずです。' }], bg);
+    await talkScreen([{ ...F, text: '来年は、アジアが相手ですね……！\nその先には、世界が待っています。' }, { ...F, text: 'アジアチャレンジリーグの順位表は、サッカー協会の「成績」から見られます。\n相手を、よく調べておきましょう！' }], bg);
     if (demo) await blackClear(300);
   }
   /* 版1493：アジアで優勝した時：ワールドリーグから招待状が届く（アジアの優勝は、そのままワールドリーグへ上がる） */
