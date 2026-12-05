@@ -4001,7 +4001,7 @@
   // ---- スター選手の専用の顔（シャツをチームの色に塗り替える。GKは黄色）----
   const starImgs = {}, starURLs = new Map();
   const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-  function starKey(tid, q) { const F = window.STAR_FACES; if (F && q && q.face && !q.face.startsWith('mob_') && q.face in F) return q.face; if (F && q && q.face) return null; return F && q && !q.gen && (tid + '_' + q.no) in F ? tid + '_' + q.no : null; }   /* 移籍してきた選手は、元の顔のまま（版455） */
+  function starKey(tid, q) { const F = window.STAR_FACES; if (F && q && q.face && !/^w?mob_/.test(q.face) && q.face in F) return q.face; if (F && q && q.face) return null; return F && q && !q.gen && (tid + '_' + q.no) in F ? tid + '_' + q.no : null; }   /* 移籍してきた選手は、元の顔のまま（版455） */
   // 版513：自分のチームに来た選手の顔は、ほかの選手と同じ大きさに見えるよう縮めて下にそろえる
   const STAR_FIT = 0.8;
   function starFace(key, shirt, gk, fit, gkShirt, K) {
@@ -4054,9 +4054,11 @@
   const mobMaps = {};
   function mobKey(tid, q) {
     const F = window.STAR_FACES; if (!F || !('mob_1' in F)) return null;
-    { const rp = q.face ? q : C.rosterOfTeam(tid, 1).players.find((p) => p.no === q.no); if (rp && rp.face) return rp.face.startsWith('mob_') ? rp.face : null; }   /* 移籍してきた選手は、元の顔のまま（版455） */
+    { const rp = q.face ? q : C.rosterOfTeam(tid, 1).players.find((p) => p.no === q.no); if (rp && rp.face) return /^w?mob_/.test(rp.face) ? rp.face : null; }   /* 移籍してきた選手は、元の顔のまま（版455） */
     if (!mobMaps[tid]) {
       const ro = C.rosterOfTeam(tid, 1), used = new Set(), map = {}, N = Object.keys(F).filter((k) => k.startsWith('mob_')).length;
+      const wm = window.DotWmobAssign && window.DotWmobAssign(tid, ro.players.slice().sort((a, b) => a.no - b.no).filter((p) => !starKey(tid, p) && !p.face), F);   /* 版1483：世界のチームは海外の顔 */
+      if (wm) { mobMaps[tid] = wm; return wm[q.no] || null; }
       for (const p of ro.players.slice().sort((a, b) => a.no - b.no)) {
         if (starKey(tid, p) || p.face) continue;
         let h = 7; for (const ch of tid + '|' + p.no + '|' + p.name) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0;

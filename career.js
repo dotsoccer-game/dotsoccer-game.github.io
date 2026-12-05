@@ -339,6 +339,28 @@
     if (p.uniq && ngOf(p).length && p.skills) p.skills = p.skills.filter((k) => !ngOf(p).includes(k));   // 版1377
     return p;
   }
+  // 版1483：世界の12チームのふつうの選手は「海外の顔」（wmob_地域番号）。チームの地域に合わせて、地域ごとの重みで選ぶ（チームの中では重ならない）
+  const WMOB_N = { neu: 9, seu: 9, sam: 9, afr: 5, tme: 4 };
+  const WMOB_W = { london: { neu: 6, seu: 2, afr: 2 }, manchester: { neu: 6, seu: 2, afr: 2 }, amsterdam: { neu: 6, afr: 2, seu: 1, sam: 1 }, munchen: { neu: 6, seu: 2, afr: 1, tme: 1 },
+    madrid: { seu: 6, sam: 2, afr: 1, neu: 1 }, barcelona: { seu: 6, sam: 2, afr: 1, neu: 1 }, milano: { seu: 6, neu: 2, afr: 1, sam: 1 }, lisboa: { seu: 5, sam: 3, afr: 2 },
+    paris: { seu: 4, afr: 4, neu: 1, tme: 1 }, rio: { sam: 7, afr: 2, seu: 1 }, buenosaires: { sam: 7, seu: 3 }, istanbul: { tme: 5, seu: 3, afr: 1, neu: 1 } };
+  function wmobAssign(tid, list, F) {   // list：顔を割り当てる選手（背番号順）。世界のチームでなければ null
+    const W = WMOB_W[tid]; if (!W || !F || !('wmob_neu1' in F)) return null;
+    const used = {}, map = {};
+    for (const p of list) {
+      let h = 7; for (const ch of tid + '|' + p.no + '|' + p.name) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0;
+      let regs = Object.keys(W).filter((r) => (used[r] || new Set()).size < WMOB_N[r]), wt = W;
+      if (!regs.length) { regs = Object.keys(WMOB_N).filter((r) => (used[r] || new Set()).size < WMOB_N[r]); wt = WMOB_N; }   /* チームの地域の顔を使い切ったら、ほかの地域から（同じ顔が2人にならないように） */
+      if (!regs.length) { regs = Object.keys(W); wt = W; }
+      let tot = 0; for (const r of regs) tot += wt[r];
+      let x = h % tot, reg = regs[0]; for (const r of regs) { if (x < wt[r]) { reg = r; break; } x -= wt[r]; }
+      const u = used[reg] || (used[reg] = new Set()), n = WMOB_N[reg];
+      let i = (h >>> 8) % n; for (let k = 0; k < n && u.has(i); k++) i = (i + 1) % n;
+      u.add(i); map[p.no] = 'wmob_' + reg + (i + 1);
+    }
+    return map;
+  }
+  root.DotWmobAssign = wmobAssign;
   // CPUの選手の顔（faces/star）：専用の顔（チームID_背番号）か、チームの中で重ならないモブの顔（career-ui.js の顔と同じ決め方）
   const MOBMAP = {};
   function faceKeyOf(tid, q) {
@@ -349,6 +371,8 @@
     if (!('mob_1' in F)) return null;
     if (!MOBMAP[tid]) {
       const ro = rosterAt(tid, 1), used = new Set(), map = {}, N = Object.keys(F).filter((k) => k.startsWith('mob_')).length;
+      const wm = wmobAssign(tid, ro.players.slice().sort((a, b) => a.no - b.no).filter((p) => !own(p) && !p.face), F);
+      if (wm) { MOBMAP[tid] = wm; return wm[q.no] || null; }
       for (const p of ro.players.slice().sort((a, b) => a.no - b.no)) {
         if (own(p) || p.face) continue;
         let h = 7; for (const ch of tid + '|' + p.no + '|' + p.name) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0;
