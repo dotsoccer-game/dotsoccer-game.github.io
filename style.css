@@ -5180,3 +5180,35 @@ html,body,button,a,[data-go],[data-a]{touch-action:manipulation}   /* 版1079：
 .dr-b button{min-width:260px;padding:16px 0;border-radius:14px;border:3px solid #ffe27a;font:900 28px/1 sans-serif;cursor:pointer}
 .dr-go{background:linear-gradient(180deg,#ffe27a,#d4a017);color:#2a1a00}
 .dr-st{background:rgba(255,255,255,.08);color:#fff}
+/* 版1493：ワールドリーグの招待（アジアの招待と同じ形。色は青と金） */
+.wl-wrap .dr-bg{background:radial-gradient(ellipse at 50% 30%,#1f4f9a 0%,#0c1f4a 55%,#030a1c 100%)}
+.wl-wrap .dr-bg::after{background:repeating-conic-gradient(from 0deg at 50% 30%,rgba(255,255,255,.07) 0 6deg,transparent 6deg 18deg)}
+.wl-wrap .dr-h{font-size:86px}
+.wl-wrap .dr-n b{color:#ffe27a}
+/* 版1493：世界一のお祝い */
+.wc-wrap .lk-box{background:#1a0f00;overflow:hidden}
+.wc-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#ffe9a0 0%,#d49a1c 30%,#5a3200 70%,#1a0f00 100%)}
+.wc-ray{position:absolute;left:50%;top:42%;width:2200px;height:2200px;margin:-1100px 0 0 -1100px;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.16) 0 5deg,transparent 5deg 15deg);animation:wcSpin 24s linear infinite}
+@keyframes wcSpin{to{transform:rotate(360deg)}}
+.wc-conf{position:absolute;inset:0;pointer-events:none}
+.wc-conf i{position:absolute;top:-20px;width:10px;height:16px;opacity:.9;animation:wcFall 4s linear infinite}
+@keyframes wcFall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(760px) rotate(540deg)}}
+.wc-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:60px;color:#fff;text-align:center}
+.wc-k{font:900 26px/1 sans-serif;letter-spacing:.55em;color:#fff6d0;text-shadow:0 2px 0 #6a4000}
+.wc-h{margin:6px 0 0;font:900 120px/1 sans-serif;letter-spacing:.12em;background:linear-gradient(180deg,#fffbe6,#ffd23a 50%,#b8760b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #4a2a00) drop-shadow(0 0 24px rgba(255,240,180,.6));animation:wcPop .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes wcPop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.wc-mid{display:flex;align-items:center;gap:34px;margin-top:10px}
+.wc-emb{width:170px;height:170px;filter:drop-shadow(0 0 18px rgba(255,255,255,.7))}
+.wc-tr{height:170px;filter:drop-shadow(0 0 18px rgba(255,240,160,.9))}
+.wc-name{display:flex;flex-direction:column;gap:8px;min-width:420px}
+.wc-name small{font:800 22px/1 sans-serif;color:#fff2c0;text-shadow:0 2px 0 #4a2a00}
+.wc-name b{font:900 54px/1.1 sans-serif;color:#fff;text-shadow:0 3px 0 #4a2a00,0 0 16px rgba(0,0,0,.4)}
+.wc-faces{display:flex;gap:6px;margin-top:14px}
+.wc-faces i{display:flex;flex-direction:column;align-items:center;width:98px;font-style:normal}
+.wc-faces img{width:88px;height:88px;object-fit:cover;border-radius:50%;border:3px solid #ffe27a;background:#2a1a00}
+.wc-faces b{margin-top:4px;font:800 13px/1.2 sans-serif;color:#fff;text-shadow:0 1px 0 #000;white-space:nowrap;overflow:hidden;max-width:98px;text-overflow:ellipsis}
+.wc-road{display:flex;align-items:center;gap:8px;margin-top:16px;padding:8px 18px;border-radius:30px;background:rgba(0,0,0,.35)}
+.wc-road span{display:flex;align-items:center;gap:4px}
+.wc-road small{font:700 14px/1 sans-serif;color:#fff}
+.wc-road em{font-style:normal;color:#ffe27a;font-size:12px}
+.wc-road .lgi{width:26px;height:26px}

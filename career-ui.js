@@ -2887,6 +2887,8 @@
       const up = byTier(tier + 1), dn = byTier(tier - 1), z = zoneOf(id, pos - 1, nT), place = pos === 1 ? `${lg}優勝！` : `${lg}、${pos}位。`;
       const L = [{ ...F, text: z && (z[0] === 'ex' || (z[0] === 'up' && z[1] !== '昇格')) ? '監督、お疲れさまです。\nリーグ戦の全試合が終わりました。' : '監督、お疲れさまです。\nリーグの全日程が終了しました。' }];   // 版834：1月に入れ替え戦などがある時は、まだ「全日程」ではない
       if (id === 'd1' && pos === 1) L.push({ ...F, text: 'D1リーグ優勝！日本一ですね！\n来年も王者として、よろしくお願いします！' });
+      else if (id === 'asia' && pos === 1) L.push({ ...F, text: 'アジアチャレンジリーグ優勝！\nアジアの頂点ですね！おめでとうございます！' });   // 版1493
+      else if (id === 'dream' && pos === 1) L.push({ ...F, text: 'ワールドリーグ優勝……！\n監督……世界一です！！' });   // 版1493
       else if (z && z[0] === 'up' && z[1] === '昇格') L.push({ ...F, text: `${place}\n来年は${up}ですね！更に厳しいスケジュールにはなりますが、よろしくお願いします！` });
       else if (z && z[0] === 'up') L.push({ ...F, text: `${place}\n1月の「${z[1]}」に出場します。\n勝ち抜けば、来年は${up}です！` });
       else if (z && z[0] === 'ex') L.push({ ...F, text: `${place}\n1月の「${z[1].replace(/（.*）/, '')}」で、${tier === 4 ? 'D1残留' : id === 'd3' ? 'D2昇格' : '残留'}をかけて戦います。` });
@@ -2896,6 +2898,8 @@
       L.push({ ...F, text: 'サッカー協会の順位表で、今年昇格するチーム・降格するチームを見ておきましょう。' });
       await talkScreen(L, `<img class="sec-bg" src="${clubhouseBg()}" alt="">`);
       await new Promise(async (done) => { await blackFade(250); openAssoc({ tab: 'stats', sub: { kind: 'table', id }, direct: true, onClose: async () => { await blackFade(300); done(); } }); await blackClear(300); });
+      if (id === 'asia' && pos === 1) await worldInvite();   // 版1493：アジア優勝のあと、ワールドリーグから招待状
+      if (id === 'dream' && pos === 1) await worldChampion();   // 版1493：世界一のお祝い
       if (id === 'd1' && pos === 1) { await dreamGateCheck(); const of = C.dreamOffer(save); if (of && !of.decided) await dreamSurprise(of); }   // 版1313：D1優勝のあと、海外から招待状が届く（サプライズ）
     }
     if (res.seasonEnd && res.seasonEnd.post) { await facesReady(); await talkScreen([{ name: '秘書', face: staffFace('sec'), art: !!staffImg.sec, text: '監督、お疲れさまです。\n今シーズンの全日程が終了しました。' }], `<img class="sec-bg" src="${clubhouseBg()}" alt="">`); await blackClear(250); }   // 版834：入れ替え戦などが終わってから「全日程が終了」
@@ -4494,6 +4498,51 @@
     await blackFade(300); el.hidden = true;
     await talkScreen(go ? [{ ...F, text: '来年は、アジアが相手ですね……！\nその先には、世界が待っています。' }, { ...F, text: 'アジアチャレンジリーグの順位表は、サッカー協会の「成績」から見られます。\n相手を、よく調べておきましょう！' }]
       : [{ ...F, text: 'わかりました。来年も、日本の王者として戦いましょう。\nまたD1で優勝すれば、招待は届くはずです。' }], bg);
+  }
+  /* 版1493：アジアで優勝した時：ワールドリーグから招待状が届く（アジアの優勝は、そのままワールドリーグへ上がる） */
+  async function worldInvite(demo) {
+    await facesReady();
+    const F = { name: '秘書', face: staffFace('sec'), art: !!staffImg.sec }, bg = `<img class="sec-bg" src="${clubhouseBg()}" alt="">`;
+    await talkScreen([{ ...F, text: '監督……！\nアジア制覇の知らせが世界に届いたようです。\nまた一通、手紙が来ました。' }, { ...F, text: '差出人は……「ワールドリーグ」。\nヨーロッパと南米の名門、世界のトップ12クラブだけが戦うリーグです。' }, { ...F, text: 'アジアの王者だけが、招かれるそうです。\n開けますね……！' }], bg);
+    const el = fullScreen('worldScreen', 'dr-wrap wl-wrap'), box = el.querySelector('.lk-box');
+    const lg = ((save.world && save.world.leagues && save.world.leagues.dream) || []).map((t) => t.name).filter((n) => n !== save.team.name).slice(0, 12);
+    const emb = lg.map((n) => `<div class="dr-t"><img src="${emblemURL(n, 72)}" alt=""><b>${esc(n)}</b></div>`).join('');
+    box.innerHTML = `<div class="dr-bg"></div><div class="dr-in"><div class="dr-k">INVITATION</div><h2 class="dr-h">WORLD LEAGUE</h2><p class="dr-s">${esc(save.team.name)} 殿<br>アジア制覇、おめでとうございます。来シーズン、世界最高峰のワールドリーグへお迎えいたします。</p>
+      <div class="dr-g">${emb}</div><p class="dr-n">世界の名門12クラブのリーグ（伝説の選手たちがそろう、いちばん上のリーグ）。優勝すれば<b>世界一</b>。下位2チームになると、アジアチャレンジリーグへ戻ります。</p>
+      <div class="dr-b"><button data-v="1" class="dr-go">世界へ挑む</button></div></div>`;
+    el.hidden = false; el._fit();
+    try { DotSound.play('reveal5'); } catch (_) {}
+    await blackClear(400);
+    await new Promise((res) => { box.querySelector('[data-v]').onclick = res; });
+    await blackFade(300); el.hidden = true;
+    await talkScreen([{ ...F, text: 'ついに、世界ですね……。\n日本の小さなクラブが、ここまで来ました。' }, { ...F, text: 'ワールドリーグの順位表は、サッカー協会の「成績」から見られます。\n世界の名門を、よく調べておきましょう！' }], bg);
+    if (demo) await blackClear(300);
+  }
+  /* 版1493：ワールドリーグで優勝した時：世界一のお祝い */
+  async function worldChampion(demo) {
+    await facesReady();
+    const el = fullScreen('wcScreen', 'wc-wrap'), box = el.querySelector('.lk-box'), nm = save.team.name;
+    const st = save.team.players.slice(0, 11), faces = st.map((p) => `<i><img src="${faceOf(p)}" alt=""><b>${esc(p.name)}</b></i>`).join('');
+    const road = []; for (const h of (save.history || [])) if (h.lgId && road[road.length - 1] !== h.lgId) road.push(h.lgId);
+    if (road[road.length - 1] !== 'dream') road.push('dream');
+    const roadH = road.map((id) => `<span>${lgBadge(id)}<small>${esc(LG_LABEL[id] || '')}</small></span>`).join('<em>▶</em>');
+    const conf = Array.from({ length: 46 }, (_, k) => `<i style="left:${(k * 37) % 100}%;animation-delay:${((k * 0.29) % 3).toFixed(2)}s;animation-duration:${(3 + (k % 5) * 0.5).toFixed(1)}s;background:${['#ffd23a', '#fff', '#ff5a5a', '#5ad1ff', '#7dff8a'][k % 5]}"></i>`).join('');
+    box.innerHTML = `<div class="wc-bg"></div><div class="wc-ray"></div><div class="wc-conf">${conf}</div><div class="wc-in"><div class="wc-k">WORLD CHAMPION</div><h2 class="wc-h">世界一</h2>
+      <div class="wc-mid"><img class="wc-emb" src="${emblemURL(nm, 180)}" alt=""><div class="wc-name"><small>シーズン${save.season} ワールドリーグ 優勝</small><b>${esc(nm)}</b></div><img class="wc-tr" src="${trophyImg('league', 'dream')}" alt=""></div>
+      <div class="wc-faces">${faces}</div><div class="wc-road">${roadH}</div></div>`;
+    el.hidden = false; el._fit();
+    try { DotSound.play('reveal5'); setTimeout(() => DotSound.play('uniq'), 900); } catch (_) {}
+    await blackClear(400);
+    await new Promise((res) => setTimeout(() => { el.onclick = () => { el.onclick = null; res(); }; }, 1500));
+    await blackFade(300); el.hidden = true;
+    const ps = st.filter((p) => !p.gk && p.position !== 'GK'), p = ps[Math.floor(Math.random() * ps.length)] || st[0], sec = { name: '秘書', face: staffFace('sec'), art: !!staffImg.sec };
+    const first = (save.history || [])[0], from = first ? String(LG_LABEL[first.lgId] || first.league || '').replace(/ [東西]$/, '').replace(/部$/, '部リーグ') : '';
+    const L = [];
+    if (p) L.push({ name: p.name, face: faceOf(p), text: `監督……世界一です！！\n${from ? from + 'から始まった' : ''}このクラブで、世界の頂点に立てるなんて……！` });
+    L.push({ ...sec, text: '監督、本当におめでとうございます。\n日本のクラブが、世界の名門をすべて倒しました！' });
+    L.push({ ...sec, text: '来年からは、世界王者として追われる立場です。\nこの場所を、守り抜きましょう！' });
+    await talkScreen(L, `<img class="sec-bg" src="${clubhouseBg()}" alt="">`);
+    if (demo) await blackClear(300);
   }
   function talkScreen(lines, bg) {
     const el = fullScreen('talkScreen', 'sec-wrap2'), box = el.querySelector('.lk-box');
@@ -6481,7 +6530,7 @@
     if (loading) { try { const r = await DotNet.cloudInfo(code()); cloud = r ? { info: r.info, at: r.at } : null; } catch (_) { flash('通信できませんでした（クラウドの情報が読めません）'); } loading = false; if (document.body.contains(scr) && !scr.querySelector('.cs-dlg')) draw(); }
   }
   window.__career_rw = (i) => { const main = Object.keys(C.CARDS).filter((c) => C.CARDS[c].cat !== 'sup' && !C.CARDS[c].sp); const RW = RANK_REWARD[i]; resCard(rewardCard({ rank: i, coins: RW.coins, kak: RW.kak, cards: Array.from({ length: RW.cards }, () => main[Math.floor(Math.random() * main.length)]) })); };
-  window.__career = { openAssoc: (o) => openAssoc(o), dreamSurprise: (of) => dreamSurprise(of), dreamGateCheck: () => dreamGateCheck(), faceURL: (p, b, k) => faceURL(p, b, k), modal: (h, b, o) => modal(h, b, o), pmToast: (m) => pmToast(m), airport: () => airport(), startRank: () => startRank(), rkForfeit: () => rkForfeit(), halfOthers: (m, mi) => halfOthers(m, mi), rankConfirm: (...a) => rankConfirm(...a), resTest: (n) => { save.reserve = save.team.players.slice(11, 11 + (n || 6)).map((q, k) => ({ ...JSON.parse(JSON.stringify(q)), name: q.name + "R" + k })); }, spTest: (pi, idx, all) => { if (all) save.spFound = C.SP.map((x) => x.id); spSel = idx; spList(pi); }, abilDoc: (k) => abilDoc(k), abilOne: (k) => abilOne(k), totsuDoc: (t) => totsuDoc(t), friendSquad: (k) => friendSquad(k), friendCard: (...a) => friendCard(...a), roomScreen: (id, r) => roomScreen(id, r), friendMenu: (b) => friendMenu(b), roomPrep: (r, me) => roomPrep(r, me), playRoom: (r, me) => playRoom(r, me), packCode: (o) => packCode(o), openKitEditor: (o) => openKitEditor(o), drawEmblem: (c, x, y, s, lk) => drawEmblem(c, x, y, s, lk), openClub: (o) => openClub(o), playerDetail: (i, o) => playerDetail(i, o), resCard: (o) => resCard(o), seasonEndCard: (o) => seasonEndCard(o), coachNews: (l) => coachNews(l), rewardCard: (r) => rewardCard(r), gachaDemo: (st, pr, fx) => gachaDemo(st, pr, fx), storyCard: (o) => storyCard(o), gotCardsHTML: (got) => `<div class="gc-cards${got.length > 8 ? ' lots' : got.length > 4 ? ' many' : ''}">${got.map((c) => artCard(c, { ups: true })).join('')}</div><p class="cp-msg gc-msg">クラブハウスの「特訓」で、選手に最大3枚セットできます。</p>`, trainResult: (o) => trainResult(o), airport, openPost, syncPost, onlineDone, setVenue: (k) => { venueNow = k; }, champDemo, champAfter, coinShop, faceFill: () => faceFill(), openGacha, venueTalk: (se) => venueTalk(se), matchFace, openOffice, cpuCard, openClub, openAssoc, open, go, stadium, advance, subSheet, labMatch, townRect, tutPractice, shop, store: () => store(), renderHome: () => renderHome(), clubhouseBg: () => clubhouseBg(), isMatchWeek: () => isMatchWeek(), get view() { return view; }, staffFace: (k) => staffFace(k), get save() { return save; }, get drill() { return clubDrill; }, faceURL, starFace, setDrill(d) { clubDrill = d; drillT0 = -1; drillSnap = true; } };
+  window.__career = { openAssoc: (o) => openAssoc(o), dreamSurprise: (of) => dreamSurprise(of), dreamGateCheck: () => dreamGateCheck(), faceURL: (p, b, k) => faceURL(p, b, k), modal: (h, b, o) => modal(h, b, o), pmToast: (m) => pmToast(m), airport: () => airport(), startRank: () => startRank(), rkForfeit: () => rkForfeit(), halfOthers: (m, mi) => halfOthers(m, mi), rankConfirm: (...a) => rankConfirm(...a), resTest: (n) => { save.reserve = save.team.players.slice(11, 11 + (n || 6)).map((q, k) => ({ ...JSON.parse(JSON.stringify(q)), name: q.name + "R" + k })); }, spTest: (pi, idx, all) => { if (all) save.spFound = C.SP.map((x) => x.id); spSel = idx; spList(pi); }, abilDoc: (k) => abilDoc(k), abilOne: (k) => abilOne(k), totsuDoc: (t) => totsuDoc(t), friendSquad: (k) => friendSquad(k), friendCard: (...a) => friendCard(...a), roomScreen: (id, r) => roomScreen(id, r), friendMenu: (b) => friendMenu(b), roomPrep: (r, me) => roomPrep(r, me), playRoom: (r, me) => playRoom(r, me), packCode: (o) => packCode(o), openKitEditor: (o) => openKitEditor(o), drawEmblem: (c, x, y, s, lk) => drawEmblem(c, x, y, s, lk), openClub: (o) => openClub(o), playerDetail: (i, o) => playerDetail(i, o), resCard: (o) => resCard(o), seasonEndCard: (o) => seasonEndCard(o), coachNews: (l) => coachNews(l), rewardCard: (r) => rewardCard(r), gachaDemo: (st, pr, fx) => gachaDemo(st, pr, fx), storyCard: (o) => storyCard(o), gotCardsHTML: (got) => `<div class="gc-cards${got.length > 8 ? ' lots' : got.length > 4 ? ' many' : ''}">${got.map((c) => artCard(c, { ups: true })).join('')}</div><p class="cp-msg gc-msg">クラブハウスの「特訓」で、選手に最大3枚セットできます。</p>`, trainResult: (o) => trainResult(o), airport, openPost, syncPost, onlineDone, setVenue: (k) => { venueNow = k; }, champDemo, champAfter, worldInvite, worldChampion, coinShop, faceFill: () => faceFill(), openGacha, venueTalk: (se) => venueTalk(se), matchFace, openOffice, cpuCard, openClub, openAssoc, open, go, stadium, advance, subSheet, labMatch, townRect, tutPractice, shop, store: () => store(), renderHome: () => renderHome(), clubhouseBg: () => clubhouseBg(), isMatchWeek: () => isMatchWeek(), get view() { return view; }, staffFace: (k) => staffFace(k), get save() { return save; }, get drill() { return clubDrill; }, faceURL, starFace, setDrill(d) { clubDrill = d; drillT0 = -1; drillSnap = true; } };
   window.__career.openCloud = openCloud; window.__career.cpuCard = (t, i) => cpuCard(t, i, $("#career"));
   window.__career.shop = (t) => shop(t); window.__career.premDaily = () => premDaily(); window.__career.loginDaily = () => loginDaily(); window.__career.unpack = (c) => unpackCode(c); window.__career.cloudInfo = (sv) => cloudInfoOf(sv); window.__career.go = (v) => go(v);
   window.__career.embURL = () => { try { return save ? embFromLook(C.ensureClub(save).emb, 96) : ''; } catch (_) { return ''; } };   // 版680：設定のアカウントIDの横に出す、自分のクラブのエンブレム
@@ -6583,6 +6632,7 @@
     if (m === 'career') window.__career.open();
     else if (m === 'cloud') { window.__career.openCloud(); return; }
     else if (m === 'free') $('#newGame').click();
+    else if (m === 'wldemo' || m === 'wcdemo') { sheet.hidden = true; if (!window.__career.save) window.__career.open(); setTimeout(() => { window.__career[m === 'wldemo' ? 'worldInvite' : 'worldChampion'](true); }, 300); return; }   // 版1493：（テスト用）記録は何も変えない
     else if (m === 'champdemo') { sheet.hidden = true; if (!window.__career.save) window.__career.open(); setTimeout(() => { window.__career.champDemo(); }, 300); return; }   // 版581：（テスト用）
     else if (m === 'testkk') { const sv = window.__career.save; sv.kakera = (sv.kakera || 0) + 1000; window.__career.store(); sheet.hidden = true; try { window.__career.renderHome(); } catch (_) {} return; }
     // 版1252：開発用の結果は、どの画面の上でも見えるように、いちばん上に出す（クラブ事務所の画面の下に隠れていた）
