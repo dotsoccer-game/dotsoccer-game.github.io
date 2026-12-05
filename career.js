@@ -349,7 +349,8 @@
   const WMOB_N = { neu: 9, seu: 9, sam: 9, afr: 5, tme: 4 };
   const WMOB_W = { london: { neu: 6, seu: 2, afr: 2 }, manchester: { neu: 6, seu: 2, afr: 2 }, amsterdam: { neu: 6, afr: 2, seu: 1, sam: 1 }, munchen: { neu: 6, seu: 2, afr: 1, tme: 1 },
     madrid: { seu: 6, sam: 2, afr: 1, neu: 1 }, barcelona: { seu: 6, sam: 2, afr: 1, neu: 1 }, milano: { seu: 6, neu: 2, afr: 1, sam: 1 }, lisboa: { seu: 5, sam: 3, afr: 2 },
-    paris: { seu: 4, afr: 4, neu: 1, tme: 1 }, rio: { sam: 7, afr: 2, seu: 1 }, buenosaires: { sam: 7, seu: 3 }, istanbul: { tme: 5, seu: 3, afr: 1, neu: 1 } };
+    paris: { seu: 4, afr: 4, neu: 1, tme: 1 }, rio: { sam: 7, afr: 2, seu: 1 }, buenosaires: { sam: 7, seu: 3 }, istanbul: { tme: 5, seu: 3, afr: 1, neu: 1 },
+    riyadh: { tme: 5, seu: 3, afr: 2 }, doha: { tme: 5, afr: 3, seu: 2 }, abudhabi: { tme: 5, seu: 3, afr: 2 }, tehran: { tme: 6, seu: 3, neu: 1 }, sydney: { neu: 6, seu: 2, sam: 1, afr: 1 }, tashkent: { tme: 4, neu: 3, seu: 3 } };   /* 版1487：アジアの中東・オーストラリア・中央アジアのチームも海外の顔（東アジア・東南アジアは国内の顔のまま） */
   function wmobAssign(tid, list, F) {   // list：顔を割り当てる選手（背番号順）。世界のチームでなければ null
     const W = WMOB_W[tid]; if (!W || !F || !('wmob_neu1' in F)) return null;
     const used = {}, map = {};
