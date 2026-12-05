@@ -239,6 +239,15 @@
   // 全チームは teams.js（DOT_TEAMS）で固定：名前・略称・地域・最初のリーグ・イメージカラー。強さと戦い方はセーブごとに決まる
   const TEAMS = root.DOT_TEAMS || [], TEAM_BY_ID = Object.fromEntries(TEAMS.map((t) => [t.id, t]));
   const ROSTERS = root.DOT_ROSTERS || {};   // rosters.js：CPUチームの監督・方針・ユニフォーム・固定の25人
+  /* 版1497：ワールドリーグとアジアチャレンジリーグは、☆5＝固有スキルを持つスター選手（顔のある選手）にそろえる。
+     「中心選手」「エース」の札もスター選手だけ。エースは、スター選手のFWでいちばんキックの高い選手（いなければ全員が中心選手） */
+  for (const id in ROSTERS) {
+    const lg = (TEAM_BY_ID[id] || {}).lg; if (lg !== 'dream' && lg !== 'asia') continue;
+    const ps = ROSTERS[id].players || []; if (!ps.some((q) => q.uq)) continue;
+    const fw = ps.filter((q) => q.uq && q.pos === 'FW').sort((x, y) => (y.kick - x.kick) || (x.no - y.no));
+    const ace = ps.find((q) => q.uq && q.role === 'ace') || fw[0] || null;
+    for (const q of ps) q.role = !q.uq ? '' : q === ace ? 'ace' : 'core';
+  }
   const teamEntry = (m, lg, r) => { const e = { id: m.id, name: m.name, short: m.short, region: m.region, preset: D.PRESET_NAMES[Math.floor(r() * D.PRESET_NAMES.length)], lvl: Math.round(lg.base[0] + r() * (lg.base[1] - lg.base[0])), seed: Math.floor(r() * 1e6) }; if (ROSTERS[m.id]) e.lvl = ROSTERS[m.id].lvl; return e; };
   function makeWorld(save) {
     const r = rng(save), leagues = {};
