@@ -3881,7 +3881,9 @@
   }
   /* 版1494：ワールドリーグは、ワールドリーグの招待が届いてから（またはいたことがあれば）協会の画面に出す */
   const wlKnown = () => !!(save && (save.worldSeen || (save.league && save.league.id === 'dream') || (save.history || []).some((h) => h.lgId === 'dream')));
-  const lgShown = (id) => (id === 'dream' ? C.dreamKnown(save) && wlKnown() : id === 'asia' ? C.dreamKnown(save) : true);
+  /* 版1506：アジアチャレンジリーグも、進出が決まってから（招待を受けた・いる・いたことがある）。招待を断った時は出さない */
+  const asKnown = () => !!(save && (wlKnown() || (save.league && save.league.id === 'asia') || (save.history || []).some((h) => h.lgId === 'asia') || (save.dream && save.dream.go)));
+  const lgShown = (id) => (id === 'dream' ? wlKnown() : id === 'asia' ? asKnown() : true);
   const lgName = (id) => (id === 'cup' ? '国内カップ' : id === 'post' ? '昇格・入れ替え戦' : LG_LABEL[id] || '');
   /* 版1163：それぞれのリーグ（と国内カップ）で優勝すると、何がもらえるか。いつでも「成績」から見られる */
   function perkHTML(focus) {
@@ -3889,7 +3891,7 @@
     const coin = (n) => `<b class="yp-c">${DCOIN}${n.toLocaleString()}</b>`;
     const ROWS = [
       ...(C.dreamKnown(save) ? [...(wlKnown() ? [{ id: 'dream', ids: ['dream'], name: 'ワールドリーグ（海外）', up: '世界一のクラブ（下位2チームはアジアチャレンジリーグへ戻る）', upB: 0 }] : []),
-        { id: 'asia', ids: ['asia'], name: 'アジアチャレンジリーグ（海外）', up: 'アジア一のクラブ。優勝するとワールドリーグへ（下位2チームは日本のD1へ戻る）', upB: C.PRIZE_UP[6] },
+        ...(asKnown() ? [{ id: 'asia', ids: ['asia'], name: 'アジアチャレンジリーグ（海外）', up: 'アジア一のクラブ。優勝するとワールドリーグへ（下位2チームは日本のD1へ戻る）', upB: C.PRIZE_UP[6] }] : []),
         { id: 'd1', ids: ['d1'], name: 'D1リーグ', up: '日本一のクラブ。海外のアジアチャレンジリーグから招待が届く（行くかどうかは選べる）', upB: C.PRIZE_UP[5] }] : [{ id: 'd1', ids: ['d1'], name: 'D1リーグ', up: '日本一のクラブ（いちばん上のリーグ）', upB: 0 }]),
       { id: 'd2', ids: ['d2'], name: 'D2リーグ', up: 'D1への入れ替え戦へ（2位までが出場。勝てばD1へ）', upB: C.PRIZE_UP[4] },
       { id: 'd3', ids: ['d3'], name: 'D3リーグ', up: 'そのままD2へ昇格', upB: C.PRIZE_UP[3] },
