@@ -2385,6 +2385,12 @@
     if (minStar && star < minStar) star = minStar;
     let pick;
     if (g.pity[bn.id] >= GACHA_PITY) star = 5;   // 天井：200回で☆5確定
+    if (bn.ov) {   // 版1503：海外スカウト
+      if (star === 5) { pick = bn.stars[Math.floor(r() * bn.stars.length)]; g.pity[bn.id] = 0; }
+      else if (star === 4 && bn.regs.length) pick = bn.regs[Math.floor(r() * bn.regs.length)];
+      else { const L = gachaPoolAll()[star]; pick = L[Math.floor(r() * L.length)]; }
+      return { ...pick, star };
+    }
     if (bn.all) {
       if (star === 5) {   // 版981：☆5は、自分で選んだピックアップ4人のだれか（75%）か、それ以外の14人のだれか（すり抜け25%）。天井は必ずピックアップ。ピックアップが出たら天井の数え直し（すり抜けでは数え直さない）
         const L = bn.list, pk = gachaPick(save), inP = L.filter((x) => pk.includes(x.key)), outP = L.filter((x) => !pk.includes(x.key));
@@ -2451,13 +2457,29 @@
         { const h2 = hc || (np.faceKey && root.STAR_HAIR && root.STAR_HAIR[np.faceKey]); if (h2 != null) np.hairColor = h2; }
         np.gweak = 0; gachaWeak(np); L[i] = np; }
     } catch (_) {} for (const p of [...save.team.players, ...(save.reserve || [])]) { if (p.gsrc && (p.gweak || 0) < 2) gachaWeak(p); if (p.gsrc && p.uniq && D.UNIQ[p.uniq] && D.UNIQ[p.uniq].hair) p.hairColor = D.UNIQ[p.uniq].hair; if (p.gsrc && p.uniq && D.UNIQ[p.uniq] && D.UNIQ[p.uniq].skin != null) p.skin = D.UNIQ[p.uniq].skin; if (p.gsrc && !p.faceKey && !(p.gen > 0) && root.STAR_FACES && p.gsrc in root.STAR_FACES) p.faceKey = p.gsrc; }   /* 版1379：前に来たドリームの選手にも顔の絵 */ }   // 版555：前に来た国内屈指級の髪の色も直す
-  function gachaPull(save, n, r) {
-    r = r || Math.random; const bn = gachaBanner(), cost = n >= 10 ? GACHA_COST.ten : GACHA_COST.one * n;
+  /* 版1503：海外スカウト（アジアスカウト・ワールドスカウト）。毎月1日に、そのリーグの2チームずつ入れかわる（6か月で全12チームが1回ずつ）。
+     ☆5（1%）＝今月の2チームのスター選手、☆4（4%）＝今月の2チームのふつうの選手、☆3〜☆1（95%）＝国内の選手。値段・天井（200回で☆5確定）は国内のスカウトと同じ。
+     アジアスカウトはアジアの招待が届いてから、ワールドスカウトはワールドの招待が届いてから引ける */
+  const OV_ORDER = { asia: ['seoul', 'tehran', 'riyadh', 'sydney', 'beijing', 'doha', 'ulsan', 'abudhabi', 'shanghai', 'tashkent', 'bangkok', 'hanoi'],
+    dream: ['madrid', 'barcelona', 'manchester', 'milano', 'paris', 'munchen', 'london', 'rio', 'lisboa', 'buenosaires', 'amsterdam', 'istanbul'] };
+  const OV_NAME = { asia: 'アジアスカウト', dream: 'ワールドスカウト' };
+  const worldKnown = (save) => !!(save && (save.worldSeen || (save.league && save.league.id === 'dream') || (save.history || []).some((h) => h.lgId === 'dream')));
+  const ovOpen = (save, tier) => (tier === 'asia' ? dreamKnown(save) : tier === 'dream' ? dreamKnown(save) && worldKnown(save) : false);
+  function ovBanner(tier, date) {
+    const d = date || new Date(), m = (d.getFullYear() - GACHA_START[0]) * 12 + d.getMonth() - GACHA_START[1], L = OV_ORDER[tier], k = ((m % 6) + 6) % 6;
+    const teams = [L[k * 2], L[k * 2 + 1]].filter((id) => ROSTERS[id]), end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+    const stars = [], regs = [];
+    for (const tid of teams) for (const q of rosterAt(tid, 1).players) (starOf(tid, q) >= 5 ? stars : regs).push({ tid, no: q.no });
+    return { id: 'ov-' + tier, ov: tier, name: OV_NAME[tier], teams, stars, regs, until: `${end.getMonth() + 1}月${end.getDate()}日` };
+  }
+  function gachaPull(save, n, r, bnIn) {
+    r = r || Math.random; const bn = bnIn || gachaBanner(), cost = n >= 10 ? GACHA_COST.ten : GACHA_COST.one * n;
     if (bn.all && !gachaReady(save)) return null;   // 版981：ピックアップを4人選ぶまでは引けない
+    if (bn.ov && (!ovOpen(save, bn.ov) || !bn.stars.length)) return null;   // 版1503：海外スカウトは、招待が届いてから
     if (goldOf(save) < cost) return null;   // 版1195：スカウトは金のコインだけで（銀のDコインは特訓カード用）
     { const e = earnedOf(save); save.coins -= cost; save.earned = e; } ensureGacha(save).total += n;
     const picks = []; for (let i = 0; i < n; i++) picks.push(gachaOne(save, bn, r, n >= 10 && i === n - 1 && !picks.some((x) => x.star >= 3) ? 3 : 0));   // 10連は☆3以上を1人確定
     return { banner: bn, results: picks.map((pk) => { const res = gachaApply(save, pk); if (pk.off) res.off = true; return res; }) };
   }
-  root.DotCareer = { dreamOffer, decideDream, setDreamGate, dreamKnown, spRand, rebuildSave, LIM_NEED, capTz, setNoSusp, noSusp: () => NO_SUSP, rankCpu, firstSquad, goldOf, switchSquad, fix2nd, _t: { gachaWeak, gachaFloor, fix1164, rosterPlayer, gachaQ }, PRIZE_LG, PRIZE_UP, GOLD_LG, totsuGain, pasLv, gachaPick, setGachaPick, gachaReady, GACHA_PU_N, GACHA_PU_RATE, gachaUniqList, cpuSkills, skKind, slotsOf, skillsOf, syncSuspend, PREFS, prefRegion, setHometown, earnCoins, earnedOf, homeTier, myNextLg, PREM, premOn, cardMax, awaken, awakeCost, AWAKE_COST, registerGuest, guestCode, GUESTS, champPeek, CARD_MAX, noSkillLg, gachaBanner, gachaPull, gachaPoolAll, ensureGacha, GACHA_RATE, GACHA_COST, GACHA_PITY, KAKERA_OF, oppKits, BENCH_N, kitsPair, d1Round, pinWatch, faceKeyOf, cpuTeam, ensureStar, starOf, totsuOf, capGrade, capPts, capIdx, GRADES, rosterAt, lvlAt, retiredAt, titleOf, ensureTitles, evalTitles, CUP_LABELS, cupIn, ensureClub, renameClub, kitsFor, KIT_DEFAULT, EMB_DEFAULT, TEAMS, TEAM_BY_ID, ROSTERS, rosterOfTeam, leagueTable, prevOrder, goalRank, recordGoals, CUP_WEEKS_ALL: CUP_WEEKS, leagueWeeksOf: leagueWeeks, POST_WEEKS, CARDS, CAT_NAME, SP, findSpecial, previewCards, trainCards, trainOne, weekTick, GRID_R, GRID_C, zoneOf, wingTh, WING_R, isWing, cellsFor, formationLabel, FORMATIONS, TACTIC_ITEMS, STYLES, SITU_DEFAULT, SITU_ACTS, SITU_ROWS, SITU_FROM, ensureTactics, slotRoles, applyTactics, skillRate, endWeek, SEASON_WEEKS, INJURIES, TYPE_TUNE, COND_NAME, condOf, trainedThisWeek, trainsDone, trainLimit, trainMult, campState, campAdvance, CAMP, slotInfo, SLOT_MAX, SKILL_RATE, rewardCards, newLeague, newCup, playFixture, peekRound, afterOfficial, playPractice, practiceOpponent, practiceOptions, teamLook, recordStats, teamLevel, findTeam, CUP_WEEKS, CAMPS, LG, rankInfo, PMAX, PRICE, buyCard, buyPack, toEng, toPts, migrate, ensurePts, TEAM_MENUS: TEAM_PTS, MENUS, SPECIAL, LEAGUES, PNAME, newCareer, menusFor, train, learnSkill, slots, skillChance, nextFixture, finishRound, standings, endSeason, opponentTeam, matchTeam, avgParam, decideType, TYPES_BY_POS };
+  root.DotCareer = { ovBanner, ovOpen, worldKnown, OV_ORDER, dreamOffer, decideDream, setDreamGate, dreamKnown, spRand, rebuildSave, LIM_NEED, capTz, setNoSusp, noSusp: () => NO_SUSP, rankCpu, firstSquad, goldOf, switchSquad, fix2nd, _t: { gachaWeak, gachaFloor, fix1164, rosterPlayer, gachaQ }, PRIZE_LG, PRIZE_UP, GOLD_LG, totsuGain, pasLv, gachaPick, setGachaPick, gachaReady, GACHA_PU_N, GACHA_PU_RATE, gachaUniqList, cpuSkills, skKind, slotsOf, skillsOf, syncSuspend, PREFS, prefRegion, setHometown, earnCoins, earnedOf, homeTier, myNextLg, PREM, premOn, cardMax, awaken, awakeCost, AWAKE_COST, registerGuest, guestCode, GUESTS, champPeek, CARD_MAX, noSkillLg, gachaBanner, gachaPull, gachaPoolAll, ensureGacha, GACHA_RATE, GACHA_COST, GACHA_PITY, KAKERA_OF, oppKits, BENCH_N, kitsPair, d1Round, pinWatch, faceKeyOf, cpuTeam, ensureStar, starOf, totsuOf, capGrade, capPts, capIdx, GRADES, rosterAt, lvlAt, retiredAt, titleOf, ensureTitles, evalTitles, CUP_LABELS, cupIn, ensureClub, renameClub, kitsFor, KIT_DEFAULT, EMB_DEFAULT, TEAMS, TEAM_BY_ID, ROSTERS, rosterOfTeam, leagueTable, prevOrder, goalRank, recordGoals, CUP_WEEKS_ALL: CUP_WEEKS, leagueWeeksOf: leagueWeeks, POST_WEEKS, CARDS, CAT_NAME, SP, findSpecial, previewCards, trainCards, trainOne, weekTick, GRID_R, GRID_C, zoneOf, wingTh, WING_R, isWing, cellsFor, formationLabel, FORMATIONS, TACTIC_ITEMS, STYLES, SITU_DEFAULT, SITU_ACTS, SITU_ROWS, SITU_FROM, ensureTactics, slotRoles, applyTactics, skillRate, endWeek, SEASON_WEEKS, INJURIES, TYPE_TUNE, COND_NAME, condOf, trainedThisWeek, trainsDone, trainLimit, trainMult, campState, campAdvance, CAMP, slotInfo, SLOT_MAX, SKILL_RATE, rewardCards, newLeague, newCup, playFixture, peekRound, afterOfficial, playPractice, practiceOpponent, practiceOptions, teamLook, recordStats, teamLevel, findTeam, CUP_WEEKS, CAMPS, LG, rankInfo, PMAX, PRICE, buyCard, buyPack, toEng, toPts, migrate, ensurePts, TEAM_MENUS: TEAM_PTS, MENUS, SPECIAL, LEAGUES, PNAME, newCareer, menusFor, train, learnSkill, slots, skillChance, nextFixture, finishRound, standings, endSeason, opponentTeam, matchTeam, avgParam, decideType, TYPES_BY_POS };
 })(typeof window !== 'undefined' ? window : globalThis);

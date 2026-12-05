@@ -5212,3 +5212,30 @@ html,body,button,a,[data-go],[data-a]{touch-action:manipulation}   /* 版1079：
 .wc-road small{font:700 14px/1 sans-serif;color:#fff}
 .wc-road em{font-style:normal;color:#ffe27a;font-size:12px}
 .wc-road .lgi{width:26px;height:26px}
+/* 版1503：スカウトのタブ（国内・アジア・ワールド）と海外スカウト */
+.gc7-tabs{position:absolute;left:668px;top:18px;display:flex;gap:6px;z-index:5}
+.gc7-tabs button{min-width:104px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.55);background:rgba(10,18,40,.8);color:#dfe6ff;font:900 20px/1 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;cursor:pointer}
+.gc7-tabs button.on{background:linear-gradient(180deg,#ffe27a,#d4a017);color:#2a1a00;border-color:#fff3c0}
+.gc7-art{position:absolute;left:30px;top:82px;width:808px;height:606px;border-radius:18px;border:4px solid #e8b52a;box-shadow:0 0 22px rgba(232,181,42,.55),0 10px 24px rgba(0,0,0,.6);box-sizing:border-box;padding:14px 18px;color:#fff;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;overflow:hidden}
+.gc7-art.asia{background:radial-gradient(ellipse at 50% 0%,#1f8a63 0%,#0b3d2c 55%,#04160f 100%)}
+.gc7-art.dream{background:radial-gradient(ellipse at 50% 0%,#2a5fc4 0%,#0d2560 55%,#040b1f 100%)}
+.gc7-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid rgba(255,226,122,.6);padding-bottom:8px}
+.gc7-h b{font:900 34px/1 inherit;color:#ffe27a;letter-spacing:.06em;text-shadow:0 2px 0 #000}
+.gc7-h span{font:800 18px/1 inherit;color:#e8eeff}
+.gc7-tms{display:flex;gap:14px;margin-top:12px;height:440px}
+.gc7-tm{flex:1;display:flex;flex-direction:column;background:rgba(0,0,0,.28);border-radius:14px;padding:10px;min-width:0}
+.gc7-th{display:flex;align-items:center;gap:10px}
+.gc7-th img{width:58px;height:58px}
+.gc7-th b{font:900 22px/1.2 inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc7-ss{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;margin-top:8px}
+.gc7-s{position:relative;display:grid;grid-template-columns:92px 1fr;grid-template-rows:auto auto auto;column-gap:10px;align-items:center;background:rgba(255,255,255,.08);border:2px solid rgba(255,226,122,.55);border-radius:12px;padding:6px 8px}
+.gc7-f{grid-row:1/4;width:92px;height:92px;object-fit:cover;border-radius:10px;background:rgba(0,0,0,.35)}
+.gc7-s b{font:900 24px/1.1 inherit}
+.gc7-s span{display:flex;align-items:center;gap:6px;font:900 16px/1 inherit;color:#ffe27a}
+.gc7-s span i{font-style:normal;color:#fff;padding:2px 6px;border-radius:5px;font-size:13px}
+.gc7-s small{font:800 15px/1.2 inherit;color:#d8e4ff}
+.gc7-s em{position:absolute;right:8px;top:6px;font:900 13px/1 inherit;font-style:normal;background:#ffe27a;color:#2a1a00;border-radius:6px;padding:3px 6px}
+.gc7-n{margin:10px 0 0;font:700 15px/1.5 inherit;color:#dfe6ff}
+.gc7-art.asia .gc7-s{grid-template-columns:150px 1fr;padding:10px}
+.gc7-art.asia .gc7-f{width:150px;height:150px}
+.gc7-art.asia .gc7-s b{font-size:30px}
