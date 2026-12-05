@@ -9,7 +9,8 @@
   for (const id in C.ROSTERS) for (const q of C.ROSTERS[id].players) { if (q.top && D.UNIQ_BY_TOP[q.top]) OWN[D.UNIQ_BY_TOP[q.top]] = { id, q }; if (q.uq && U[q.uq]) OWN[q.uq] = { id, q }; }   // 版1315：ドリームリーグのスーパースターも
   const TOPS = new Set(Object.values(OWN).map((o) => o.id));
   const WORLD = ['barcelona', 'madrid', 'munchen', 'paris', 'milano', 'lisboa', 'buenosaires', 'london', 'istanbul', 'rio', 'amsterdam', 'manchester'];   // 版1438：ドリームリーグ（強い相手。相手の固有スキルは「なし」なら出ない）
-  const OPPS = [...WORLD, 'okayama', 'kanazawa', 'niigata', 'kumamoto', 'matsuyama', 'kofu'].filter((id) => C.ROSTERS[id] && (WORLD.includes(id) || !TOPS.has(id)));
+  const ASIA = ['seoul', 'ulsan', 'beijing', 'shanghai', 'riyadh', 'doha', 'abudhabi', 'tehran', 'bangkok', 'hanoi', 'sydney', 'tashkent'];   // 版1488：アジアチャレンジリーグ
+  const OPPS = [...WORLD, ...ASIA, 'okayama', 'kanazawa', 'niigata', 'kumamoto', 'matsuyama', 'kofu'].filter((id) => C.ROSTERS[id] && (WORLD.includes(id) || ASIA.includes(id) || !TOPS.has(id)));
   const tname = (id) => (C.TEAM_BY_ID[id] || {}).name || id;
   let key = 'guren', lv2 = false, opp = 'okayama', cur = null, pasType = 'ストライカー', combo = '';
   // 紅蓮の牙などと一緒に出るシュート技（選ぶと、その選手のスキルをその技だけにして、重なった場面を探す）
@@ -49,7 +50,7 @@
   <div class="body">
    <div class="row tabs"><button data-tab="u" class="on">固有スキル（国内18人＋ドリーム4人）</button><button data-tab="p">サポートパッシブ（19タイプ）</button><button data-tab="c">対策役との相性</button><button data-tab="v">選手の対決</button><button data-tab="d">ドリブル技</button><button data-tab="m">ドリーム同士の試合</button></div>
    <div id="tabU">
-    <div class="row"><select id="ulK">${Object.entries(U).filter(([k]) => OWN[k]).map(([k, u]) => `<option value="${k}">${u.dream ? '★ドリーム　' : ''}${u.name}（${u.who}・${u.type}）</option>`).join('')}</select></div>
+    <div class="row"><select id="ulK">${Object.entries(U).filter(([k]) => OWN[k]).sort((a, b) => (!!a[1].asia - !!b[1].asia)).map(([k, u]) => `<option value="${k}">${u.asia ? '★アジア　' : u.dream ? '★ドリーム　' : ''}${u.name}（${u.who}・${u.type}）</option>`).join('')}</select></div>
     <div class="desc" id="ulD"></div>
     <div class="row">相手 <select id="ulO">${OPPS.map((id) => `<option value="${id}">${tname(id)}</option>`).join('')}</select>
       <button id="ulL" title="凸で強化した時（出やすさ・効果・続く時間が上がる）">凸で強化：なし</button></div>
@@ -106,7 +107,7 @@
   box.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { box.querySelectorAll('[data-tab]').forEach((x) => x.classList.toggle('on', x === b)); $('#tabU').hidden = b.dataset.tab !== 'u'; $('#tabP').hidden = b.dataset.tab !== 'p'; $('#tabC').hidden = b.dataset.tab !== 'c'; $('#tabV').hidden = b.dataset.tab !== 'v'; $('#tabD').hidden = b.dataset.tab !== 'd'; $('#tabM').hidden = b.dataset.tab !== 'm'; msg(''); });
   function descU() { const u = U[key], o = OWN[key]; $('#ulD').innerHTML = `<b>${u.name}</b>　${u.who}（${tname(o.id)}・${u.type}・${o.q.no}番）<br><small>発動：</small>${u.when}<br><small>効果：</small>${u.what}${key === 'lastmin' ? '<br><small>※確認画面では、出やすいように「終盤・負けているか同点」の条件を外しています（試合の最初から、攻めるたびに上がっていきます）</small>' : ''}`; globalThis.__Klmm = key === 'lastmin' ? 0 : undefined; globalThis.__Klmx = key === 'lastmin' ? 1 : undefined; globalThis.__Klmu = key === 'lastmin' ? 0 : undefined; }
   function descP() { const v = PAS[pasType]; $('#ulPD').innerHTML = `<b>${v.name}</b>（${pasType}）<br><small>効果：</small>${v.what}${v.rad ? `（${v.rad}m以内の味方）` : ''}`; }
-  $('#ulK').onchange = (e) => { key = e.target.value;  lv2 = U[key].dream ? 3 : 0; { const own0 = OWN[key] && OWN[key].id; if (U[key].dream && !WORLD.includes(opp)) opp = own0 === 'barcelona' ? 'madrid' : 'barcelona'; if (opp === own0) opp = own0 === 'barcelona' ? 'madrid' : 'barcelona'; $('#ulO').value = opp; }   /* 版1438：ドリームは強い相手と（守りの固有スキルが出やすい） */ lvTxt(); descU(); $('#ulJ').innerHTML = ''; msg(''); $('#ulSR').hidden = !SHOOTERS.has(key); };
+  $('#ulK').onchange = (e) => { key = e.target.value;  lv2 = U[key].dream ? 3 : 0; { const own0 = OWN[key] && OWN[key].id; if (U[key].asia) { if (!ASIA.includes(opp) || opp === own0) opp = own0 === 'seoul' ? 'tehran' : 'seoul'; } else { if (U[key].dream && !WORLD.includes(opp)) opp = own0 === 'barcelona' ? 'madrid' : 'barcelona'; if (opp === own0) opp = own0 === 'barcelona' ? 'madrid' : 'barcelona'; }   /* 版1488：アジアの☆5は、アジアの相手と */ $('#ulO').value = opp; }   /* 版1438：ドリームは強い相手と（守りの固有スキルが出やすい） */ lvTxt(); descU(); $('#ulJ').innerHTML = ''; msg(''); $('#ulSR').hidden = !SHOOTERS.has(key); };
   $('#ulS').onchange = (e) => { combo = e.target.value; };
   $('#ulO').onchange = (e) => { opp = e.target.value; };
   $('#ulTm').onclick = () => { matesU = !matesU; $('#ulTm').textContent = '味方の固有スキル：' + (matesU ? 'あり' : 'なし'); $('#ulTm').classList.toggle('on', matesU); };
