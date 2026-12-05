@@ -934,13 +934,14 @@
   }
   function finishRound(save, myScore, playedIdx) {
     const lg = save.league, r = rng(save), me = meIdx(save);
-    const res = [];
+    const res = [], gl = [];
     for (const [a, b] of lg.rounds[lg.round]) {
       let s;
       if (a === me || b === me) s = a === me ? myScore : [myScore[1], myScore[0]];
-      else { s = quickScore(r, lvlOf(save, lg.teams[a].name), lvlOf(save, lg.teams[b].name)); const pin = watchedOf(save, lg.id, lg.round, a, b); if (pin) { s = pin.s.slice(); pinGoals(save, lg.id, lg.teams[a].name, lg.teams[b].name, pin); } else { addGoals(save, lg.id, lg.teams[a].name, s[0], r); addGoals(save, lg.id, lg.teams[b].name, s[1], r); } }
+      else { s = quickScore(r, lvlOf(save, lg.teams[a].name), lvlOf(save, lg.teams[b].name)); const pin = watchedOf(save, lg.id, lg.round, a, b); if (pin) { s = pin.s.slice(); pinGoals(save, lg.id, lg.teams[a].name, lg.teams[b].name, pin); } else gl.push([a, b, s]); }
       record(lg, a, b, s[0], s[1]); res.push({ a, b, s });
     }
+    for (const [a, b, s] of gl) { addGoals(save, lg.id, lg.teams[a].name, s[0], r); addGoals(save, lg.id, lg.teams[b].name, s[1], r); }   // 版1513：得点者は、全部の試合の点数を決めてから（前は途中で乱数を使って、ハーフタイムの途中経過・優勝の判定と、本当の結果がずれていた）
     lg.results.push(res); lg.round++;
     if (playedIdx !== null) afterPlayed(save, playedIdx, r, false);   // 版1509：自分が休みの節（null）は、選手の疲れや成長はない
     return res;
