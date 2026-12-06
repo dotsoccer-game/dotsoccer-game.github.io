@@ -5244,3 +5244,10 @@ html,body,button,a,[data-go],[data-a]{touch-action:manipulation}   /* 版1079：
 .gc7-tm.asia .gc7-lg{background:#0f7a52}.gc7-tm.dream .gc7-lg{background:#1a3fa0}
 .gc7-tm.lock{opacity:.75}
 .gc7-lk{margin:0;text-align:center;font:800 18px/1.6 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#cfd8f0}
+/* 版1519：ホームの「今週の試合」の見出し：リーグのマークと「第○節」が見切れないように（2けたの節でも収まる。html.short の指定より強くする） */
+html .h2-card .nm2-hd{gap:4px;overflow:hidden;padding-left:7px;padding-right:7px}
+html .h2-card .nm2-hd>b{font-size:13px;letter-spacing:0;flex:none}
+html .h2-card .nm2-hd .nm2-kind{font-size:11px;padding:1px 5px;flex:none}
+html .h2-card .nm2-hd .nm2-lgi{flex:none}
+html .h2-card .nm2-hd .nm2-lgi .lgi{height:19px}
+html .h2-card .nm2-hd small{font-size:12px;letter-spacing:-.02em;margin-left:auto;flex:none}
