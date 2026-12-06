@@ -5251,3 +5251,5 @@ html .h2-card .nm2-hd .nm2-kind{font-size:11px;padding:1px 5px;flex:none}
 html .h2-card .nm2-hd .nm2-lgi{flex:none}
 html .h2-card .nm2-hd .nm2-lgi .lgi{height:19px}
 html .h2-card .nm2-hd small{font-size:12px;letter-spacing:-.02em;margin-left:auto;flex:none}
+/* 版1520：練習試合申し込みの相手に、リーグのマーク（画像）を出す */
+.pb-top .lgi{height:28px;width:auto;display:block;flex:none}
