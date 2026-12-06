@@ -4494,7 +4494,7 @@
     const el = fullScreen('dreamScreen', 'dr-wrap'), box = el.querySelector('.lk-box');
     const emb = of.teams.map((n) => `<div class="dr-t"><img src="${emblemURL(n, 72)}" alt=""><b>${esc(n)}</b></div>`).join('');
     box.innerHTML = `<div class="dr-bg"></div><div class="dr-in"><div class="dr-k">INVITATION</div><h2 class="dr-h">ASIA CHALLENGE LEAGUE</h2><p class="dr-s">${esc(save.team.name)} 殿<br>日本一、おめでとうございます。来シーズン、アジアチャレンジリーグへお迎えしたく、ここにご招待いたします。</p>
-      <div class="dr-g">${emb}</div><p class="dr-n">アジアの強豪12クラブのリーグ（能力はD1よりずっと上）。優勝すると、世界の名門が集まるワールドリーグへ。下位2チームになると、日本のD1へ戻ります。<br>海外のリーグにいる間は、国内カップには出られません。</p>
+      <div class="dr-g">${emb}</div><p class="dr-n">アジアの強豪12クラブのリーグ。優勝すると、世界の名門が集まるワールドリーグへ。下位2チームになると、日本のD1へ戻ります。<br>海外のリーグにいる間は、国内カップには出られません。</p>
       <div class="dr-b"><button data-v="1" class="dr-go">アジアへ挑む</button></div></div>`;   /* 版1507：招待は断れない（D1で優勝したら必ずアジアへ） */
     el.hidden = false; el._fit();
     try { DotSound.play('reveal5'); } catch (_) {}
