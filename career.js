@@ -1048,6 +1048,7 @@
   // ・D3昇格トーナメント：東西の地域1部の1位・2位。1試合で、勝った2チームがD3へ
   // ・D3/D2入れ替え戦：D3の2位 vs D2の13位
   // ・D1/D2入れ替え戦：D2 1位 vs D1 12位、D2 2位 vs D1 11位（v746。前は4チーム総当たりの「D1昇格リーグ」）
+  const WA_EX = 'ワールド/アジア入れ替え戦';
   function setupPost(save) {
     const r = rng(save), fin = {};
     for (const lg of LEAGUES) { const ot = save.lgs && save.lgs[lg.id]; fin[lg.id] = lg.id === myLgId(save) ? standings(save).map((t) => t.name) : ot && ot.round >= ot.rounds.length ? leagueTable(save, lg.id).rows.map((t) => t.name) : simLeague(save, lg.id, r); }
@@ -1061,6 +1062,8 @@
     ko('D3/D2入れ替え戦', '入れ替え戦', fin.d3[1], fin.d2[12], POST_WEEKS[0], null);
     // D1/D2入れ替え戦：D2 1位 vs D1 12位、D2 2位 vs D1 11位。勝った方が来季D1
     ko('D1/D2入れ替え戦', '入れ替え戦', fin.d2[0], fin.d1[11], POST_WEEKS[0], null); ko('D1/D2入れ替え戦', '入れ替え戦', fin.d2[1], fin.d1[10], POST_WEEKS[0], null);
+    { const me = save.team.name, w = fin.dream || [], k = w.indexOf(me), as = fin.asia || [];   // 版1524：自分がワールドの最下位ならアジア1位と、下から2番目ならアジア2位と入れ替え戦（CPUのクラブには入れ替えなし）
+      if (myLgId(save) === 'dream' && k >= 0 && k >= w.length - 2 && as.length >= 2) ko(WA_EX, '入れ替え戦', as[k === w.length - 1 ? 0 : 1], me, POST_WEEKS[0], null); }
     save.post = post;
   }
   // 終盤の試合を1つ決着させる
@@ -1376,10 +1379,10 @@
       dreamCascade(lists, fin, me, +1, (n) => (findTeam(save, n) || {}).region);
     } else if (fromId === 'asia' && pos === 1) {   // アジア優勝：ワールドリーグへ
       move(me, 'asia', 'dream'); leaveAb('asia'); enterAb('dream');
-    } else if (fromId === 'asia' && pos >= nAb('asia') - 1) {   // アジアの下位2チーム：日本のD1へ
+    } else if (fromId === 'asia' && pos >= nAb('asia')) {   // 版1524：アジアの最下位だけ：日本のD1へ
       move(me, 'asia', 'd1'); leaveAb('asia');
       dreamCascade(lists, fin, me, -1, (n) => (findTeam(save, n) || {}).region);
-    } else if (fromId === 'dream' && pos >= nAb('dream') - 1) {   // ワールドの下位2チーム：アジアへ
+    } else if (fromId === 'dream' && (save.post && save.post.matches || []).some((m) => m.comp === WA_EX && m.done && m.w && m.w !== me)) {   // 版1524：ワールドの下位2チームは入れ替え戦。負けたらアジアへ
       move(me, 'dream', 'asia'); leaveAb('dream'); enterAb('asia');
     }
     for (const id of ['asia', 'dream']) leaveAb(id);   // 版1509：前の版で休んでいたクラブは、シーズンの終わりに戻す
@@ -1408,7 +1411,7 @@
     const up = LG[myNew].tier > LG[fromId].tier, down = LG[myNew].tier < LG[fromId].tier;
     if (save.prizePaid !== save.season) payPrize(save, fromId, pos, fin[fromId].length, myNew);   /* v762：ふつうは1月の試合が終わった時に払い済み */
     else save.lastPrize = null;
-    const msg = myNew === 'asia' && fromId === 'd1' ? `D1リーグ優勝！！ ${LG.asia.name}へ挑戦！` : myNew === 'dream' && fromId === 'asia' ? `アジア制覇！！ ${LG.dream.name}へ挑戦！` : fromId === 'asia' && myNew === 'd1' ? `${pos}位…日本の${LG.d1.name}へ戻る` : fromId === 'dream' && myNew === 'asia' ? `${pos}位…${LG.asia.name}へ戻る` : up ? `${pos}位！${LG[myNew].name}へ昇格！` : down ? `${pos}位…${LG[myNew].name}へ降格` : LG[fromId].tier === 4 && pos === 1 ? 'D1リーグ優勝！！' : fromId === 'dream' && pos === 1 ? 'ワールドリーグ優勝！！ 世界一！！' : `${pos}位。${LG[fromId].name}に残留`;
+    const msg = myNew === 'asia' && fromId === 'd1' ? `D1リーグ優勝！！ ${LG.asia.name}へ挑戦！` : myNew === 'dream' && fromId === 'asia' ? `アジア制覇！！ ${LG.dream.name}へ挑戦！` : fromId === 'asia' && myNew === 'd1' ? `${pos}位…日本の${LG.d1.name}へ戻る` : fromId === 'dream' && myNew === 'asia' ? `${pos}位…入れ替え戦に敗れ、${LG.asia.name}へ戻る` : fromId === 'dream' && (save.post && save.post.matches || []).some((m) => m.comp === WA_EX && m.w === me) ? `${pos}位。入れ替え戦に勝って、${LG.dream.name}に残留` : up ? `${pos}位！${LG[myNew].name}へ昇格！` : down ? `${pos}位…${LG[myNew].name}へ降格` : LG[fromId].tier === 4 && pos === 1 ? 'D1リーグ優勝！！' : fromId === 'dream' && pos === 1 ? 'ワールドリーグ優勝！！ 世界一！！' : `${pos}位。${LG[fromId].name}に残留`;
     { const rec = (() => { const t = (save.league && save.league.teams || []).find((x) => x.name === me); return t ? { ...t.stats } : null; })();   // 版834：監督成績用に、成績・リーグの数・行き先も残す
       save.history.push({ season: save.season, league: LG[fromId].name, lgId: fromId, pos, n: (fin[fromId] || []).length || 0, msg, move: up ? 'up' : down ? 'dn' : 'st', to: LG[myNew].name, rec, club: save.team.name, cup: save.cup && save.cup.champion === me ? '国内カップ優勝' : '' }); }
     save.season++; save.week = 1; save.post = null;
@@ -1601,7 +1604,7 @@
     return lg === 'd1' || lg === 'd2' ? 3 : lg === 'd3' || /1$/.test(lg) ? 2 : 1;
   }
   // CPUの選手の凸：いちばん高い能力のランクに届くのに必要な数だけ（☆3＝Aまでなので、Sがあれば1凸）
-  function totsuOf(tid, q) { const mx = Math.max(...KEYS.map((k) => q[k] || 0)); let gi = 0; for (let i = 1; i < ENG.length - 1; i++) if (mx >= ENG[i]) gi = i; return Math.max(0, Math.min(3, gi - capIdx(starOf(tid, q), 0))); }
+  function totsuOf(tid, q) { if (q.uq && !(q.gen > 0) && q.uqLv >= 2) return q.uqLv >= 3 ? 3 : 2;   /* 版1524：海外の☆5（固有スキルの段階が凸の数。uqLv 3＝完凸） */ const mx = Math.max(...KEYS.map((k) => q[k] || 0)); let gi = 0; for (let i = 1; i < ENG.length - 1; i++) if (mx >= ENG[i]) gi = i; return Math.max(0, Math.min(3, gi - capIdx(starOf(tid, q), 0))); }
   // 版1132：凸の効果（サポート効果の段階）。0 なし、1 付く、2 強くなる、3 味方全員に広がる
   function pasLv(st, tz) { return st === 2 ? (tz >= 3 ? 1 : 0) : st === 3 ? (tz >= 3 ? 2 : tz >= 2 ? 1 : 0) : st === 4 ? Math.min(3, tz) : st >= 5 ? (tz >= 3 ? 2 : tz >= 2 ? 1 : 0) : 0; }
   // 版1132：この選手が、凸 from → to で、何が良くなるか（説明の文に使う）
@@ -2144,8 +2147,8 @@
     const st = standings(save), n = st.length, pos = st.findIndex((t) => t.me) + 1, post = save.post;
     const regOne = (two) => (two === 'regE2' ? 'regE1' : 'regW1'), regTwo = (one) => (one === 'regE1' ? 'regE2' : 'regW2');
     const ko = (comp) => post && post.matches.find((m) => m.comp === comp && (m.a === me || m.b === me) && m.label !== '決勝');
-    if (id === 'dream') return pos >= n - 1 ? 'asia' : 'dream';   // 版1486：ワールドリーグの下位2チームは、アジアへ戻る
-    if (id === 'asia') return pos === 1 ? 'dream' : pos >= n - 1 ? 'd1' : 'asia';   // 版1486：アジア優勝でワールドへ、下位2チームは日本のD1へ
+    if (id === 'dream') { if (pos < n - 1) return 'dream'; const m = ko(WA_EX); if (!m) return 'dream'; if (!m.done) return null; return m.w === me ? 'dream' : 'asia'; }   // 版1524：下位2チームは入れ替え戦   // 版1486：ワールドリーグの下位2チームは、アジアへ戻る
+    if (id === 'asia') return pos === 1 ? 'dream' : pos >= n ? 'd1' : 'asia';   // 版1524：最下位だけ日本へ   // 版1486：アジア優勝でワールドへ、下位2チームは日本のD1へ
     if (id === 'd1' && pos === 1 && dreamGo(save)) return 'asia';   // 版1486：D1優勝で、アジアチャレンジリーグの招待を受けた
     if (/^reg.2$/.test(id)) return pos === 1 ? regOne(id) : id;
     if (/^reg.1$/.test(id)) {
