@@ -2304,6 +2304,8 @@
     if (n) save.fix1164n = n;
   }
   function migrate(save) {
+    try { const RN = {"マドリード・ソラーレス": "マドリード・ソル", "マンチェスター・ミルズ": "マンチェスター・ギア", "アムステルダム・カナルズ": "アムス・カナルズ", "ブエノスアイレス・タンゴ": "ブエノス・タンゴ", "イスタンブール・ボスポラス": "イスタンブールSK", "ソウル・ブルードラゴンズ": "ソウル・ドラゴンズ", "アブダビ・デザートスターズ": "アブダビ・スターズ", "バンコク・エレファンツ": "バンコク・チャーン", "タシケント・シルクロード": "タシケント・シルク"};   // 版1516：海外クラブの名前を10文字以内に（古いセーブの名前を、新しい名前に置きかえる）
+      let js = JSON.stringify(save); if (Object.keys(RN).some((k) => js.includes(k))) { for (const k in RN) js = js.split(k).join(RN[k]); const o2 = JSON.parse(js); for (const k of Object.keys(save)) delete save[k]; Object.assign(save, o2); } } catch (_) {}
     try { for (const p of [...((save.team && save.team.players) || []), ...(save.reserve || []), ...(save.bench || [])]) if (p && p.skills) p.skills = p.skills.filter((k) => k !== 'divingHeader'); } catch (_) {}   // 版1377：ダイビングヘッドはゲームからなくした（覚えていた選手は外す。枠が空く）
     try { for (const p of [...((save.team && save.team.players) || []), ...(save.reserve || []), ...(save.bench || [])]) { if (!p || !p.uniq || !p.skills) continue; if (p.uniq === 'storm') p.skills = p.skills.filter((k) => k !== 'earlyCross'); const ng = ngOf(p); if (ng.length) p.skills = p.skills.filter((k) => !ng.includes(k)); } } catch (_) {}   // 版1377：固有スキルと被る通常スキルを外す（枠が空く）。カルロッソのアーリークロスも外す
     try { gachaFixOld(save); } catch (_) {}

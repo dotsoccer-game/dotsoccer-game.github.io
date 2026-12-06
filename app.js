@@ -2201,10 +2201,10 @@
       ctx.restore();
       return { top: lifted.y - H * 0.7, px };
     }
-    if (code === 7) {
+    if (code === 7 || code === 17) {
       // 版834：ハイボール：ボールに向かって踏み切り、いちばん高い所で両手をまっすぐ上へ伸ばす（キャッチ・パンチング）。影は高く跳ぶほど小さく
       const jp = (info.params && info.params.jump) || 65, jT = 0.56 + jp * 0.0045;   // 版864：ジャンプ力が高いほど、長く・高く跳ぶ（エンジンと同じ時間）
-      if (simT - (highStart[gi] ?? -9) > jT + 0.3 || simT < (highStart[gi] ?? -9)) highStart[gi] = simT;
+      if (simT - (highStart[gi] ?? -9) > jT + 0.3 || simT < (highStart[gi] ?? -9)) highStart[gi] = simT - (code === 17 ? jT * 0.5 : 0);   // 版1516：17＝いちばん高い所で取って、下りてくる
       const u = Math.min(1, (simT - highStart[gi]) / jT), h = Math.sin(Math.PI * u) * (0.55 + jp * 0.0085), lifted = P3(p.x, p.y, h), px = Math.max(1.4, 2.5 * q.s);
       ctx.fillStyle = 'rgba(0,30,0,0.3)'; ctx.beginPath(); ctx.ellipse(q.x, q.y - px * 0.2, (5.2 - h * 1.6) * px, (1.7 - h * 0.5) * px, 0, 0, Math.PI * 2); ctx.fill();
       { const bq0 = kpFace(p); dmFacing = Math.atan2((bq0.y - q.y) / 0.45, bq0.x - q.x); } const r7 = sprite(lifted.x, lifted.y, q.s, info, team, facing, 1, false, true, true, null, 0, 'front'); dmFacing = null; return r7;   // 版865：ボールに正対して跳ぶ
