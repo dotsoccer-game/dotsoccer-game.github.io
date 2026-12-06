@@ -1269,7 +1269,7 @@
   }
   // 練習試合の申し込み一覧（週ごとに決まる）：実力の近いチームが中心。ときどき、日程の空いた格上が受けてくれる
   function practiceOptions(save) {
-    const key = wkKey(save) + '|1185';
+    const key = wkKey(save) + '|1522';
     // 版792：順位は、ほかのリーグの相手も、そのリーグでの今の順位を出す（開くたびに新しい順位で）
     const rankOf = (t) => { try { const tb = leagueTable(save, t.lg); const k = tb ? tb.rows.findIndex((x) => x.name === t.name) : -1; return k >= 0 ? k + 1 : 0; } catch (e) { return 0; } };
     if (save.practiceOpts && save.practiceOpts.key === key && (save.practiceOpts.list || []).length) return save.practiceOpts.list.map((t) => ({ ...t, rank: rankOf(t) }));
@@ -1279,7 +1279,8 @@
     //  基準は自分のリーグ。シーズンが終わって行き先（昇格・降格）が決まっていたら、その新しいリーグ
     const myLg = myLgId(save), baseLg = (() => { try { return myNextLg(save) || myLg; } catch (e) { return myLg; } })(), baseTier = LG[baseLg].tier;
     const all = [];
-    for (const lg of LEAGUES) if (!lg.abroad || dreamKnown(save)) for (const t of save.world.leagues[lg.id] || []) all.push({ ...t, lg: lg.id, tier: lg.tier });   // 版1313：ドリームリーグは、招待が届くまで内緒
+    const lgOpen = (id) => (id === 'dream' ? worldKnown(save) : id === 'asia' ? (worldKnown(save) || (save.league && save.league.id === 'asia') || (save.history || []).some((h) => h.lgId === 'asia') || !!(save.dream && save.dream.go)) : true);   // 版1522：海外の相手は、そのリーグへの進出が決まってから（ワールドは、アジアにいる間は出さない）
+    for (const lg of LEAGUES) if (!lg.abroad || lgOpen(lg.id)) for (const t of save.world.leagues[lg.id] || []) all.push({ ...t, lg: lg.id, tier: lg.tier });
     const nf = nextFixture(save), busy = new Set(nf && nf.week <= save.week && nf.opp ? [nf.opp.name] : []);
     const region = save.world.region;
     // 同じリーグ（基準のリーグ）を中心に、ひとつ下のリーグも少し
