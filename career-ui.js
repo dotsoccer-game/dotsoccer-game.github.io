@@ -3729,8 +3729,8 @@
   // 順位表の色分け（シーズンの終わりにどうなるか）
   function zoneOf(id, k, n) {
     const myW = save.world && save.world.me;   // 版1524：海外のリーグの入れ替えは、自分のチームだけ（CPUのクラブは動かない）
-    if (id === 'dream') return k === 0 ? ['champ', '優勝（世界一）'] : myW === 'dream' && k >= n - 2 ? ['ex', 'アジアチャレンジリーグとの入れ替え戦'] : null;   // 版1313（版1486）（版1524：下位2チームは入れ替え戦）
-    if (id === 'asia') return myW === 'dream' ? (k < 2 ? ['ex', 'ワールドリーグとの入れ替え戦（1位・2位）'] : null) : k === 0 ? ['champ', wlKnown() ? '優勝（ワールドリーグへ）' : '優勝'] : myW === 'dream' && k === 1 ? ['ex', 'ワールドリーグとの入れ替え戦'] : myW === 'asia' && k === n - 1 ? ['dn', '日本のD1へ戻る'] : null;   // 版1486（版1524：最下位だけ日本へ）
+    if (id === 'dream') return k === 0 ? ['champ', '優勝（世界一）'] : myW === 'dream' && k >= n - 2 ? ['dn', '降格戦（負けるとアジアチャレンジリーグへ）'] : null;   // 版1313（版1486）（版1524：下位2チームは入れ替え戦）
+    if (id === 'asia') return myW === 'dream' ? (k < 2 ? ['ex', 'ワールドリーグ降格戦の相手（1位・2位）'] : null) : k === 0 ? ['champ', wlKnown() ? '優勝（ワールドリーグへ）' : '優勝'] : myW === 'dream' && k === 1 ? ['ex', 'ワールドリーグとの入れ替え戦'] : myW === 'asia' && k === n - 1 ? ['dn', '日本のD1へ戻る'] : null;   // 版1486（版1524：最下位だけ日本へ）
     if (id === 'd1') return k === 0 ? ['champ', C.dreamKnown(save) ? '優勝（アジアチャレンジリーグの招待）' : '優勝'] : k >= n - 2 ? ['ex', 'D1/D2入れ替え戦（残留をかけて）'] : null;
     if (id === 'd2') return k < 2 ? ['up', 'D1/D2入れ替え戦'] : k === n - 2 ? ['ex', '入れ替え戦'] : k === n - 1 ? ['dn', '降格'] : null;
     if (id === 'd3') return k === 0 ? ['up', '昇格'] : k === 1 ? ['ex', '入れ替え戦'] : k >= n - 2 ? ['dn', '降格'] : null;
@@ -3841,7 +3841,7 @@
       else if (id === 'd3') P(PW[0], '入れ替え戦', 'D3/D2入れ替え戦（2位）');
       else if (id === 'd2') { P(PW[0], '入れ替え戦', 'D1/D2入れ替え戦（1・2位。勝てばD1へ）／D3/D2入れ替え戦（13位）'); }
       else if (id === 'd1') { P(PW[0], '入れ替え戦', 'D1/D2入れ替え戦（11・12位は残留をかけて）'); }
-      else if (id === 'dream') { P(PW[0], '入れ替え戦', 'ワールド/アジア入れ替え戦（下位2チームは残留をかけて）'); }
+      else if (id === 'dream') { P(PW[0], '降格戦', 'ワールドリーグ降格戦（下位2チームは残留をかけて）'); }
     }
     for (const cp of C.CAMPS) for (let w = cp.from; w <= cp.to; w++) add(w, { badge: '<i class="sc-b camp">合宿</i>', label: `${cp.name}（${w - cp.from + 1}/${cp.to - cp.from + 1}週目）`, plan: true });
     { const fin = save.post && save.post.matches.some((m) => m.label === '決勝' && (m.a === myName || m.b === myName));   /* 版765：シーズンの終わりは1月の試合のあと（ふつう1月2週、親善試合の決勝に出たら1月3週） */
@@ -3894,7 +3894,7 @@
     const my = save.league.id, regOf = (id) => id.replace(/[EW]/, '');
     const coin = (n) => `<b class="yp-c">${DCOIN}${n.toLocaleString()}</b>`;
     const ROWS = [
-      ...(C.dreamKnown(save) ? [...(wlKnown() ? [{ id: 'dream', ids: ['dream'], name: 'ワールドリーグ（海外）', up: '世界一のクラブ（下位2チームは、アジアチャレンジリーグの1位・2位と入れ替え戦）。金のコインも：初優勝 4,500・2回目から 750', upB: 0 }] : []),
+      ...(C.dreamKnown(save) ? [...(wlKnown() ? [{ id: 'dream', ids: ['dream'], name: 'ワールドリーグ（海外）', up: '世界一のクラブ（下位2チームは、アジアチャレンジリーグの1位・2位と降格戦）。金のコインも：初優勝 4,500・2回目から 750', upB: 0 }] : []),
         ...(asKnown() ? [{ id: 'asia', ids: ['asia'], name: 'アジアチャレンジリーグ（海外）', up: wlKnown() ? 'アジア一のクラブ。優勝するとワールドリーグへ（最下位は日本のD1へ戻る）。金のコインも：初優勝 1,800・2回目から 500' : 'アジア一のクラブ（最下位は日本のD1へ戻る）。金のコインも：初優勝 1,800・2回目から 500', upB: C.PRIZE_UP[6] }] : []),
         { id: 'd1', ids: ['d1'], name: 'D1リーグ', up: '日本一のクラブ。海外のアジアチャレンジリーグへ（招待が届く）', upB: C.PRIZE_UP[5] }] : [{ id: 'd1', ids: ['d1'], name: 'D1リーグ', up: '日本一のクラブ（いちばん上のリーグ）', upB: 0 }]),
       { id: 'd2', ids: ['d2'], name: 'D2リーグ', up: 'D1への入れ替え戦へ（2位までが出場。勝てばD1へ）', upB: C.PRIZE_UP[4] },
@@ -4516,7 +4516,7 @@
     const lg = ((save.world && save.world.leagues && save.world.leagues.dream) || []).map((t) => t.name).filter((n) => n !== save.team.name).slice(0, 12);
     const emb = lg.map((n) => `<div class="dr-t"><img src="${emblemURL(n, 72)}" alt=""><b>${esc(n)}</b></div>`).join('');
     box.innerHTML = `<div class="dr-bg"></div><div class="dr-in"><div class="dr-k">INVITATION</div><h2 class="dr-h">WORLD LEAGUE</h2><p class="dr-s">${esc(save.team.name)} 殿<br>アジア制覇、おめでとうございます。来シーズン、世界最高峰のワールドリーグへお迎えいたします。</p>
-      <div class="dr-g">${emb}</div><p class="dr-n">世界の名門12クラブのリーグ（伝説の選手たちがそろう、いちばん上のリーグ）。優勝すれば<b>世界一</b>。下位2チームになると、アジアチャレンジリーグの上位チームとの入れ替え戦（負けるとアジアへ戻る）。</p>
+      <div class="dr-g">${emb}</div><p class="dr-n">世界の名門12クラブのリーグ（伝説の選手たちがそろう、いちばん上のリーグ）。優勝すれば<b>世界一</b>。下位2チームになると、アジアチャレンジリーグの上位チームとの降格戦（負けるとアジアへ戻る）。</p>
       <div class="dr-b"><button data-v="1" class="dr-go">世界へ挑む</button></div></div>`;
     el.hidden = false; el._fit();
     try { DotSound.play('reveal5'); } catch (_) {}
