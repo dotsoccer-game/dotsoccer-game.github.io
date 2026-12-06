@@ -3729,7 +3729,7 @@
   // 順位表の色分け（シーズンの終わりにどうなるか）
   function zoneOf(id, k, n) {
     if (id === 'dream') return k === 0 ? ['champ', '優勝（世界一）'] : k >= n - 2 ? ['dn', 'アジアチャレンジリーグへ戻る'] : null;   // 版1313（版1486）
-    if (id === 'asia') return k === 0 ? ['champ', '優勝（ワールドリーグへ）'] : k >= n - 2 ? ['dn', '日本のD1へ戻る'] : null;   // 版1486
+    if (id === 'asia') return k === 0 ? ['champ', wlKnown() ? '優勝（ワールドリーグへ）' : '優勝'] : k >= n - 2 ? ['dn', '日本のD1へ戻る'] : null;   // 版1486
     if (id === 'd1') return k === 0 ? ['champ', C.dreamKnown(save) ? '優勝（アジアチャレンジリーグの招待）' : '優勝'] : k >= n - 2 ? ['ex', 'D1/D2入れ替え戦（残留をかけて）'] : null;
     if (id === 'd2') return k < 2 ? ['up', 'D1/D2入れ替え戦'] : k === n - 2 ? ['ex', '入れ替え戦'] : k === n - 1 ? ['dn', '降格'] : null;
     if (id === 'd3') return k === 0 ? ['up', '昇格'] : k === 1 ? ['ex', '入れ替え戦'] : k >= n - 2 ? ['dn', '降格'] : null;
@@ -3893,7 +3893,7 @@
     const coin = (n) => `<b class="yp-c">${DCOIN}${n.toLocaleString()}</b>`;
     const ROWS = [
       ...(C.dreamKnown(save) ? [...(wlKnown() ? [{ id: 'dream', ids: ['dream'], name: 'ワールドリーグ（海外）', up: '世界一のクラブ（下位2チームはアジアチャレンジリーグへ戻る）。金のコインも：初優勝 4,500・2回目から 750', upB: 0 }] : []),
-        ...(asKnown() ? [{ id: 'asia', ids: ['asia'], name: 'アジアチャレンジリーグ（海外）', up: 'アジア一のクラブ。優勝するとワールドリーグへ（下位2チームは日本のD1へ戻る）。金のコインも：初優勝 1,800・2回目から 500', upB: C.PRIZE_UP[6] }] : []),
+        ...(asKnown() ? [{ id: 'asia', ids: ['asia'], name: 'アジアチャレンジリーグ（海外）', up: wlKnown() ? 'アジア一のクラブ。優勝するとワールドリーグへ（下位2チームは日本のD1へ戻る）。金のコインも：初優勝 1,800・2回目から 500' : 'アジア一のクラブ（下位2チームは日本のD1へ戻る）。金のコインも：初優勝 1,800・2回目から 500', upB: C.PRIZE_UP[6] }] : []),
         { id: 'd1', ids: ['d1'], name: 'D1リーグ', up: '日本一のクラブ。海外のアジアチャレンジリーグへ（招待が届く）', upB: C.PRIZE_UP[5] }] : [{ id: 'd1', ids: ['d1'], name: 'D1リーグ', up: '日本一のクラブ（いちばん上のリーグ）', upB: 0 }]),
       { id: 'd2', ids: ['d2'], name: 'D2リーグ', up: 'D1への入れ替え戦へ（2位までが出場。勝てばD1へ）', upB: C.PRIZE_UP[4] },
       { id: 'd3', ids: ['d3'], name: 'D3リーグ', up: 'そのままD2へ昇格', upB: C.PRIZE_UP[3] },
@@ -4494,7 +4494,7 @@
     const el = fullScreen('dreamScreen', 'dr-wrap'), box = el.querySelector('.lk-box');
     const emb = of.teams.map((n) => `<div class="dr-t"><img src="${emblemURL(n, 72)}" alt=""><b>${esc(n)}</b></div>`).join('');
     box.innerHTML = `<div class="dr-bg"></div><div class="dr-in"><div class="dr-k">INVITATION</div><h2 class="dr-h">ASIA CHALLENGE LEAGUE</h2><p class="dr-s">${esc(save.team.name)} 殿<br>日本一、おめでとうございます。来シーズン、アジアチャレンジリーグへお迎えしたく、ここにご招待いたします。</p>
-      <div class="dr-g">${emb}</div><p class="dr-n">アジアの強豪12クラブのリーグ。優勝すると、世界の名門が集まるワールドリーグへ。下位2チームになると、日本のD1へ戻ります。<br>海外のリーグにいる間は、国内カップには出られません。</p>
+      <div class="dr-g">${emb}</div><p class="dr-n">アジアの強豪12クラブのリーグ。下位2チームになると、日本のD1へ戻ります。<br>海外のリーグにいる間は、国内カップには出られません。</p>
       <div class="dr-b"><button data-v="1" class="dr-go">アジアへ挑む</button></div></div>`;   /* 版1507：招待は断れない（D1で優勝したら必ずアジアへ） */
     el.hidden = false; el._fit();
     try { DotSound.play('reveal5'); } catch (_) {}
@@ -4502,7 +4502,7 @@
     await new Promise((res) => { box.querySelector('[data-v]').onclick = res; }); const go = true;
     if (!demo) { C.decideDream(save, go); store(); }   // 版1494：開発用の確認では、記録は変えない
     await blackFade(300); el.hidden = true;
-    await talkScreen([{ ...F, text: '来年は、アジアが相手ですね……！\nその先には、世界が待っています。' }, { ...F, text: 'アジアチャレンジリーグの順位表は、サッカー協会の「成績」から見られます。\n相手を、よく調べておきましょう！' }], bg);
+    await talkScreen([{ ...F, text: '来年は、アジアが相手ですね……！\nアジアの強豪に、私たちの力を見せてやりましょう！' }, { ...F, text: 'アジアチャレンジリーグの順位表は、サッカー協会の「成績」から見られます。\n相手を、よく調べておきましょう！' }], bg);
     if (demo) await blackClear(300);
   }
   /* 版1493：アジアで優勝した時：ワールドリーグから招待状が届く（アジアの優勝は、そのままワールドリーグへ上がる） */
