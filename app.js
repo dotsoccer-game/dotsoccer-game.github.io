@@ -3653,8 +3653,8 @@
       // 紫電の遊戯：発動中は足もとのボールに紅い電気がパチパチ走り、抜いた瞬間に稲妻がはじける
       { const L8 = actsOf[i]; let gSp = false, gZp = false; if (L8) for (let k = L8.length - 1; k >= 0; k--) { const a = L8[k]; if (a.t > simT) continue; if (simT - a.t > 8) break;
           if (a.a === 'uend' && a.k === 'shiden') gSp = true;
-          if (!gZp && a.a === 'sdzap' && simT - a.t < a.d) { gZp = true; defFx.push(['sdzap', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d, a.lv || 1, info && info.uniq === 'mbappe' ? 'jet' : info && info.uniq === 'ronaldinho' ? 'ginga' : 0]); }
-          if (!gSp && a.a === 'uniq' && a.k === 'shiden' && simT - a.t < 6 * (a.lv >= 2 ? 1.25 : 1)) { gSp = true; if (st.owner === i) { defFx.push(['sdspark', q.x, q.y, r.px || q.s * 2.6, a.lv || 1, info && info.uniq === 'mbappe' ? 'jet' : info && info.uniq === 'ronaldinho' ? 'ginga' : 0]); if ((a.lv || 1) >= 2) defFx.push(['sdaura', q.x, q.y, r.px || q.s * 2.6, r.top, info && info.uniq === 'mbappe' ? 'jet' : info && info.uniq === 'ronaldinho' ? 'ginga' : 0]); } } } }
+          if (!gZp && a.a === 'sdzap' && simT - a.t < a.d) { gZp = true; defFx.push(['sdzap', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d, a.lv || 1, info && info.uniq === 'mbappe' ? 'jet' : info && info.uniq === 'ronaldinho' ? 'ginga' : info && info.uqShow === 'sonny' ? 'sonic' : 0]); }
+          if (!gSp && a.a === 'uniq' && a.k === 'shiden' && simT - a.t < 6 * (a.lv >= 2 ? 1.25 : 1)) { gSp = true; if (st.owner === i) { defFx.push(['sdspark', q.x, q.y, r.px || q.s * 2.6, a.lv || 1, info && info.uniq === 'mbappe' ? 'jet' : info && info.uniq === 'ronaldinho' ? 'ginga' : info && info.uqShow === 'sonny' ? 'sonic' : 0]); if ((a.lv || 1) >= 2) defFx.push(['sdaura', q.x, q.y, r.px || q.s * 2.6, r.top, info && info.uniq === 'mbappe' ? 'jet' : info && info.uniq === 'ronaldinho' ? 'ginga' : info && info.uqShow === 'sonny' ? 'sonic' : 0]); } } } }
       // 港の指揮者：指揮棒の合図（おおかわ）・走り出すコースの光の線・受けた味方の「指揮の余韻」
       { const L4 = actsOf[i]; let gotRun = false, gotBuf = false, gotBat = false;
         for (let k = L4.length - 1; k >= 0; k--) { const a = L4[k]; if (a.t > simT) continue; if (simT - a.t > 5) break;
@@ -3664,7 +3664,7 @@
       // 港の指揮者（おおかわ）：指揮が続いている間、味方全員の足もとで紫の輪が同じリズムで脈打ち、ときどき音符が浮かぶ
       { const LC = actsOf[i]; if (LC) for (let k = LC.length - 1; k >= 0; k--) { const a = LC[k]; if (a.t > simT) continue; if (simT - a.t > 16) break;
           if (a.a === 'cdoff') break;
-          if (a.a === 'cdon') { if (simT - a.t < a.d) tactFx.push(['cdaura', q.x, q.y, r.top, r.px || q.s * 2.6, a.lv || 1, simT - a.t, a.d, i * 0.37, a.cr ? 1 : 0]); break; } } }
+          if (a.a === 'cdon') { if (simT - a.t < a.d) tactFx.push(['cdaura', q.x, q.y, r.top, r.px || q.s * 2.6, a.lv || 1, simT - a.t, a.d, i * 0.37, a.cr ? 1 : 0, (a.c != null && (rinfo(Math.floor(a.c / 11), a.c % 11, a.t) || {}).uqShow === 'djeparov') ? 1 : 0]); break; } } }
       // 金鯱の心臓（かい）：全力の走りに金色の残像（攻めは前へ、守りはボールへ）
       { const LK = actsOf[i]; if (LK) for (let k = LK.length - 1; k >= 0; k--) { const a = LK[k]; if (a.t > simT) continue; if (simT - a.t > 9) break;
           if (a.a === 'ksrun') { if (simT - a.t < a.d) { const sp = p.sp || 0, vl = Math.hypot(p.vx || 0, p.vy || 0) || 1; if (sp > 2.5) { const bq = proj(p.x - (p.vx || 0) / vl * sp * 0.12, p.y - (p.vy || 0) / vl * sp * 0.12); tactFx.push(['ksrun', q.x, q.y, bq.x - q.x, bq.y - q.y, r.top, r.px || q.s * 2.6, a.lv || 1, a.m === 'def', a.sk === 'tractor']); } } break; } } }
@@ -3699,7 +3699,7 @@
             let pbx = null, pby = null, pdx = 0, pdy = 0; for (let k2 = 0; k2 <= 24; k2++) { const tt = a.t + (t1 - a.t) * k2 / 24, s2 = k2 === 24 ? st : stateAt(tt), rp = a.r != null ? s2.players[a.r] : null; const ddx = pbx == null ? 0 : s2.ball.x - pbx, ddy = pbx == null ? 0 : s2.ball.y - pby, dl2 = Math.hypot(ddx, ddy), pl2 = Math.hypot(pdx, pdy), turn = k2 > 3 && dl2 > 0.05 && pl2 > 0.05 && (ddx * pdx + ddy * pdy) / (dl2 * pl2) < 0.8; pbx = s2.ball.x; pby = s2.ball.y; if (dl2 > 0.05) { pdx = ddx; pdy = ddy; } if (k2 > 2 && (turn || (s2.owner >= 0 && s2.owner !== i) || s2.code || (rp && Math.hypot(rp.x - s2.ball.x, rp.y - s2.ball.y) < 1.6))) { ended = true; tEnd = tt; break; }   /* 版1371：誰かに当たって向きが変わったら、尾はそこで終わる（終わった後も、光の尾がチカチカ出ていた） */ const bq = P3(s2.ball.x, s2.ball.y, (s2.ball.z || 0) + 0.11); pts.push([bq.x, bq.y]); }
             if (!ended || simT - tEnd < 0.25) tactFx.push(['ctrail', pts, simT - a.t, a.d, r.px || q.s * 2.6, info && info.uniq === 'esil' ? '190,240,60' : '215,222,232', ended ? simT - tEnd : -1]); }   // 影の一刺しの1本：銀の光の尾
           if (!gK3 && a.a === 'kmshot' && simT - a.t < a.d) { gK3 = true; tactFx.push(['kmshot', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d, (info && info.uniq === 'esil') || a.es ? 'es' : 0]); }
-          if (!gT1 && a.a === 'ttgate' && simT - a.t < a.d) { gT1 = true; tactFx.push([a.sk === 'wolfhunt' ? 'whlock' : 'ttgate', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d, a.lv || 1]); }
+          if (!gT1 && a.a === 'ttgate' && simT - a.t < a.d) { gT1 = true; tactFx.push([a.sk === 'wolfhunt' ? 'whlock' : info && info.uqShow === 'cahill' ? 'hbanchor' : 'ttgate', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d, a.lv || 1]); }
           if (!gT2 && a.a === 'ttwolf' && simT - a.t < a.d && st.owner !== i) { gT2 = true; tactFx.push(['urun', q.x, q.y, a.sk === 'wolfhunt' ? '30,170,90' : '108,127,156', r.px || q.s * 2.6, (simT - a.t) / a.d]); }
           if (a.a === 'utturn' && simT - a.t < a.d) tactFx.push(['utturn', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d]); if (a.a === 'utmiss' && simT - a.t < a.d) tactFx.push(['utmiss', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d]); if (a.a === 'bgcharge' && simT - a.t < a.d) tactFx.push(['bgcharge', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d]); if (a.a === 'lbsplit' && simT - a.t >= (a.dl || 0) && simT - a.t < (a.dl || 0) + 0.75) tactFx.push(['lbsplit', q.x, q.y, r.px || q.s * 2.6, (simT - a.t - (a.dl || 0)) / 0.75, r.top]);   /* 版1438：ラインブレイクパスに間を割られた相手 */ if ((a.a === 'sgo' || a.a === 'tbspin' || a.a === 'tbpoke' || a.a === 'glclr' || a.a === 'cfkick' || a.a === 'esrecv' || a.a === 'vtouch' || a.a === 'nlook' || a.a === 'nlfake' || a.a === 'sfish' || a.a === 'hline') && simT - a.t < a.d) tactFx.push([a.a, q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d, a.mx || a.dx || 0, a.my || a.dy || 0]);   /* 版1437：ストップアンドゴー・ターンバック・ゴールラインクリア */ if ((a.a === 'sburst' || a.a === 'bccarry' || a.a === 'rrun' || a.a === 'race' || a.a === 'tbrun' || a.a === 'cfrun') && simT - a.t < a.d) { const vl = Math.hypot(p.vx || 0, p.vy || 0); if (vl > 2) { const bq = proj(p.x - (p.vx || 0) / vl, p.y - (p.vy || 0) / vl); tactFx.push([a.a, q.x, q.y, bq.x - q.x, bq.y - q.y, r.top, r.px || q.s * 2.6, simT - a.t]); } }   // 版1421：アンタッチャブル
           if (!gT3 && a.a === 'ttsteal' && simT - a.t < a.d) { gT3 = true; tactFx.push([a.sk === 'wolfhunt' ? 'whclaw' : 'ttsteal', q.x, q.y, r.px || q.s * 2.6, (simT - a.t) / a.d, a.lv || 1]); }
@@ -3742,7 +3742,7 @@
           if (!gH && a.a === 'hrpass' && simT - a.t < a.d) { gH = true;   // ボールが実際に通った道すじ（浮き球の弧・曲がりもそのまま）を糸にする
             if (a._endT === undefined || a._endT === null) { for (let tt = a.t + 0.15; tt <= Math.min(simT, a.t + a.d); tt += 0.05) { const s2 = stateAt(tt); if ((s2.owner >= 0 && s2.owner !== i) || s2.code) { a._endT = tt; break; } } }   // 版1346：糸が終わる時刻は一度だけ決める（毎回ずれて、チカチカしていた）
             const pts = [], endT9 = a._endT ?? -1, t1 = Math.min(simT, endT9 > 0 ? endT9 : a.t + a.d); for (let k = 0; k <= 18; k++) { const tt = a.t + (t1 - a.t) * k / 18, s2 = (k === 18 && t1 === simT) ? st : stateAt(tt); const bq = P3(s2.ball.x, s2.ball.y, (s2.ball.z || 0) + 0.11); pts.push([bq.x, bq.y]); }
-            if (endT9 < 0 || simT - endT9 < 0.35) tactFx.push(['hrthread', pts, endT9 < 0 ? simT - a.t : Math.max(simT - a.t, a.d - 0.45 + (simT - endT9) * 1.3), a.d, r.px || q.s * 2.6, a.lv || 1, a.col || 0]); }   // 版1344：受けた・取られた・切れたら、糸はすぐ消える
+            if (endT9 < 0 || simT - endT9 < 0.35) tactFx.push(['hrthread', pts, endT9 < 0 ? simT - a.t : Math.max(simT - a.t, a.d - 0.45 + (simT - endT9) * 1.3), a.d, r.px || q.s * 2.6, a.lv || 1, a.col || (info && info.uqShow === 'omar' ? 'mg' : 0)]); }   // 版1344：受けた・取られた・切れたら、糸はすぐ消える
           if (a.a === 'enaura' && simT - a.t < a.d) tactFx.push(['hraura', q.x, q.y, r.px || q.s * 2.6, 1, simT - a.t, a.d, 2]);
           if ((a.a === 'anaura' || a.a === 'cpaura2') && simT - a.t < a.d) tactFx.push(['hraura', q.x, q.y, (r.px || q.s * 2.6) * 1.15, 2, simT - a.t, a.d, a.a === 'pfaura' ? 3 : a.a === 'anaura' ? 4 : 2]);   // 版1364：マルディオ（水色）・イベーリ（空色）・ジェラルディ（黄）の色のオーラ
           if (a.a === 'cpaura' && simT - a.t < a.d) { tactFx.push(['hraura', q.x, q.y, (r.px || q.s * 2.6) * 1.25, 2, simT - a.t, a.d, 2]); tactFx.push(['hraura', q.x, q.y, (r.px || q.s * 2.6) * 0.8, 2, simT - a.t + 0.3, a.d, 2]); }   // 版1362：キャプテンズハート：濃い黄色のオーラ（二重）   // 版1357：ノンストップエンジンのオーラ（黄色）
@@ -3777,7 +3777,15 @@
       for (let k5 = 1; k5 < 11; k5++) { const pp = st.players[base5 + k5]; if (!pp || (pp.sp || 0) < 2.5) continue; const qq = proj(pp.x, pp.y), dir5 = toR5 ? 1 : -1;
         for (let j5 = 0; j5 < 3; j5++) { const o5 = proj(pp.x + dir5 * (0.8 + j5 * 0.7), pp.y + (j5 - 1) * 0.35); ctx.strokeStyle = `rgba(${sjLine.pf ? '154,208,255' : '124,255,196'},${0.75 * al5 * (1 - j5 * 0.25)})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(o5.x, o5.y - 4); ctx.lineTo(o5.x + (o5.x - qq.x) * 0.6, o5.y - 4 + (o5.y - qq.y) * 0.6); ctx.stroke(); } }
       ctx.restore(); });
+    /* 版1518：フンミン（ソニックドリブル）：紫電の稲妻のかわりに、音速の風の弧と衝撃波の輪 */
+    const sonicFx = (f) => { const k0 = f[0], [, x, y, px0] = f, px = Math.max(2.4, px0); ctx.save(); ctx.lineCap = 'round';
+      if (k0 === 'sdspark') { for (let k = 0; k < (f[4] >= 2 ? 4 : 3); k++) { const ph = (simT * 2.2 + k / 3) % 1, sd = k % 2 ? 1 : -1; ctx.strokeStyle = `rgba(255,236,120,${(1 - ph) * 0.95})`; ctx.lineWidth = Math.max(1.5, px * 0.5); ctx.beginPath(); ctx.ellipse(x - sd * px * (1 + ph * 3), y - px, px * (1.5 + ph * 3.5), px * (0.7 + ph * 1.4), 0, sd > 0 ? Math.PI * 0.6 : -Math.PI * 0.4, sd > 0 ? Math.PI * 1.4 : Math.PI * 0.4); ctx.stroke(); } }
+      else if (k0 === 'sdzap') { const u = f[4], lv = f[5], al = 1 - u, cy = y - px * 2; for (let k = 0; k < (lv >= 2 ? 3 : 2); k++) { const uu = Math.min(1, u * 1.4 + k * 0.18); ctx.strokeStyle = k % 2 ? `rgba(255,255,235,${al})` : `rgba(255,214,60,${al})`; ctx.lineWidth = Math.max(2, px * (0.9 - k * 0.2)); ctx.beginPath(); ctx.ellipse(x, cy, px * (2 + uu * 10), px * (1 + uu * 5), 0, 0, 7); ctx.stroke(); }
+        for (let k = 0; k < 6; k++) { const an = k / 6 * 6.283 + 0.5, r0 = px * (3 + u * 6), r1 = r0 + px * 3; ctx.strokeStyle = `rgba(255,246,200,${al})`; ctx.lineWidth = Math.max(1.5, px * 0.4); ctx.beginPath(); ctx.moveTo(x + Math.cos(an) * r0, cy + Math.sin(an) * r0 * 0.5); ctx.lineTo(x + Math.cos(an) * r1, cy + Math.sin(an) * r1 * 0.5); ctx.stroke(); } }
+      else if (k0 === 'sdaura') { const top = f[4], hgt = y - top; for (let k = 0; k < 4; k++) { const ph = (simT * 1.8 + k / 4) % 1, yy = y - hgt * (0.15 + ph * 0.9), sd = k % 2 ? 1 : -1; ctx.strokeStyle = `rgba(255,236,120,${(1 - ph) * 0.9})`; ctx.lineWidth = Math.max(1.5, px * 0.45); ctx.beginPath(); ctx.moveTo(x + sd * px * 2.2, yy); ctx.quadraticCurveTo(x + sd * px * 4.5, yy + px * 1.2, x + sd * px * 7, yy + px * 0.2); ctx.stroke(); } }
+      ctx.restore(); };
     tintEach(defFx, (f) => {
+      if ((f[0] === 'sdspark' || f[0] === 'sdzap' || f[0] === 'sdaura') && f[f.length - 1] === 'sonic') { sonicFx(f); return; }
       if (f[0] === 'trail') {   // 捨て身の守護神：深紅の残像と風
         const [, x, y, px0, dx, dy, top, cr, cg, cb, lv] = f, px = Math.max(2.4, px0), hgt = y - top;
         if (lv >= 2) { const gr = ctx.createRadialGradient(x, y - hgt * 0.5, 0, x, y - hgt * 0.5, px * 7); gr.addColorStop(0, `rgba(${cr},${cg},${cb},0.4)`); gr.addColorStop(1, `rgba(${cr},${cg},${cb},0)`); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y - hgt * 0.5, px * 7, 0, 7); ctx.fill(); }   // 凸：体を包む深紅の光（残像は5つ）
@@ -3945,7 +3953,7 @@
         ctx.fillStyle = `rgba(255,214,70,${al})`; ctx.strokeStyle = `rgba(90,60,10,${al})`; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(tx + Math.cos(ang) * px, ty + Math.sin(ang) * px); ctx.lineTo(tx - Math.cos(ang - 0.55) * hl, ty - Math.sin(ang - 0.55) * hl); ctx.lineTo(tx - Math.cos(ang + 0.55) * hl, ty - Math.sin(ang + 0.55) * hl); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
       } else if (f[0] === 'hrthread') {   // 針の穴通し：ボールが通った道すじに金の糸。まわりに縫い目のように絡む細い糸、糸の先（ボール）で針がきらり
-        const [, pts, el, d, px0, lv, col] = f, lz = col === 'lz', px = Math.max(2.4, px0), al = Math.max(0, Math.min(1, (d - el) / 0.45, el / 0.05));
+        const [, pts, el, d, px0, lv, col0] = f, mg = col0 === 'mg', col = mg ? 'lz' : col0, lz = col === 'lz', px = Math.max(2.4, px0), al = Math.max(0, Math.min(1, (d - el) / 0.45, el / 0.05));
         if (pts.length >= 2) {
           const path = (w, c, off) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); let acc = 0;
             for (let k = 0; k < pts.length; k++) { let [x, y] = pts[k];
@@ -3953,7 +3961,8 @@
               if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke(); };
           ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = al;
           if (lv >= 2 && !lz) { path(px * 7, 'rgba(255,236,150,0.22)'); path(px * 4.2, 'rgba(255,246,200,0.35)'); }   // 凸：糸のまわりがまぶしく光る
-          if (lz) { path(px * 5, 'rgba(190,240,60,0.25)'); path(px * 2.6, 'rgba(30,50,0,0.5)'); path(px * 1.5, 'rgba(190,240,60,1)'); path(px * 0.55, '#f6ffe0'); } else { path(px * 2.6, col ? 'rgba(42,16,80,0.55)' : 'rgba(74,56,6,0.55)'); path(px * 1.4, col ? 'rgba(201,166,255,0.95)' : lv >= 2 ? 'rgba(255,240,160,1)' : 'rgba(255,226,110,0.95)'); path(px * 0.5, col ? '#f4ecff' : '#fffdf0'); }   // 版1442：エシルのレーザースルーは黄緑の光線（縫い目の糸はなし）   // 版1343：ロイヤルスルーパスはベナールの紫
+          if (mg) { path(px * 5, 'rgba(190,120,255,0.22)'); path(px * 1.5, 'rgba(214,170,255,0.95)'); path(px * 0.5, '#fbf4ff'); ctx.fillStyle = '#fff2c0'; for (let k = 0; k < 16; k++) { const u = (k / 16 + el * 1.8) % 1, i0 = Math.min(pts.length - 1, Math.floor(u * (pts.length - 1))), [sx, sy] = pts[i0], o = Math.sin(k * 5.1 + el * 8) * px * 3, sz = px * (0.5 + (k % 3) * 0.3); ctx.globalAlpha = al * (0.4 + 0.6 * Math.abs(Math.sin(el * 14 + k))); ctx.fillRect(sx + o - sz / 2, sy - Math.abs(o) * 0.6 - sz / 2, sz, sz); } ctx.globalAlpha = al; }   // 版1518：デザートマジック（オマルン）：針と糸のかわりに、紫の魔法の光の帯と、舞う砂の粒
+          else if (lz) { path(px * 5, 'rgba(190,240,60,0.25)'); path(px * 2.6, 'rgba(30,50,0,0.5)'); path(px * 1.5, 'rgba(190,240,60,1)'); path(px * 0.55, '#f6ffe0'); } else { path(px * 2.6, col ? 'rgba(42,16,80,0.55)' : 'rgba(74,56,6,0.55)'); path(px * 1.4, col ? 'rgba(201,166,255,0.95)' : lv >= 2 ? 'rgba(255,240,160,1)' : 'rgba(255,226,110,0.95)'); path(px * 0.5, col ? '#f4ecff' : '#fffdf0'); }   // 版1442：エシルのレーザースルーは黄緑の光線（縫い目の糸はなし）   // 版1343：ロイヤルスルーパスはベナールの紫
           if (!lz) path(px * 0.55, col ? 'rgba(226,208,255,0.95)' : 'rgba(255,248,200,0.95)', { amp: 1.5, ph: -simT * 9 });   // 縫い目のように絡みつく細い糸
           if (lv >= 2 && !lz) path(px * 0.5, 'rgba(255,236,160,0.9)', { amp: 1.5, ph: -simT * 9 + Math.PI });
           if (lv >= 2 && !lz) { ctx.fillStyle = '#ffffff'; for (let k = 0; k < 14; k++) { const u = (k / 14 + el * 2.4) % 1, i0 = Math.min(pts.length - 1, Math.floor(u * (pts.length - 1))), [sx, sy] = pts[i0], o = Math.sin(k * 7.3 + el * 10) * px * 2.5, sz = px * (0.6 + (k % 3) * 0.35);   // 凸：糸に沿って光の粒が舞う
@@ -4050,6 +4059,14 @@
         const ES = f[f.length - 1] === 'es';   // 版1445：エシルの時は黄緑
         const [, x, y, px1, u] = f, px = Math.max(2.6, px1) * 1.8, a0 = 1 - u;
         ctx.save(); ctx.strokeStyle = `rgba(${ES ? '240,255,210' : '230,236,245'},${a0})`; ctx.lineWidth = Math.max(2, px * 0.9); for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4 + 0.3, r1 = px * (1.5 + u * 3), r2 = px * (4 + u * 9); ctx.beginPath(); ctx.moveTo(x + Math.cos(an) * r1, y - px * 3 + Math.sin(an) * r1 * 0.6); ctx.lineTo(x + Math.cos(an) * r2, y - px * 3 + Math.sin(an) * r2 * 0.6); ctx.stroke(); }
+        ctx.restore();
+      } else if (f[0] === 'hbanchor') {   // 版1518：ハーバーハント（ケーヒラ）：門のかわりに、空から錨（いかり）が落ちてきて足もとに刺さり、波の輪が広がる
+        const [, x, y, px1, u, lv] = f, px = Math.max(2.6, px1) * 1.8, k0 = Math.min(1, u / 0.25), al = u < 0.7 ? 1 : (1 - u) / 0.3, ay = y - px * 3 - (1 - k0) * px * 14, S9 = px * (lv >= 2 ? 1.25 : 1);
+        ctx.save(); ctx.globalAlpha = al; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(40,70,110,0.95)'; ctx.lineWidth = Math.max(3, S9 * 1.4);
+        ctx.beginPath(); ctx.moveTo(x, ay - S9 * 6); ctx.lineTo(x, ay + S9 * 2.5); ctx.moveTo(x - S9 * 2.2, ay - S9 * 4); ctx.lineTo(x + S9 * 2.2, ay - S9 * 4); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, ay - S9 * 7, S9 * 1.1, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(x, ay - S9 * 0.5, S9 * 3, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+        ctx.strokeStyle = 'rgba(200,225,250,0.95)'; ctx.lineWidth = Math.max(1.5, S9 * 0.5); ctx.beginPath(); ctx.moveTo(x, ay - S9 * 6); ctx.lineTo(x, ay + S9 * 2.5); ctx.stroke(); ctx.beginPath(); ctx.arc(x, ay - S9 * 0.5, S9 * 3, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+        if (k0 >= 1) { const w2 = (u - 0.25) / 0.75; for (let k = 0; k < 2; k++) { const uu = Math.min(1, w2 * 1.6 + k * 0.25); ctx.strokeStyle = `rgba(110,180,240,${(1 - uu) * 0.9})`; ctx.lineWidth = Math.max(2, px * 0.6); ctx.beginPath(); ctx.ellipse(x, y, px * (2 + uu * 9), px * (0.8 + uu * 3), 0, 0, 7); ctx.stroke(); } }
         ctx.restore();
       } else if (f[0] === 'ttgate') {   // 鉄狼の関所の発動：左右から鋼色の門柱が立ち、上の横木が「ガシャン」と閉じる
         const [, x, y, px1, u, lv] = f, px = Math.max(2.6, px1) * 2, w = px * (lv >= 2 ? 10 : 8.5), hgt = px * 10, k0 = Math.min(1, u / 0.25), al = u < 0.7 ? 1 : (1 - u) / 0.3;
@@ -4239,7 +4256,7 @@
         ctx.fillStyle = col === 3 ? `rgba(220,240,255,${0.9 * fade})` : col === 4 ? `rgba(200,245,255,${0.9 * fade})` : col === 2 ? `rgba(255,236,120,${0.9 * fade})` : col ? `rgba(240,230,255,${0.9 * fade})` : `rgba(255,250,220,${0.9 * fade})`; for (let k = 0; k < (lv >= 2 ? 9 : 4); k++) { const u = (simT * 1.2 + k / (lv >= 2 ? 9 : 4)) % 1, sz = px * (lv >= 2 ? 1.2 : 0.8); ctx.fillRect(x + Math.sin(k * 2.1 + simT * 3) * px * (lv >= 2 ? 4.5 : 3) - sz / 2, y - u * px * (lv >= 2 ? 18 : 12), sz, sz); }
         if (lv >= 2) { ctx.fillStyle = `rgba(${col === 3 ? '154,208,255' : col === 4 ? '120,220,255' : '255,240,170'},${0.32 * fade})`; ctx.beginPath(); ctx.ellipse(x, y, px * 8, px * 3, 0, 0, 7); ctx.fill(); }   // 凸：足もとが金色に光る
       } else if (f[0] === 'cdaura') {   // 港の指揮者：拍に合わせて全員の足もとの輪が同時に広がる（凸は二重）。ときどき頭の上に音符（版1472：クライフェンのトータルフットボールは、赤と白の輪と、パスの三角形）
-        const [, x, y, top, px0, lv, el, d, ph0, cr] = f, px = Math.max(2.4, px0), fade = Math.min(1, (d - el) / 0.6, el / 0.3), beat = (simT * 1.8) % 1;
+        const [, x, y, top, px0, lv, el, d, ph0, cr, sr] = f, px = Math.max(2.4, px0), fade = Math.min(1, (d - el) / 0.6, el / 0.3), beat = (simT * 1.8) % 1;
         if (lv >= 2) { ctx.fillStyle = cr ? `rgba(255,70,90,${0.28 * fade})` : `rgba(200,120,255,${0.3 * fade})`; ctx.beginPath(); ctx.ellipse(x, y, px * 8, px * 3, 0, 0, 7); ctx.fill(); }   // 凸：足もとが紫に光り、金の輪が加わる
         for (let k = 0; k < (lv >= 2 ? 2 : 1); k++) { const u = (beat + k * 0.5) % 1; ctx.strokeStyle = lv >= 2 && k === 1 ? (cr ? `rgba(255,255,255,${(1 - u) * 0.9 * fade})` : `rgba(255,214,110,${(1 - u) * 0.9 * fade})`) : (cr ? `rgba(255,60,80,${(1 - u) * 0.85 * fade})` : `rgba(190,90,255,${(1 - u) * 0.85 * fade})`); ctx.lineWidth = Math.max(3, px * 1.1);
           ctx.beginPath(); ctx.ellipse(x, y, px * (4 + u * 5.5), px * (1.5 + u * 2.1), 0, 0, 7); ctx.stroke(); }
@@ -4249,6 +4266,10 @@
             ctx.strokeStyle = `rgba(255,60,80,${a2})`; ctx.lineWidth = Math.max(1.5, px * 0.45); ctx.beginPath(); ctx.moveTo(P3x[0], P3y[0]); ctx.lineTo(P3x[1], P3y[1]); ctx.lineTo(P3x[2], P3y[2]); ctx.closePath(); ctx.stroke();
             ctx.fillStyle = `rgba(255,255,255,${a2})`; for (let m = 0; m < 3; m++) { ctx.beginPath(); ctx.arc(P3x[m], P3y[m], Math.max(1.5, ps * 0.35), 0, 7); ctx.fill(); }
             const sg = (simT * 3 + nn) % 3, s0 = Math.floor(sg), sf = sg - s0, s1 = (s0 + 1) % 3; ctx.fillStyle = `rgba(255,220,220,${a2})`; ctx.beginPath(); ctx.arc(P3x[s0] + (P3x[s1] - P3x[s0]) * sf, P3y[s0] + (P3y[s1] - P3y[s0]) * sf, Math.max(1.5, ps * 0.3), 0, 7); ctx.fill();
+          } else if (sr) {   // 版1518：シルクロードタクト（ジェパロ）：音符のかわりに、青いタイルのひし形（シルクロードの町の模様）
+            const R0 = ps * 1.9, rot = Math.sin(simT * 2 + nn) * 0.3; ctx.save(); ctx.translate(nx, ny); ctx.rotate(rot);
+            ctx.fillStyle = `rgba(26,160,170,${a2})`; ctx.strokeStyle = `rgba(255,214,110,${a2})`; ctx.lineWidth = Math.max(1.5, px * 0.35); ctx.beginPath(); ctx.moveTo(0, -R0); ctx.lineTo(R0 * 0.75, 0); ctx.lineTo(0, R0); ctx.lineTo(-R0 * 0.75, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = `rgba(240,255,250,${a2})`; ctx.beginPath(); ctx.moveTo(0, -R0 * 0.42); ctx.lineTo(R0 * 0.32, 0); ctx.lineTo(0, R0 * 0.42); ctx.lineTo(-R0 * 0.32, 0); ctx.closePath(); ctx.fill(); ctx.restore();
           } else {   // 音符（♪）：丸い玉と棒と旗
           ctx.fillStyle = lv >= 2 && nn ? `rgba(255,214,110,${a2})` : `rgba(214,140,255,${a2})`; ctx.strokeStyle = `rgba(60,10,90,${a2 * 0.8})`; ctx.lineWidth = 1.5;
           ctx.beginPath(); ctx.ellipse(nx, ny, ps * 1.1, ps * 0.8, -0.4, 0, 7); ctx.fill(); ctx.stroke();
