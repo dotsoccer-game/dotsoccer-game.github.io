@@ -5258,7 +5258,7 @@ html .h2-card .nm2-hd small{font-size:12px;letter-spacing:-.02em;margin-left:aut
 .wl-wrap .dr-g{gap:16px 18px}
 .wl-wrap .dr-b{margin-top:30px}
 /* 版1523：サッカー協会の「成績」の一覧を大きく（横に広げて、まん中に） */
-.sm-menu{align-self:center;margin:10px auto 0;padding:12px 22px}
+.sm-menu{align-self:flex-start;margin:10px 0 0 10px;padding:12px 22px}   /* 版1527：左に寄せる（大きさはそのまま） */
 .sm-row{gap:14px}
 .sm-n{width:350px;font-size:23px;white-space:nowrap}
 .sm-n .lgi{height:30px}
