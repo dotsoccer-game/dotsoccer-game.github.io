@@ -5253,3 +5253,13 @@ html .h2-card .nm2-hd .nm2-lgi .lgi{height:19px}
 html .h2-card .nm2-hd small{font-size:12px;letter-spacing:-.02em;margin-left:auto;flex:none}
 /* 版1520：練習試合申し込みの相手に、リーグのマーク（画像）を出す */
 .pb-top .lgi{height:28px;width:auto;display:block;flex:none}
+/* 版1523：ワールドリーグの招待状：中身を上下のまん中にそろえ、ボタンの下が空きすぎないように */
+.wl-wrap .dr-in{justify-content:center;padding-top:0;padding-bottom:10px}
+.wl-wrap .dr-g{gap:16px 18px}
+.wl-wrap .dr-b{margin-top:30px}
+/* 版1523：サッカー協会の「成績」の一覧を大きく（横に広げて、まん中に） */
+.sm-menu{align-self:center;margin:10px auto 0;padding:12px 22px}
+.sm-row{gap:14px}
+.sm-n{width:350px;font-size:23px;white-space:nowrap}
+.sm-n .lgi{height:30px}
+.sm-row button{width:210px;height:38px;font-size:19px}
