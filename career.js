@@ -580,7 +580,7 @@
   // 版850：D3から上はプロ。CPUのチームは、名簿の能力より少し上の力で試合をする（D3 +6・D2 +5・D1 +4）
   const PRO_BOOST = { d3: 6, d2: 5, d1: 4, asia: 0, get dream() { return globalThis.__Kdb ?? 3; } };   // 版1528：ワールドの選手は能力+3（上限103）。今の宿毛FCでも最下位あらそいになる強さ（試しの値は__Kdb）
   const DREAM_CAP_DEF = 103;
-  const TEAM_BOOST = () => globalThis.__Ktb || { madrid: 3 };   // 版1529：クラブごとの上乗せ（マドリードは現実どおり、もう少し強く）
+  const TEAM_BOOST = () => globalThis.__Ktb || {};   // 版1529（版1530で取りやめ：能力ではなく固有スキルで強くする）
   const DREAM_CAP_GET = () => globalThis.__Kdc ?? DREAM_CAP_DEF;   // 版1321：ドリームリーグは名簿そのままの力（レギュラー平均95）
   // ===== 版1213：ランクマッチのCPUクラブ =====
   //  級ごとの相手：D級＝地域リーグ、C級＝D3、B級＝D1の下半分、A級＝D1の上半分（スキルは1人2〜3個）、S級＝国内屈指の選手を集めた選抜チーム（毎回メンバーが変わる）
