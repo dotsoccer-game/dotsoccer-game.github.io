@@ -578,7 +578,8 @@
     return r2;
   }
   // 版850：D3から上はプロ。CPUのチームは、名簿の能力より少し上の力で試合をする（D3 +6・D2 +5・D1 +4）
-  const PRO_BOOST = { d3: 6, d2: 5, d1: 4, asia: 0, dream: 0 };   // 版1321：ドリームリーグは名簿そのままの力（レギュラー平均95）
+  const PRO_BOOST = { d3: 6, d2: 5, d1: 4, asia: 0, get dream() { return globalThis.__Kdb ?? 3; } };   // 版1528：ワールドの選手は能力+3（上限103）。今の宿毛FCでも最下位あらそいになる強さ（試しの値は__Kdb）
+  const DREAM_CAP_DEF = 103; const DREAM_CAP_GET = () => globalThis.__Kdc ?? DREAM_CAP_DEF;   // 版1321：ドリームリーグは名簿そのままの力（レギュラー平均95）
   // ===== 版1213：ランクマッチのCPUクラブ =====
   //  級ごとの相手：D級＝地域リーグ、C級＝D3、B級＝D1の下半分、A級＝D1の上半分（スキルは1人2〜3個）、S級＝国内屈指の選手を集めた選抜チーム（毎回メンバーが変わる）
   //  同じ級の中でも、RPが上がるほど少し強くなる（prog：0〜1）
@@ -661,7 +662,8 @@
     const t0 = opponentTeam0(save, op), t = op && op.rk ? rankAdjust(t0, op.rk) : t0;
     try { const tm0 = op && !GUESTS[op.name] ? (op.preset ? op : findTeam(save, op.name)) : null; if (tm0 && tm0.lg) t.lgId = tm0.lg; } catch (e) {}   // 版851：固有スキルの強さ（リーグ）に使う
     try { if (op && !GUESTS[op.name]) { const tm = op.preset ? op : findTeam(save, op.name); const b = tm ? PRO_BOOST[tm.lg] || 0 : 0;
-      if (b) for (const p of t.players) for (const k of KEYS) if (typeof p[k] === 'number') p[k] = clamp(Math.round(p[k] + b), 25, 99); } } catch (e) {}
+      const cap = tm && tm.lg === 'dream' ? DREAM_CAP_GET() : 99;   // 版1528：ワールドは99より上まで（宿毛FCの選手も102まで育つので）
+      if (b) for (const p of t.players) for (const k of KEYS) if (typeof p[k] === 'number') p[k] = clamp(Math.round(p[k] + b), 25, Math.max(cap, p[k])); } } catch (e) {}
     return t;
   }
   function opponentTeam0(save, op) {
