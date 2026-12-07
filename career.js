@@ -552,7 +552,7 @@
   // そのシーズンのチームの強さ（1年目＝rosters.js の強さ。スタメンの平均の上がり下がりの分だけ変わる）
   const stOvr = (r) => { const st = r.players.filter((p) => p.starter); return st.reduce((a, p) => a + rOvr(p), 0) / (st.length || 1); };
   /* 版1525：CPU同士の試合は「強さの数字」で決まるので、その数字を実際の試合の強さに合わせた（各リーグで総当たりを実際に戦わせ、得失点差から出した。リーグの平均は前と同じ） */
-  const REAL_LVL = {"ulsan":97,"abudhabi":95,"hanoi":94,"doha":94,"shanghai":93,"seoul":93,"sydney":92,"tehran":92,"bangkok":92,"beijing":91,"riyadh":91,"tashkent":91,"kobe":85,"hakata":83,"satsuma":83,"sendai":83,"kyoto":82,"sapporo":82,"hiroshima":82,"nagoya":81,"yokohama":80,"tokyo":80,"niigata":76,"naniwa":74,"okayama":75,"kanazawa":75,"naha":74,"hakodate":73,"kokura":72,"nara":71,"shimonoseki":71,"matsuyama":71,"matsumoto":71,"ise":71,"kumamoto":70,"fukui":70,"wakayama":70,"asahikawa":70,"nagasaki":70,"fujisawa":68,"tokushima":65,"toyama":65,"himeji":64,"takamatsu":64,"utsunomiya":63,"mito":63,"kawagoe":63,"miyazaki":62,"saga":62,"toyohashi":60,"milano":99,"istanbul":98,"barcelona":97,"lisboa":96,"madrid":96,"amsterdam":96,"paris":95,"rio":94,"london":93,"munchen":93,"buenosaires":93,"manchester":91,"aomori":56,"kofu":54,"morioka":53,"akita":52,"yamagata":51,"nagaoka":50,"aizu":49,"takasaki":49,"hida":43,"ishinomaki":41,"sado":41,"hitachi":41,"suwa":38,"otaru":36,"imabari":56,"naruto":55,"kurashiki":54,"shunan":51,"niihama":51,"marugame":50,"tottori":49,"kure":48,"beppu":44,"muroto":41,"uwajima":41,"onomichi":40,"izumo":38};   // 版1526：ワールドは2回目の測定も足した（1チーム44試合）
+  const REAL_LVL = {"ulsan":97,"abudhabi":95,"hanoi":94,"doha":94,"shanghai":93,"seoul":93,"sydney":92,"tehran":92,"bangkok":92,"beijing":91,"riyadh":91,"tashkent":91,"kobe":85,"hakata":83,"satsuma":83,"sendai":83,"kyoto":82,"sapporo":82,"hiroshima":82,"nagoya":81,"yokohama":80,"tokyo":80,"niigata":76,"naniwa":74,"okayama":75,"kanazawa":75,"naha":74,"hakodate":73,"kokura":72,"nara":71,"shimonoseki":71,"matsuyama":71,"matsumoto":71,"ise":71,"kumamoto":70,"fukui":70,"wakayama":70,"asahikawa":70,"nagasaki":70,"fujisawa":68,"tokushima":65,"toyama":65,"himeji":64,"takamatsu":64,"utsunomiya":63,"mito":63,"kawagoe":63,"miyazaki":62,"saga":62,"toyohashi":60,"milano":99,"istanbul":98,"barcelona":97,"lisboa":96,"madrid":97,"amsterdam":96,"paris":95,"rio":94,"london":93,"munchen":93,"buenosaires":93,"manchester":91,"aomori":56,"kofu":54,"morioka":53,"akita":52,"yamagata":51,"nagaoka":50,"aizu":49,"takasaki":49,"hida":43,"ishinomaki":41,"sado":41,"hitachi":41,"suwa":38,"otaru":36,"imabari":56,"naruto":55,"kurashiki":54,"shunan":51,"niihama":51,"marugame":50,"tottori":49,"kure":48,"beppu":44,"muroto":41,"uwajima":41,"onomichi":40,"izumo":38};   // 版1526：ワールドは2回目の測定も足した（1チーム44試合）
   function lvlAt(id, season) { const ro = ROSTERS[id]; if (!ro) return null; return Math.round((REAL_LVL[id] != null ? REAL_LVL[id] : ro.lvl) + stOvr(rosterAt(id, season)) - stOvr(rosterAt(id, 1))); }
   // シーズンの変わり目に引退した選手（エース・国内屈指だった選手だけ）
   function retiredAt(save, season) {
@@ -579,7 +579,9 @@
   }
   // 版850：D3から上はプロ。CPUのチームは、名簿の能力より少し上の力で試合をする（D3 +6・D2 +5・D1 +4）
   const PRO_BOOST = { d3: 6, d2: 5, d1: 4, asia: 0, get dream() { return globalThis.__Kdb ?? 3; } };   // 版1528：ワールドの選手は能力+3（上限103）。今の宿毛FCでも最下位あらそいになる強さ（試しの値は__Kdb）
-  const DREAM_CAP_DEF = 103; const DREAM_CAP_GET = () => globalThis.__Kdc ?? DREAM_CAP_DEF;   // 版1321：ドリームリーグは名簿そのままの力（レギュラー平均95）
+  const DREAM_CAP_DEF = 103;
+  const TEAM_BOOST = () => globalThis.__Ktb || { madrid: 3 };   // 版1529：クラブごとの上乗せ（マドリードは現実どおり、もう少し強く）
+  const DREAM_CAP_GET = () => globalThis.__Kdc ?? DREAM_CAP_DEF;   // 版1321：ドリームリーグは名簿そのままの力（レギュラー平均95）
   // ===== 版1213：ランクマッチのCPUクラブ =====
   //  級ごとの相手：D級＝地域リーグ、C級＝D3、B級＝D1の下半分、A級＝D1の上半分（スキルは1人2〜3個）、S級＝国内屈指の選手を集めた選抜チーム（毎回メンバーが変わる）
   //  同じ級の中でも、RPが上がるほど少し強くなる（prog：0〜1）
@@ -661,7 +663,7 @@
   function opponentTeam(save, op) {
     const t0 = opponentTeam0(save, op), t = op && op.rk ? rankAdjust(t0, op.rk) : t0;
     try { const tm0 = op && !GUESTS[op.name] ? (op.preset ? op : findTeam(save, op.name)) : null; if (tm0 && tm0.lg) t.lgId = tm0.lg; } catch (e) {}   // 版851：固有スキルの強さ（リーグ）に使う
-    try { if (op && !GUESTS[op.name]) { const tm = op.preset ? op : findTeam(save, op.name); const b = tm ? PRO_BOOST[tm.lg] || 0 : 0;
+    try { if (op && !GUESTS[op.name]) { const tm = op.preset ? op : findTeam(save, op.name); const b = tm ? (PRO_BOOST[tm.lg] || 0) + (TEAM_BOOST()[tm.id] || 0) : 0;
       const cap = tm && tm.lg === 'dream' ? DREAM_CAP_GET() : 99;   // 版1528：ワールドは99より上まで（宿毛FCの選手も102まで育つので）
       if (b) for (const p of t.players) for (const k of KEYS) if (typeof p[k] === 'number') p[k] = clamp(Math.round(p[k] + b), 25, Math.max(cap, p[k])); } } catch (e) {}
     return t;
