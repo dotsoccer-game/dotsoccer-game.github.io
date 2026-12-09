@@ -5264,5 +5264,6 @@ html .h2-card .nm2-hd small{font-size:12px;letter-spacing:-.02em;margin-left:aut
 .sm-n .lgi{height:30px}
 .sm-row button{width:210px;height:38px;font-size:19px}
 .rt-uq,.s2rt.rt-uq{background:linear-gradient(135deg,#7b2ff7,#f107a3)}   /* 版1531：固有スキルの3人 */
-.sq3 .q3uq{position:absolute;left:-0.6cqw;top:-0.6cqh;width:2.4cqw;padding:0;box-sizing:border-box;height:2.4cqw;border-radius:50%;background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;font:900 1.5cqw/2.4cqw sans-serif;text-align:center;border:0.25cqw solid #fff;z-index:3}
-.sq3 .q3uq.q3uqz{background:#8a8f99;width:2.4cqw;padding:0}
+/* 版1532：固有スキルが効く3人は、名前の札を紫に（印は重なるのでやめた）。選ぶ時だけ、効かない固有スキル持ちを灰色に */
+.sq3 .q3n.uq{background:linear-gradient(#a23cf0,#5a12a8);border-color:#f0c8ff;box-shadow:0 0 1.2cqh rgba(220,120,255,.85)}
+.sq3 .q3n.uqz{background:linear-gradient(#5c6270,#3a3f4a);border-color:#9aa0ad;color:#c9ced8}
