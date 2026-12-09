@@ -529,6 +529,18 @@
     const R = rngFrom(seed || 1);
     if (globalThis.__labWg && homeIn) homeIn = { ...homeIn, formation: '4-3-3', cells: [null, { r: 1, c: 1 }, { r: 1, c: 5 }, { r: 1, c: 9 }, { r: 1, c: 13 }, { r: 4, c: 3 }, { r: 4, c: 7 }, { r: 4, c: 11 }, { r: 8, c: 1 }, { r: 8, c: 7 }, { r: 8, c: 13 }] };   // 版1256：確認画面（ウイングの幅）だけ：こちらを4-3-3（両ウイング）にする
     const teamsIn = [homeIn, awayIn];
+    // 版1531：固有スキルが効くのは1チーム3人まで（どのチームも同じ）。uqPick（名前の配列）があればその人を優先、なければ エース→中心→凸→段階→並び順 で選ぶ
+    const UQ_CAP = globalThis.__Kuqcap ?? 3;
+    const uqCapTeam = (t) => {
+      if (!t || !Array.isArray(t.players)) return t;
+      const st = t.players.slice(0, 11).filter((q) => q && q.uniq && !(q.injury > 0));
+      if (st.length <= UQ_CAP) return t;
+      const pick = Array.isArray(t.uqPick) ? t.uqPick : [];
+      const sc = (q) => (pick.includes(q.name) ? 1e6 : 0) + (q.role === 'ace' ? 1e4 : q.role === 'core' ? 5e3 : 0) + (q.totsu || 0) * 100 + (q.uniqLv || 0) * 10 - t.players.indexOf(q) * 0.01;
+      const keep = new Set(st.slice().sort((x, y) => sc(y) - sc(x)).slice(0, UQ_CAP));
+      return { ...t, players: t.players.map((q, i) => (i < 11 && q && q.uniq && !keep.has(q) ? { ...q, uniq: null, uniqLv: 0, passive: 0, uqSleep: q.uniq } : q)) };
+    };
+    teamsIn[0] = uqCapTeam(teamsIn[0]); teamsIn[1] = uqCapTeam(teamsIn[1]);
 
     // 実行時の選手
     const P = [];
@@ -601,6 +613,7 @@
     // 選手を入れ替える（ユーザーの交代・相手の自動交代で共通）
     function doSub(tm, k, pl) {
       const old = tm.players[k];
+      if (pl.uniq && tm.players.filter((x) => x !== old && x.uniq && !x.off).length >= UQ_CAP) pl = { ...pl, uniq: null, uniqLv: 0, passive: 0, uqSleep: pl.uniq };   // 版1531：途中から入る選手も、固有スキルは3人まで
       const q = mkPlayer({ ...pl, startCur: pl.startCur ?? 100 }, tm.ti, k, old.slot0 || old.slot, old.idx);
       q.x = old.x; q.y = old.y; q.facing = old.facing; q.vx = 0; q.vy = 0;
       if (tm.players.some((p) => p !== old && p.sk.has('moodMaker'))) q.mental = Math.min(99, q.mental + 6);
