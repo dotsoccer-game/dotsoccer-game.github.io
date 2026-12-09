@@ -9543,7 +9543,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
         const ttHx = ttH > 1 && (gr || lmH || rkH) ? R.gauss() * (globalThis.__Kttsp ?? 2.4) : 0;   // 版1386：技のヘディング（スカイロケット・ピンポイントの頭・アイアンヘッドなど）も、カーナーの前では乱れる
         const hdErr = ttHx + ((globalThis.__Khde ?? 1) && !gr && !lmH && !rkH ? ttH * R.gauss() * ((globalThis.__Khde0 ?? 1.4) + Math.max(0, hyp(gx - p.x, GOAL_Y - p.y) - 6) * 0.2 + (100 - (p.technique || 50)) * 0.015 + (opps(p).some((q) => !q.gk && !q.off && hyp(q.x - p.x, q.y - p.y) < 1.6) ? 0.6 : 0)) : 0);
         if (globalThis.__hdA) globalThis.__hdA.push({ t: S.t, ty: +(ty - GOAL_Y).toFixed(1), err: +hdErr.toFixed(1), gk: gk6 ? +(gk6.y - GOAL_Y).toFixed(1) : null, gkx: gk6 ? +Math.abs(L - fx(p.team, gk6.x)).toFixed(1) : null, d: +hyp(gx - p.x, GOAL_Y - p.y).toFixed(1), gr: !!gr, nf: !!nf });
-        const dx = gx - b.x, dy = ty + hdErr + lmTy + rkTy - b.y, d = hyp(dx, dy) || 1, v = ((globalThis.__Khdv ?? 1) ? 12.5 + p.physical * 0.08 + p.jump * 0.02 + R.next() * 3.5 : 10 + p.physical * 0.07 + R.next() * 3) * (gr ? (lv2 ? 1.5 : 1.35) : 1) * (lmH || (rkH && p.uniq !== 'rocket') ? 1.2 : rkH && p.uniq === 'rocket' ? (globalThis.__Krhs ?? 1.15) : 1);   // 叩きつける強いヘディング（版1312：時速60〜85km。前は時速40〜60kmで、GKにほぼ全部止められていた）
+        const dx = gx - b.x, dy = ty + hdErr + lmTy + rkTy - b.y, d = hyp(dx, dy) || 1, v = ((globalThis.__Khdv ?? 1) ? (globalThis.__Khdb ?? 10.5) + p.physical * 0.08 + p.jump * 0.02 + R.next() * 3.5 : 10 + p.physical * 0.07 + R.next() * 3) * (gr ? (lv2 ? 1.5 : 1.35) : 1) * (lmH || (rkH && p.uniq !== 'rocket') ? 1.2 : rkH && p.uniq === 'rocket' ? (globalThis.__Krhs ?? 1.15) : 1);   // 叩きつける強いヘディング（版1312：時速60〜85km。前は時速40〜60kmで、GKにほぼ全部止められていた）
         Object.assign(b, base, { kind: 'shot', vx: (dx / d) * v, vy: (dy / d) * v, vz: gr ? R.range(-1.6, 0.2) : R.range(-2.6, 0.8), style: 'head', shotT: S.t, shotFrom: hyp(fx(p.team, L) - p.x, GOAL_Y - p.y), gkPen: 0, uDelay: 0, guren: 0, uSafe: 0, csPlace: false, curveAll: false, drive: 0 });
         if (nf) b.gkPen = 0.08;
         if (lcH) b.gkPen += globalThis.__Klhg ?? 0.2;
@@ -10006,10 +10006,9 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
         // タックル
         if (own.gk && own.hold) return;
         const prot = (own.protect || 0) > S.t, protAll = prot && !((globalThis.__Klane ?? 1) && own.protectFrom != null && S.t - (own.pfT ?? -9) < 1);
-        if (protAll) return;   // 技でかわした直後は奪われない（版1149：相手を抜いた直後は、抜いた相手からだけ。すぐ後ろでカバーしている2人目は、取りに来られる）
-        // 版1144：GKとの1対1：ボールを持った相手がGKの目の前（1.9m）まで来たら、GKは足もとへ飛びこむ。取れればキャッチ。かわされたら倒れて、その横を抜けていく（今までは、GKが立ったままで、相手がすり抜けて見えた）
+        // 版1533：GKの飛び込みは、相手が味方のDFを技でかわした直後でも行う（前は、かわした直後の守りの間はGKも構えたまま見送っていた）。版1144：GKとの1対1：ボールを持った相手がGKの目の前（1.9m）まで来たら、GKは足もとへ飛びこむ。取れればキャッチ。かわされたら倒れて、その横を抜けていく（今までは、GKが立ったままで、相手がすり抜けて見えた）
         if ((globalThis.__Kgkd ?? 1) && !own.gk && !S.pk && fx(own.team, own.x) > L - 20) { const g = opps(own).find((q) => q.gk && !q.off);
-          if (g && !(g.downT > 0) && !(g.diveT > 0) && !g.hold && (g.smCd || 0) <= S.t && hyp(g.x - own.x, g.y - own.y) < 2.6 && gkInFront(g, own)) {
+          if (g && !(g.downT > 0) && !(g.diveT > 0) && !g.hold && (g.smCd || 0) <= S.t && hyp(g.x - own.x, g.y - own.y) < 2.6 && (gkInFront(g, own) || ((globalThis.__Kgks2 ?? 1) && hyp(g.x - own.x, g.y - own.y) < (globalThis.__Kgks2d ?? 2.0) && fx(own.team, g.x) > fx(own.team, own.x) - 1.2))) {   /* 版1533：横・斜めから回り込んでくる相手にも、すぐ横（2m）まで来たら足もとへ飛び込む（前は正面から来た時だけで、横に並ばれると構えたまま見送っていた） */
             g.smCd = S.t + 3;
             const gq = (g.vision + g.speed + g.technique) / 3, pS = clamp(0.5 + (gq - (own.dribble + own.technique) / 2) * 0.006 - (uOn(own, 'shiden') ? 0.25 : 0), 0.15, 0.8);
             act(g, 'gkplay', 1.2, { k: 'rushOut' });
@@ -10021,6 +10020,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
             stats[own.team].dribbles_past++;   // 版1145：文字は出さない（動きで見せる）
             if (globalThis.__gkrLog) globalThis.__gkrLog.push({ t: +S.t.toFixed(2), team: own.team, name: own.name, gd: 1 });
             return; } }
+        if (protAll) return;   // 技でかわした直後は奪われない（版1149：相手を抜いた直後は、抜いた相手からだけ。すぐ後ろでカバーしている2人目は、取りに来られる）
         // スイーパーキーパーの飛び出し：読んで詰めたGKが、抜け出した相手の足もとへ飛び込む（成功すればキャッチ・失敗すれば倒れて無人のゴール）
         { const tg = !own.gk ? opps(own).find((g) => g.gk && g.uniq === 'titan' && !g.off) : null;   // 版1318：タイタンプレッシャー：ゴール前25mへ運んできた相手を、早くから威圧する（足が鈍る→打っても乱れる）
           if (tg && ttVital(tg, own)) { own.ttSlow = S.t + 0.25;   /* 版1320：運んでいる間は威圧が続く（シュートの瞬間まで切れない） */ own.ttSlowF = tg.dt >= 2 ? (globalThis.__Ktts2 ?? 0.93) : (globalThis.__Ktts ?? 0.96);   /* 版1342：足の鈍りをさらに軽く（奪われすぎていた） */ } }   /* 版1340：足は少しだけ鈍る（遅くなりすぎていた） */   // 版1320：2凸：30mから、さらに遅く
@@ -10337,7 +10337,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
         const rdX = (p.rdCut || 0) > S.t && b.kind === 'pass' && p.team !== b.lastTeam && b.z < (globalThis.__Krdzz ?? 2.1) ? (globalThis.__Krdx ?? 1.1) : 0;   // 版1418：カバーシャドー・パスカット：読んで先回りした所では、足を伸ばして届く
         if (gkShot && b.z >= 1.95 && (b.z > gkReachZ(p) || d > (p.diveT > 0 ? 1.3 : 0.9))) continue;   // 版870：頭より高い球は、手が本当に届く所（高さ・距離）でしか触れない（離れた所ではじけて見えないように）
         const tyX = p.dsk === 'terry' && p.dt >= 3 && !gkHands && b.kind === 'shot' && p.team !== b.lastTeam && fx(p.team, p.x) < 22 && !((p.tyCd || 0) > S.t) && !(p.downT > 0) ? (globalThis.__Ktlr ?? 2.0) : 0; if (tyX && d > reach + rcvX + ttX + rdX + sbX + ogX && d <= reach + rcvX + ttX + rdX + sbX + ogX + tyX) p.tyLB = S.t;   // 版1470：ラストブロック（テリオ3凸）：届かない距離から飛び込む
-        if (d <= (gkShot ? (b.shotSkill === 'sharpCurve' ? Math.min(reach * 0.95, p.diveT > 0 ? 1.6 : 1.0) : Math.min(reach * 1.28, p.diveT > 0 ? 2.0 : 1.3) * (b.skTag && b.kind === 'shot' ? (globalThis.__Ktkr ?? 0.75) : 1)) : reach) + rcvX + ttX + rdX + sbX + ogX + tyX) cand.push({ p, d, gkHands, reach });   // 版1326：シャープカーブは、指先がかすっただけの判定にしない（触れたように見えない所で止まっていた）   // 版866：シュートに触れるのは、絵の手が届く所まで（横っ跳び2.0m・立って1.3m）。離れた所ではじけて見えないように
+        if (d <= (gkShot ? (b.shotSkill === 'sharpCurve' ? Math.min(reach * 0.95, p.diveT > 0 ? 1.6 : 1.0) : Math.min(reach * 1.28, p.diveT > 0 ? 2.0 : 1.3) * (b.skTag && b.kind === 'shot' ? (globalThis.__Ktkr ?? 0.75) : 1)) : reach) + rcvX + ttX + rdX + sbX + ogX + tyX) if (!((globalThis.__Ksnp ?? 1) && gkHands && hyp(b.vx, b.vy) < (globalThis.__Ksnpv ?? 12) && d > (globalThis.__Ksnpd ?? 1.4))) cand.push({ p, d, gkHands, reach });   /* 版1533：ゆっくり来る球は、GKが手の届く所（1.4m）まで来てから触る（前は遠くから触った扱いで、ボールが手もとへ一瞬で飛び移り、急に速くなったように見えた） */   // 版1326：シャープカーブは、指先がかすっただけの判定にしない（触れたように見えない所で止まっていた）   // 版866：シュートに触れるのは、絵の手が届く所まで（横っ跳び2.0m・立って1.3m）。離れた所ではじけて見えないように
       }
       cand.sort((a, c) => a.d - c.d);   // こぼれ球は、ボールに近い方が先に触る（守る側・攻める側の差はない）
       for (const { p, gkHands, reach, d: dGk } of cand) {
@@ -10640,6 +10640,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       for (const p of P) if (p.off && p.y > W + 2.5) gone += 2 ** p.idx;
       f.push(+ref.x.toFixed(2), +ref.y.toFixed(2), +ar[0].toFixed(2), +ar[1].toFixed(2), S.refCard && S.refCard.show ? S.refCard.code : 0, gkCode(P[0]), gkCode(P[11]), gone, side[0], r ? r.team : -1, r ? +r.x.toFixed(1) : -1, r ? +r.y.toFixed(1) : -1, +(S.ball.bs || 0).toFixed(2), S.kickRec, S.ball.owner < 0 && (S.ball.kind === 'pass') ? (S.ball.intended ?? -1) : -1);
       S.kickRec = -1;
+
       frames.push(f);
     }
     function logTypes() {
@@ -10806,7 +10807,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
             const pressT = opps(own).some((o) => !o.gk && !o.off && (hyp(o.x - own.x, o.y - own.y) < 5 || (segDist(o.x, o.y, own.x, own.y, gxT, GOAL_Y).d < 2.2 && segDist(o.x, o.y, own.x, own.y, gxT, GOAL_Y).u > 0.05)));   // 版958：寄せられている・コースに相手がいる
             if (g && (pkLine && !techy && (!(globalThis.__Kcbc ?? 1) || pressT) || dG < (globalThis.__Kgkc1 ?? ((globalThis.__Ksht ?? 1) ? 8 : 6)) && !techy) && gkInFront(g, own) && !emptyGoal(own) && !((own.shotCdT || 0) > S.t)) { const side = Math.sign(GOAL_Y - g.y) || (own.y < GOAL_Y ? 1 : -1); S.forceShot = GOAL_Y + side * R.range(2.0, 3.6); S.forceHow = null; S.decision = 0; own.shotCdT = S.t + 2; if (globalThis.__gkcLog) globalThis.__gkcLog.push({ t: S.t, dG }); }
           }   // 無人のゴールが見えたら、すぐ打つ
-          if (S.decision <= 0 && !((own.mtLock || 0) > S.t) && (!own.settle || hyp(S.ball.x - own.x, S.ball.y - own.y) < (S.forceShot != null || S.oneTouchBoost ? 1.6 : 1.0)) && (S.oneTouchBoost || own.dO == null || (own.dO < 0.8 && !((globalThis.__Kr3 ?? 1) && S.ball.z < 0.05 && hyp(S.ball.x - own.x, S.ball.y - own.y) > 1.0)) || (close < 2 && !((globalThis.__Kr3 ?? 1) && S.ball.z < 0.05 && hyp(S.ball.x - own.x, S.ball.y - own.y) > 1.0)) || ((own.tsukiRecv || own.aoKeepFast || emptyGoal(own)) && fx(own.team, own.x) > L - 26 && own.dO < 2.4) || ((own.kmCall || 0) > S.t && own.dO < 2.4) || ((own.omT || 0) > S.t && (globalThis.__Komd ?? 1) && fx(own.team, own.x) > L - 30 && own.dO < 2.4))) decide(own);   // 月影の抜け出し：高速ドリブル中でも、ペナルティエリアに入ったら打てる
+          if (S.decision <= 0 && !((own.mtLock || 0) > S.t) && (!own.settle || hyp(S.ball.x - own.x, S.ball.y - own.y) < (S.forceShot != null || S.oneTouchBoost ? 1.6 : 1.0)) && (S.oneTouchBoost || own.dO == null || (own.dO < 0.8 && !((globalThis.__Kr3 ?? 1) && S.ball.z < 0.05 && hyp(S.ball.x - own.x, S.ball.y - own.y) > 1.0)) || (close < 2 && !((globalThis.__Kr3 ?? 1) && S.ball.z < 0.05 && hyp(S.ball.x - own.x, S.ball.y - own.y) > 1.0)) || ((own.tsukiRecv || own.aoKeepFast || emptyGoal(own)) && fx(own.team, own.x) > L - 26 && own.dO < 2.4) || ((globalThis.__Kfsg ?? 1) && S.forceShot != null && fx(own.team, own.x) > L - 26 && Math.abs(own.y - GOAL_Y) < (globalThis.__Kfsgy ?? 7) && own.dO < 1.8 && hyp(S.ball.x - own.x, S.ball.y - own.y) < 1.6) || ((own.kmCall || 0) > S.t && own.dO < 2.4) || ((own.omT || 0) > S.t && (globalThis.__Komd ?? 1) && fx(own.team, own.x) > L - 30 && own.dO < 2.4))) decide(own);   // 月影の抜け出し：高速ドリブル中でも、ペナルティエリアに入ったら打てる。版1533：「打つ」と決まった後（GKが目の前など）は、運んでいてボールが足から少し離れていても打つ（前は判断が来ず、ゴールの前を横切って逆側まで運んでいた）
         }
       }
       uTick();
@@ -10893,6 +10894,15 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       if ((globalThis.__Kov2 ?? 1) && !S.restart && !S.setPiece && S.celebrate <= 0) { const o = ownerP() || (S.ball.lastPlayer >= 0 && P[S.ball.lastPlayer] && S.poss === P[S.ball.lastPlayer].team ? P[S.ball.lastPlayer] : null);   // 版1308：オーバーラップの走りは、ほかの位置取りに上書きされない（前は、新しい位置取りに消されて、走り出してもその場に留まっていた）
         if (o && !o.gk) for (const p of T[o.team].players) if (p !== o && !p.off && (p.ovUntil || 0) > S.t && p.ovSide && !(S.ball.intended === p.idx)) { const t = o.team, bxf = Math.max(fx(t, o.x), fx(t, S.ball.x)), ol = fx(t, offsideLine(t)); targets[p.idx] = [fx(t, Math.min(Math.max(fx(t, p.x) + 4, bxf + 13), ol - 1)), clamp(GOAL_Y + p.ovSide * 29, 2, W - 2)]; urgent[p.idx] = true; if (!(p.bRun && p.bRun.until > S.t && !p.bRun.ov)) p.bRun = { x: targets[p.idx][0], y: targets[p.idx][1], until: Math.min(p.ovUntil, S.t + 0.5), ov: 1 }; } }   // 走る先へのスルーパス（タッチライン際の前のスペース）も出せるように
       { const o9 = ownerP(); if (!S.restart && !S.setPiece && S.celebrate <= 0) for (const p of P) if (!p.off && p !== o9 && p.uChase && p.uChase.mode === 'ptA' && p.uChase.until > S.t && !(S.ball.intended === p.idx && S.ball.kind === 'pass')) { targets[p.idx] = [p.uChase.x, p.uChase.y]; urgent[p.idx] = true; } }   // 版1357：決まった地点へ全力で（カルロッソの高い位置・オーバーラップ、追い越された味方、マルディオの立ち位置）。ほかの位置取りに上書きされない
+      // 版1533：味方がボールを運んで前へ進んでいる時（カウンター・ドリブル）、後ろにいる前線の選手は足をゆるめず、横パスを受けられるように並んでついて行く（前は、エリアの手前で足をゆるめて10m以上遅れていた）
+      if ((globalThis.__Kfwf ?? 1) && !S.restart && !(S.celebrate > 0) && !S.setPiece) { const own = ownerP();
+        if (own && !own.gk && !own.off) { const t = own.team, oxf = fx(t, own.x), ovf = (fx(t, own.x + own.vx * 0.1) - oxf) / 0.1, oL = offsideLine(t);
+          if (oxf > L - (globalThis.__Kfwfx ?? 45) && (ovf > (globalThis.__Kfwfv ?? 3.5) || (oxf > L - 35 && ovf > -1))) for (const q of T[t].players) {
+            if (q === own || q.off || q.gk || !(q.slot && q.slot.last)) continue;
+            const qxf = fx(t, q.x); if (qxf > oxf - 1.5 || qxf < oxf - 28) continue;
+            const tg = targets[q.idx], txf = tg ? fx(t, tg[0]) : qxf, want = Math.min(oxf + 1, oL - 0.6, L - 6); if (txf >= want - 0.5) continue;
+            const sd = Math.sign(GOAL_Y - own.y) || (q.y > own.y ? 1 : -1); let ty = tg ? tg[1] : q.y; if (Math.abs(ty - own.y) < 7) ty = own.y + sd * 8;
+            targets[q.idx] = [fx(t, want), clamp(ty, 3, W - 3)]; urgent[q.idx] = true; } } }
       smoothPost();
       if (globalThis.__tgHook) globalThis.__tgHook(S, P, targets, urgent, fx, offsideLine, ownerP);
       movePlayers();
