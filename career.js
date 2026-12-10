@@ -864,7 +864,7 @@
     { const DN = globalThis.__Kstart ?? 5; if (DN) for (const p of team.players) { ensureStar(p); for (const k of D.PARAM_KEYS) if (typeof p[k] === 'number') p[k] = Math.max(20, p[k] - DN); delete p.pts; } }   /* ☆（育てられる上限）は、下げる前の能力で決める */   // 版965：スタートのチームを少し弱く（平均約51→約46.7）。地域2部（33〜47）の真ん中より少し上から、育てて上がっていく
     // カルチョビットAと同じく、最初はみんな「バランス」。特訓で動きのくせ（裏パラ）が変わって、タイプが決まっていく
     for (const p of team.players) if (p.position !== 'GK') { p.type = 'バランス'; for (const k of HKEYS) p[k] = D.HIDDEN0[k]; }
-    const save = { version: 1, ptsVer: 3, rs: 20261005, season: 1, week: 1, team, history: [], cards: {}, cardsVer: 0, spFound: [] };
+    const save = { version: 1, ptsVer: 3, spVer: 2, rs: 20261005, season: 1, week: 1, team, history: [], cards: {}, cardsVer: 0, spFound: [] };
     makeWorld(save); newLeague(save); newCup(save);
     migrate(save);
     return save;
@@ -1692,6 +1692,7 @@
   // スペシャルメニュー：カード3枚の組み合わせ（順番は関係なし）
   //  skill：覚えるスキル / type：裏パラをそのタイプへ / up：大きく上がる育成ポイント
   // 版1288：それぞれの能力で一番大きく伸びるのは、能力系のスペシャルメニュー（スキル・タイプ・クセあり・全体アップのメニューより尖らせる）
+  // 注意：メニューの番号（並び順）はセーブに記録している。並びの途中から消したり入れたりしない（足すときは末尾、やめるときは残したまま出ないようにする）
   const SP = [
     // シュート
     ['無回転シュート', 'shoot placeKick lifting', { skill: 'knuckle', up: { kick: 15, technique: 9 } }],
@@ -2326,6 +2327,14 @@
     try { for (const p of [...((save.team && save.team.players) || []), ...(save.reserve || [])]) while ((p.capUp || 0) > 0 && (p.totsu || 0) < 3) { p.capUp--; p.totsu = (p.totsu || 0) + 1; } } catch (_) {}   // 版1271：今までの限界突破を、凸に数え直す
     try { fix980(save); } catch (_) {}
     try { fix1164(save); } catch (e) { console.error(e); }
+    // 版1536：版1377で「ダイビングヘッド」（番号6）をリストから消したとき、7番以降のメニューの番号が1つずつ前にずれたのに、
+    // 見つけたメニューの記録（spFound）を直していなかった（ドライブシュートが消え、やっていない天才肌が出ていた）。古い番号を今の番号に直す（1回だけ）。
+    // 消したあとに見つけ直したメニュー（古い番号 v+1 が先にあり、あとから v が入ったもの）は、今の番号のまま残す。
+    try { if (!(save.spVer >= 2)) { const a = save.spFound || [], out = [], seen = new Set();
+      a.forEach((v, j) => { if (typeof v !== 'number') return; let n;
+        if (v < 6) n = v; else if (v === 6) n = null; else if (a.indexOf(v + 1) >= 0 && a.indexOf(v + 1) < j) n = v; else n = v - 1;
+        if (n != null && SP[n] && !seen.has(n)) { seen.add(n); out.push(n); } });
+      save.spFound = out; save.spVer = 2; } } catch (e) { console.error(e); }
     try { for (const p of [...((save.team && save.team.players) || []), ...(save.reserve || [])]) if ((D.LEFTY_UNIQ || []).includes(p.uniq)) p.foot = 'L'; else if (p.uniq === 'angel') p.foot = 'R'; } catch (_) {}   // 版1363：イベーリ（旧ビィマリア）は右利き
     try { const RN = { マリノヴィッチ: 'モドリャン', モラレス: 'ラモレス', ヴァレンテ: 'クリスティオ', ソラーノ: 'スアーノ', ハミルトン: 'ベックマン', ベナール: 'ジダール', ケーニヒ: 'カーナー', ベルトラーミ: 'マルディオ', ドゥアルチ: 'カルロッソ', ビィマリア: 'イベーリ', リベール: 'イベーリ' }, RN2 = { スアレス: 'ベラスコ', マルティーニ: 'トラヴェルソ' };   // 版1355：ドリームの選手の名前を、元になった選手が分かる名前に変えた
       for (const p of [...((save.team && save.team.players) || []), ...(save.reserve || []), ...(save.bench || [])]) { if (!p || !p.name) continue; if (p.uniq && RN[p.name]) p.name = RN[p.name]; else if (RN2[p.name] && p.gsrc && /madrid|milano/.test(p.gsrc)) p.name = RN2[p.name]; } } catch (_) {}   // 版984：左利きの国内屈指
