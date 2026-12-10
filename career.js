@@ -864,7 +864,7 @@
     { const DN = globalThis.__Kstart ?? 5; if (DN) for (const p of team.players) { ensureStar(p); for (const k of D.PARAM_KEYS) if (typeof p[k] === 'number') p[k] = Math.max(20, p[k] - DN); delete p.pts; } }   /* ☆（育てられる上限）は、下げる前の能力で決める */   // 版965：スタートのチームを少し弱く（平均約51→約46.7）。地域2部（33〜47）の真ん中より少し上から、育てて上がっていく
     // カルチョビットAと同じく、最初はみんな「バランス」。特訓で動きのくせ（裏パラ）が変わって、タイプが決まっていく
     for (const p of team.players) if (p.position !== 'GK') { p.type = 'バランス'; for (const k of HKEYS) p[k] = D.HIDDEN0[k]; }
-    const save = { version: 1, ptsVer: 3, spVer: 2, rs: 20261005, season: 1, week: 1, team, history: [], cards: {}, cardsVer: 0, spFound: [] };
+    const save = { version: 1, ptsVer: 3, spVer: 3, rs: 20261005, season: 1, week: 1, team, history: [], cards: {}, cardsVer: 0, spFound: [] };
     makeWorld(save); newLeague(save); newCup(save);
     migrate(save);
     return save;
@@ -2318,6 +2318,15 @@
     }
     if (n) save.fix1164n = n;
   }
+  // 版1537：版1377より前の番号で書かれた「見つけたメニュー」を、今の番号に直す。
+  // 古い番号 v+1 が先にあって、あとから v が入っているものは、消したあとに見つけ直した可能性と、古い番号どうしの可能性の両方がある。
+  // どちらか分からないので、見つけたメニューを消さないよう、両方（v と v-1）を残す。
+  function spFixOld(a) {
+    a = a || []; const out = [], seen = new Set(), put = (n) => { if (n != null && n >= 0 && SP[n] && !seen.has(n)) { seen.add(n); out.push(n); } };
+    a.forEach((v, j) => { v = Number(v); if (!Number.isFinite(v)) return;
+      if (v < 6) put(v); else if (v === 6) return; else { const k = a.findIndex((x) => Number(x) === v + 1); if (k >= 0 && k < j) put(v); put(v - 1); } });
+    return out;
+  }
   function migrate(save) {
     try { const RN = {"マドリード・ソラーレス": "マドリード・ソル", "マンチェスター・ミルズ": "マンチェスター・ギア", "アムステルダム・カナルズ": "アムス・カナルズ", "ブエノスアイレス・タンゴ": "ブエノス・タンゴ", "イスタンブール・ボスポラス": "イスタンブールSK", "ソウル・ブルードラゴンズ": "ソウル・ドラゴンズ", "アブダビ・デザートスターズ": "アブダビ・スターズ", "バンコク・エレファンツ": "バンコク・チャーン", "タシケント・シルクロード": "タシケント・シルク"};   // 版1516：海外クラブの名前を10文字以内に（古いセーブの名前を、新しい名前に置きかえる）
       let js = JSON.stringify(save); if (Object.keys(RN).some((k) => js.includes(k))) { for (const k in RN) js = js.split(k).join(RN[k]); const o2 = JSON.parse(js); for (const k of Object.keys(save)) delete save[k]; Object.assign(save, o2); } } catch (_) {}
@@ -2327,14 +2336,9 @@
     try { for (const p of [...((save.team && save.team.players) || []), ...(save.reserve || [])]) while ((p.capUp || 0) > 0 && (p.totsu || 0) < 3) { p.capUp--; p.totsu = (p.totsu || 0) + 1; } } catch (_) {}   // 版1271：今までの限界突破を、凸に数え直す
     try { fix980(save); } catch (_) {}
     try { fix1164(save); } catch (e) { console.error(e); }
-    // 版1536：版1377で「ダイビングヘッド」（番号6）をリストから消したとき、7番以降のメニューの番号が1つずつ前にずれたのに、
-    // 見つけたメニューの記録（spFound）を直していなかった（ドライブシュートが消え、やっていない天才肌が出ていた）。古い番号を今の番号に直す（1回だけ）。
-    // 消したあとに見つけ直したメニュー（古い番号 v+1 が先にあり、あとから v が入ったもの）は、今の番号のまま残す。
-    try { if (!(save.spVer >= 2)) { const a = save.spFound || [], out = [], seen = new Set();
-      a.forEach((v, j) => { if (typeof v !== 'number') return; let n;
-        if (v < 6) n = v; else if (v === 6) n = null; else if (a.indexOf(v + 1) >= 0 && a.indexOf(v + 1) < j) n = v; else n = v - 1;
-        if (n != null && SP[n] && !seen.has(n)) { seen.add(n); out.push(n); } });
-      save.spFound = out; save.spVer = 2; } } catch (e) { console.error(e); }
+    // 版1536→1537：版1377で「ダイビングヘッド」（番号6）をリストから消したとき、7番以降のメニューの番号が1つずつ前にずれたのに、
+    // 見つけたメニューの記録（spFound）を直していなかった。古い番号を今の番号に直す（1回だけ。元の記録は spFoundRaw に残す）。
+    try { if (!(save.spVer >= 2)) { save.spFoundRaw = (save.spFound || []).slice(); save.spFound = spFixOld(save.spFound); save.spVer = 3; } } catch (e) { console.error(e); }
     try { for (const p of [...((save.team && save.team.players) || []), ...(save.reserve || [])]) if ((D.LEFTY_UNIQ || []).includes(p.uniq)) p.foot = 'L'; else if (p.uniq === 'angel') p.foot = 'R'; } catch (_) {}   // 版1363：イベーリ（旧ビィマリア）は右利き
     try { const RN = { マリノヴィッチ: 'モドリャン', モラレス: 'ラモレス', ヴァレンテ: 'クリスティオ', ソラーノ: 'スアーノ', ハミルトン: 'ベックマン', ベナール: 'ジダール', ケーニヒ: 'カーナー', ベルトラーミ: 'マルディオ', ドゥアルチ: 'カルロッソ', ビィマリア: 'イベーリ', リベール: 'イベーリ' }, RN2 = { スアレス: 'ベラスコ', マルティーニ: 'トラヴェルソ' };   // 版1355：ドリームの選手の名前を、元になった選手が分かる名前に変えた
       for (const p of [...((save.team && save.team.players) || []), ...(save.reserve || []), ...(save.bench || [])]) { if (!p || !p.name) continue; if (p.uniq && RN[p.name]) p.name = RN[p.name]; else if (RN2[p.name] && p.gsrc && /madrid|milano/.test(p.gsrc)) p.name = RN2[p.name]; } } catch (_) {}   // 版984：左利きの国内屈指
@@ -2522,5 +2526,5 @@
     const picks = []; for (let i = 0; i < n; i++) picks.push(gachaOne(save, bn, r, n >= 10 && i === n - 1 && !picks.some((x) => x.star >= 3) ? 3 : 0));   // 10連は☆3以上を1人確定
     return { banner: bn, results: picks.map((pk) => { const res = gachaApply(save, pk); if (pk.off) res.off = true; return res; }) };
   }
-  root.DotCareer = { ovBanner, ovOpen, worldKnown, OV_ORDER, dreamOffer, decideDream, setDreamGate, dreamKnown, spRand, rebuildSave, LIM_NEED, capTz, setNoSusp, noSusp: () => NO_SUSP, rankCpu, firstSquad, goldOf, switchSquad, fix2nd, _t: { gachaWeak, gachaFloor, fix1164, rosterPlayer, gachaQ, payPrize }, PRIZE_LG, PRIZE_UP, GOLD_LG, totsuGain, pasLv, gachaPick, setGachaPick, gachaReady, GACHA_PU_N, GACHA_PU_RATE, gachaUniqList, cpuSkills, skKind, slotsOf, skillsOf, syncSuspend, PREFS, prefRegion, setHometown, earnCoins, earnedOf, homeTier, myNextLg, PREM, premOn, cardMax, awaken, awakeCost, AWAKE_COST, registerGuest, guestCode, GUESTS, champPeek, CARD_MAX, noSkillLg, gachaBanner, gachaPull, gachaPoolAll, ensureGacha, GACHA_RATE, GACHA_COST, GACHA_PITY, KAKERA_OF, oppKits, BENCH_N, kitsPair, d1Round, pinWatch, faceKeyOf, cpuTeam, ensureStar, starOf, totsuOf, capGrade, capPts, capIdx, GRADES, rosterAt, lvlAt, retiredAt, titleOf, ensureTitles, evalTitles, CUP_LABELS, cupIn, ensureClub, renameClub, kitsFor, KIT_DEFAULT, EMB_DEFAULT, TEAMS, TEAM_BY_ID, ROSTERS, rosterOfTeam, leagueTable, prevOrder, goalRank, recordGoals, CUP_WEEKS_ALL: CUP_WEEKS, leagueWeeksOf: leagueWeeks, POST_WEEKS, CARDS, CAT_NAME, SP, findSpecial, previewCards, trainCards, trainOne, weekTick, GRID_R, GRID_C, zoneOf, wingTh, WING_R, isWing, cellsFor, formationLabel, FORMATIONS, TACTIC_ITEMS, STYLES, SITU_DEFAULT, SITU_ACTS, SITU_ROWS, SITU_FROM, ensureTactics, slotRoles, applyTactics, skillRate, endWeek, SEASON_WEEKS, INJURIES, TYPE_TUNE, COND_NAME, condOf, trainedThisWeek, trainsDone, trainLimit, trainMult, campState, campAdvance, CAMP, slotInfo, SLOT_MAX, SKILL_RATE, rewardCards, newLeague, newCup, playFixture, peekRound, afterOfficial, playPractice, practiceOpponent, practiceOptions, teamLook, recordStats, teamLevel, findTeam, CUP_WEEKS, CAMPS, LG, rankInfo, PMAX, PRICE, buyCard, buyPack, toEng, toPts, migrate, ensurePts, TEAM_MENUS: TEAM_PTS, MENUS, SPECIAL, LEAGUES, PNAME, newCareer, menusFor, train, learnSkill, slots, skillChance, nextFixture, finishRound, standings, endSeason, opponentTeam, matchTeam, avgParam, decideType, TYPES_BY_POS };
+  root.DotCareer = { ovBanner, ovOpen, worldKnown, OV_ORDER, dreamOffer, decideDream, setDreamGate, dreamKnown, spRand, rebuildSave, LIM_NEED, capTz, setNoSusp, noSusp: () => NO_SUSP, rankCpu, firstSquad, goldOf, switchSquad, fix2nd, _t: { gachaWeak, gachaFloor, fix1164, rosterPlayer, gachaQ, payPrize }, PRIZE_LG, PRIZE_UP, GOLD_LG, totsuGain, pasLv, gachaPick, setGachaPick, gachaReady, GACHA_PU_N, GACHA_PU_RATE, gachaUniqList, cpuSkills, skKind, slotsOf, skillsOf, syncSuspend, PREFS, prefRegion, setHometown, earnCoins, earnedOf, homeTier, myNextLg, PREM, premOn, cardMax, awaken, awakeCost, AWAKE_COST, registerGuest, guestCode, GUESTS, champPeek, CARD_MAX, noSkillLg, gachaBanner, gachaPull, gachaPoolAll, ensureGacha, GACHA_RATE, GACHA_COST, GACHA_PITY, KAKERA_OF, oppKits, BENCH_N, kitsPair, d1Round, pinWatch, faceKeyOf, cpuTeam, ensureStar, starOf, totsuOf, capGrade, capPts, capIdx, GRADES, rosterAt, lvlAt, retiredAt, titleOf, ensureTitles, evalTitles, CUP_LABELS, cupIn, ensureClub, renameClub, kitsFor, KIT_DEFAULT, EMB_DEFAULT, TEAMS, TEAM_BY_ID, ROSTERS, rosterOfTeam, leagueTable, prevOrder, goalRank, recordGoals, CUP_WEEKS_ALL: CUP_WEEKS, leagueWeeksOf: leagueWeeks, POST_WEEKS, CARDS, CAT_NAME, SP, findSpecial, spFixOld, previewCards, trainCards, trainOne, weekTick, GRID_R, GRID_C, zoneOf, wingTh, WING_R, isWing, cellsFor, formationLabel, FORMATIONS, TACTIC_ITEMS, STYLES, SITU_DEFAULT, SITU_ACTS, SITU_ROWS, SITU_FROM, ensureTactics, slotRoles, applyTactics, skillRate, endWeek, SEASON_WEEKS, INJURIES, TYPE_TUNE, COND_NAME, condOf, trainedThisWeek, trainsDone, trainLimit, trainMult, campState, campAdvance, CAMP, slotInfo, SLOT_MAX, SKILL_RATE, rewardCards, newLeague, newCup, playFixture, peekRound, afterOfficial, playPractice, practiceOpponent, practiceOptions, teamLook, recordStats, teamLevel, findTeam, CUP_WEEKS, CAMPS, LG, rankInfo, PMAX, PRICE, buyCard, buyPack, toEng, toPts, migrate, ensurePts, TEAM_MENUS: TEAM_PTS, MENUS, SPECIAL, LEAGUES, PNAME, newCareer, menusFor, train, learnSkill, slots, skillChance, nextFixture, finishRound, standings, endSeason, opponentTeam, matchTeam, avgParam, decideType, TYPES_BY_POS };
 })(typeof window !== 'undefined' ? window : globalThis);

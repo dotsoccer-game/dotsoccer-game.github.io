@@ -20,6 +20,18 @@
     try { const c = String((save && save.cloudCode) || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); if (c && crypto && crypto.subtle) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(c)); ok = DREAM_KEYS.includes([...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('')); } } catch (_) {}
     C.setDreamGate(ok); return ok;
   }
+  // 版1537：版1536で番号を直した時、見つけたメニューが一部消えることがあった。クラウドに古いままの記録が残っていれば、そこから直した分を足す（1回だけ）
+  async function spCloudFix() {
+    try {
+      if (!save || save.spVer !== 2) return;
+      if (!save.cloudCode || !window.DotNet || !DotNet.on) { save.spVer = 3; store(); return; }
+      const got = await DotNet.cloudGet(save.cloudCode);
+      if (!save || save.spVer !== 2) return;
+      const cs = got && got.save;
+      if (cs && !(cs.spVer >= 2)) { const fs = new Set(save.spFound || []); for (const n of C.spFixOld(cs.spFound)) if (!fs.has(n)) { fs.add(n); save.spFound.push(n); } }
+      save.spVer = 3; store();
+    } catch (_) { /* 通信できない時は、次に開いた時にもう一度 */ }
+  }
   function ensure() {
     if (!save) save = load();
     if (!save) { save = C.newCareer(); store(); }
@@ -29,6 +41,7 @@
     save.spFound = save.spFound || [];
     C.migrate(save);
     dreamGateCheck();   // 版1313
+    spCloudFix();   // 版1537
     setTimeout(() => { try { rkForfeit(); } catch (_) {} }, 0);   // 版1213：ランクマッチの途中で終わっていたら、負けにする
     if (save.lineupKeep) lineupRestore([]);   // 版804：試合の途中でアプリを閉じた時も、スタメンはクラブハウスの形に戻す
     save.phase = 'train';
