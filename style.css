@@ -5320,3 +5320,12 @@ html .h2-card .nm2-hd small{font-size:12px;letter-spacing:-.02em;margin-left:aut
 .gc8-tm.asia{flex-grow:calc(var(--n) * 1.1)}
 .gc8-tm.asia .gc8-th{padding:0 6px;gap:4px}.gc8-tm.asia .gc8-th img{width:34px;height:34px}.gc8-tm.asia .gc8-th b{font-size:15px;letter-spacing:-.05em;text-overflow:clip}
 .gc8-cb{padding:8px 4px 10px}.gc8-cb span{gap:4px}.gc8-cb span small{font-size:13px;letter-spacing:-.03em}.gc8-cb span i{padding:4px 5px;font-size:13px}
+/* 版1541：リーグマークは本物の画像。スカウトの「詳細」は能力・スキルを伏せる */
+.gc8-h span img{height:30px;width:auto;display:block}
+.gc8-h span{top:104px;gap:10px}
+.pc-grades .rk.rk-mask{display:inline-grid;place-items:center;width:34px;height:30px;border-radius:6px;background:#1a1a1a;color:#8a8a8a;-webkit-text-stroke:0;font:900 20px/1 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;letter-spacing:0}
+.pc-mask{margin-top:8px}
+.pc-mask-l{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pc-mask-l span{height:34px;border-radius:8px;background:#1f1f1f;color:#6a6a6a;display:grid;place-items:center;font:900 16px/1 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;letter-spacing:.1em}
+.pc-mask p{margin:10px 0 0;text-align:center;font:800 15px/1.4 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#5a4a20}
+.gc8-h span img{height:36px}.gc8-h span{top:100px}

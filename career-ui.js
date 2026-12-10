@@ -4118,10 +4118,10 @@
   const cpuFoot = (tid, q) => { let h = 7; for (const ch of tid + '|' + q.no + '|' + q.name) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 10 < 6 ? 'R' : 'L'; };
   let ccPage = 0;
   // 見た目は自分の選手のカード（playerCardHTML）と同じ。ページは「選手情報」「習得スキル」の2つ
-  function cpuCardHTML(tid, pi) {
+  function cpuCardHTML(tid, pi, mask) {   // 版1541：mask＝スカウトの「詳細」。能力・スキルは伏せる（スカウトで来る選手と同じだと思われないように）
     const list = cpuList(tid), q = list[pi], ro = C.rosterOfTeam(tid, save.season, save), tm = C.TEAM_BY_ID[tid] || {}, t = C.findTeam(save, tm.name) || {};
     const tt = C.titleOf(save, tid, q.name), G = (v) => D.grade(v), foot = cpuFoot(tid, q);
-    const grades = D.PARAMS.map((pp) => `<div><b class="rk rk-${G(q[pp.k])}">${G(q[pp.k])}</b></div>`).join('');
+    const grades = D.PARAMS.map((pp) => mask ? '<div><b class="rk rk-mask">？</b></div>' : `<div><b class="rk rk-${G(q[pp.k])}">${G(q[pp.k])}</b></div>`).join('');
     const icons = D.PARAMS.map((pp) => `<span class="pc-abi" data-abq="${pp.k}">${ico(pp.k)}</span>`).join('');
     const role = tt ? `国内屈指の${tt}` : q.role === 'ace' ? 'エース' : q.role === 'core' ? '中心選手' : '';
     const pages = ['選手情報', '習得スキル'];
@@ -4135,13 +4135,13 @@
       const uk = q.uq && !(q.gen > 0) && D.UNIQ[q.uq] ? q.uq : q.top && D.UNIQ_BY_TOP ? D.UNIQ_BY_TOP[q.top] : null, u = uk && D.UNIQ[uk];   // 版1315：ドリームリーグのスーパースター   // 国内屈指：その選手だけの固有スキル
       // 固有スキル：名前だけ出しておき、タップすると発動の条件と効果が開く
       const uq = u ? `<details class="pc-uq"><summary><span class="pc-uqh">固有スキル</span><b>${esc(u.name)}</b><i class="pc-uqi">説明</i></summary><div class="pc-uqd"><p><span>発動</span>${esc(u.sw || u.when)}</p><p><span>効果</span>${esc(u.se || u.what)}</p>${u.st ? `<p><span>凸</span>${esc(u.st)}</p>` : ''}</div></details>` : '';
-      body = `${uq}${skGridHTML(sk, null)}`;
+      body = mask ? `${uq}<div class="pc-mask"><div class="pc-mask-l">${Array.from({ length: 6 }, () => '<span>？？？？？</span>').join('')}</div><p>能力とスキルは、加入してから確かめてください</p></div>` : `${uq}${skGridHTML(sk, null)}`;
     }
     return `<div class="pc-card"><img class="pc-emb" src="${emblemURL(tm.name, 80)}" alt="">
-      <div class="pc-head"><i class="pos ${POSC[q.pos]}">${q.pos}</i><b>${esc(q.name)}</b>${ovrBadge(q)}<span>${esc(tm.name || '')}</span></div>
+      <div class="pc-head"><i class="pos ${POSC[q.pos]}">${q.pos}</i><b>${esc(q.name)}</b>${mask ? '<em class="pc-ovr">総合<i>？</i></em>' : ovrBadge(q)}<span>${esc(tm.name || '')}</span></div>
       <div class="pc-main">
         <div class="pc-left">
-          <div class="pc-photo">${cpuFace(tid, q, ro.kit.shirt)}<div class="pc-rare"><div class="pc-strow">${starHTML(C.starOf(tid, q), C.totsuOf(tid, q))}<b class="ty-q pc-tzq" data-tzq="1" title="凸とは？">?</b></div>${capBadge(C.GRADES[C.capIdx(C.starOf(tid, q), C.totsuOf(tid, q))])}</div></div>
+          <div class="pc-photo">${cpuFace(tid, q, ro.kit.shirt)}<div class="pc-rare"><div class="pc-strow">${starHTML(C.starOf(tid, q), mask ? 0 : C.totsuOf(tid, q))}<b class="ty-q pc-tzq" data-tzq="1" title="凸とは？">?</b></div>${capBadge(C.GRADES[C.capIdx(C.starOf(tid, q), mask ? 0 : C.totsuOf(tid, q))])}</div></div>
           <b class="pc-num">${q.no}</b>
           <div class="pc-meta"><span>タイプ</span>${typeBadge(q.type).replace('<span class="tbadge', `<span data-ty="${esc(q.type || 'バランス')}" data-pos="${esc(q.pos || q.position || '')}" title="タップで説明" class="tbadge ty-tap`)}<b class="ty-q">?</b></div>
           ${role ? `<div class="pc-ttl${tt ? ' top' : q.role === 'ace' ? ' ace' : ''}"><i>${tt ? '♛' : q.role === 'ace' ? '★' : '◆'}</i><span>称号</span><b>${esc(role)}</b></div>` : ''}   <!-- 版470：役割ではなく「称号」 -->
@@ -4161,7 +4161,7 @@
     if (!el) { el = document.createElement('div'); el.id = 'ccModal'; el.className = 'modal pc-wrap'; }
     if (el.parentNode !== host) host.appendChild(el);
     const n = cpuList(tid).length, go = (k) => cpuCard(tid, (k + n) % n, host), redraw = () => cpuCard(tid, pi, host, o);
-    el.innerHTML = cpuCardHTML(tid, pi); el.hidden = false;
+    el.innerHTML = cpuCardHTML(tid, pi, o.mask); el.hidden = false;
     bindSkillDesc(el);
     el.querySelectorAll('[data-pg]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); ccPage = +b.dataset.pg; redraw(); });
     el.querySelector('.pc-nav.prev').onclick = (e) => { e.stopPropagation(); go(pi - 1); };
@@ -5086,7 +5086,7 @@
       const ud = String(bn.until || '').replace(/(\d+)月(\d+)日/, '$1/$2');
       box.innerHTML = `<div class="gc gc2 gc3 gc4 gc7 gc8" style="--c0:${cc[0]};--c1:${cc[1]};--c2:${cc[2]}">
         <div class="gc2-bg"></div>
-        <div class="gc7-art gc8-art"><div class="gc8-h"><small>今月の登場クラブ</small><b>海外スタースカウト</b><span><i class="as">AS</i>アジア<u>×</u><i class="wl">WL</i>ワールド</span><em class="gc8-dl"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/><path d="M7 13h2v2H7zM11 13h2v2h-2zM15 13h2v2h-2zM7 17h2v2H7zM11 17h2v2h-2z" fill="currentColor"/></svg>${esc(ud)}まで</em></div>
+        <div class="gc7-art gc8-art"><div class="gc8-h"><small>今月の登場クラブ</small><b>海外スタースカウト</b><span><img src="icons/lg/asia.png" alt="AS">アジア<u>×</u><img src="icons/lg/dream.png" alt="WL">ワールド</span><em class="gc8-dl"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/><path d="M7 13h2v2H7zM11 13h2v2h-2zM15 13h2v2h-2zM7 17h2v2H7zM11 17h2v2h-2z" fill="currentColor"/></svg>${esc(ud)}まで</em></div>
           <div class="gc8-tms">${bn.teams.map(team).join('')}</div>
           <p class="gc8-n"><span>☆5獲得時は、この${bn.stars.length}人のいずれか！</span></p></div>
         <div class="gc3-ttl"><b>スカウト</b></div>
@@ -5100,7 +5100,7 @@
           <button class="gc-rate gc3-sb s1">出る確率<em>›</em></button><button class="gc-rule gc3-sb s2">獲得ルール<em>›</em></button><button class="gc-auto gc3-sb s3${g.auto ? ' on' : ''}"><span>自動放出<small>${['しない', '★1', '★2以下', '★3以下'][g.auto || 0]}</small></span><i class="gc2-sw"></i></button>
         </div></div>`;
       wire({ chip: cc, ov: bn });
-      box.querySelectorAll('.gc8-dt').forEach((b) => b.onclick = (e) => { e.stopPropagation(); const tid = b.dataset.tid, pi = cpuList(tid).findIndex((q) => q.name === b.dataset.pn); if (pi >= 0) cpuCard(tid, pi, box.querySelector('.gc'), { noNav: true }); });
+      box.querySelectorAll('.gc8-dt').forEach((b) => b.onclick = (e) => { e.stopPropagation(); const tid = b.dataset.tid, pi = cpuList(tid).findIndex((q) => q.name === b.dataset.pn); if (pi >= 0) cpuCard(tid, pi, box.querySelector('.gc'), { noNav: true, mask: true }); });
     };
     // 版981：ピックアップ（国内屈指18人から、自分で4人を選ぶ）
     const puInfo = (x) => { const U = D.UNIQ[x.key] || {}, q = C.rosterAt(x.tid, 1).players.find((y) => y.no === x.no) || {}, own = [...save.team.players, ...(save.reserve || [])].find((p) => p.gsrc === x.tid + '_' + x.no); return { U, q, own }; };
