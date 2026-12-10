@@ -4266,7 +4266,22 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
             }
             const react = 0.34 - p.vision * 0.0012 - p.technique * 0.0008 - (p.sk.has('superReflex') ? 0.05 : 0) - ((p.uniq === 'ikari' || p.uniq === 'titan') && b.kind === 'shot' ? 0.08 * gP(p) : 0) + (b.csPlace && b.kind === 'shot' ? ((globalThis.__Kfr2 ?? 1) && (b.shotFrom ?? 0) > 16 && /^ground/.test(b.csType || '') ? 0 : b.csType === 'ground' && b.csGkNear > 0.5 ? 0.24 : 0.12) : 0) + (b.shotSkill === 'toeKick' && b.kind === 'shot' ? 0.06 : 0) + (b.kind === 'shot' ? b.uDelay || 0 : 0);   // トゥーキックは構えがないので、GKの反応が遅れる   // 打たれてから反応するまでの一瞬（うまいGKほど早い）。置きに行くコントロールショットは出だしが少し遅れる
             if (globalThis.__csT2 && b.csPlace && (b.kind === 'shot' || b.kind === 'loose')) globalThis.__csT2.push([+S.t.toFixed(2), b.kind, b.lastTeam, tm.ti, +react.toFixed(2), +(b.shotT ?? -9).toFixed(2)]);
-            if (b.kind === 'shot' && b.lastTeam !== tm.ti && S.t - (b.shotT ?? -9) < react) { tx = fx(tm.ti, p.x); ty = p.y; u = false; }
+            if (b.kind === 'shot' && b.lastTeam !== tm.ti && S.t - (b.shotT ?? -9) < react) { tx = fx(tm.ti, p.x); ty = p.y; u = false;
+              // 版1542：反応が間に合う前にボールが横を通る（速い球・置きに行く球）：棒立ちで見送らない。遅れて飛ぶが届かない／逆を突かれて崩れる、のどちらかで見せる
+              //   体から離れた所（構えたままでは触れない所）を通る球だけ。この球には触らない（決まるかどうかは今まで通り）
+              if ((globalThis.__Klrx ?? 1) && p.rxLate !== b.shotT && !p.diveT && !p.downT && !p.wf && !p.lateDive && Math.abs(b.vx) > 0.5 && (p.x - b.x) * b.vx > 0) {
+                const tGn = (p.x - b.x) / b.vx, rem = react - (S.t - (b.shotT ?? -9));
+                if (tGn <= rem + 0.16) {   // 考える間隔（0.1秒）のうちに通り過ぎる球も
+                  p.rxLate = b.shotT;
+                  const gl = fx(tm.ti, 0), yGn = b.spin ? curveYAt(b, p.x) : b.y + b.vy * tGn, ycN = b.spin ? curveYAt(b, gl) : b.y + b.vy * (gl - b.x) / b.vx, gapN = yGn - p.y;
+                  const onF = Math.abs(ycN - GOAL_Y) < POST + 0.6, inB = fx(tm.ti, p.x) < 16.8 && Math.abs(p.y - GOAL_Y) < 20.5;
+                  if (onF && inB && Math.abs(gapN) > 1.4 && Math.abs(gapN) < gkDiveMax(p) + 2.5 && (b.z || 0) < gkReachZ(p) + 0.5) {
+                    p.noTouch = b.shotT; p.svPrep = null;
+                    if (!((Math.floor((b.shotT || 0) * 10) % 2 === 0) && wrongFoot(p, gapN, Math.max(0.1, tGn)))) missDive(p, gapN, Math.max(0.06, tGn), false);
+                  }
+                }
+              }
+            }
             else if (b.kind === 'shot' && b.lastTeam !== tm.ti) {
               // 飛んでくるシュートのコースへ。届かなければ横っ跳び
               const gx = fx(tm.ti, 0);
@@ -4307,6 +4322,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
               if (gInBox && !passedGk && !overG && b.z > 0.7 && !p.svPrep && !p.diveT && !p.downT && !p.lateDive && tG < 0.32 && Math.abs(gap) > 0.35 && Math.abs(gap) <= 0.8 && kD > 11 && onFrame) { if (globalThis.__Kgkst ?? 1) p.svPrep = { t: b.shotT, k: 'stand', dir: Math.sign(gap) || 1 }; else startDive(p, Math.sign(gap), Math.max(0.7, Math.abs(gap)), Math.max(0.12, tG)); }   // 版970：体のすぐ横（0.8m以内）に来る球は、横っ跳びせず、立ったまま一歩寄って取る（正面なのに横へ飛んでよけて見えた）   // 版868：PKの位置より遠いシュートが体の少し横に来る：ボールが来る前に、体を横に倒しはじめる（はじいた後に倒れない）
               else if (gInBox && passedGk && onFrame && fx(tm.ti, p.x) < 3.5 && !p.diveT && !p.downT && !p.lateDive && !p.wf && fx(tm.ti, b.x) > 0.4 && Math.abs(yc - p.y) > 0.7 && Math.abs(yc - p.y) < gkDiveMax(p) + 2.5 && (globalThis.__Kwf2 ?? 1) && !((globalThis.__Kwf3 ?? 1) && b.sx0 != null && !(fx(tm.ti, b.sx0) < 16.8 && Math.abs(b.sy0 - GOAL_Y) < 20.5))) wrongFoot(p, yc - p.y, 0.1);   // 版989：通り過ぎてから飛ぶ（遅れて見えた）のをやめ、逆を突かれて崩れる
               else if (gInBox && passedGk && onFrame && fx(tm.ti, p.x) < 3.5 && !p.diveT && !p.downT && !p.lateDive && fx(tm.ti, b.x) > 0.4 && Math.abs(yc - p.y) > 0.7 && Math.abs(yc - p.y) < gkDiveMax(p) + 2.5) startDive(p, Math.sign(yc - p.y), Math.abs(yc - p.y), 0.15);   // 版877：反応が遅れた：もう間に合わないが、ゴールに入る所（ゴールラインを割る所）へ遅れて飛び込む（見送らない）
+              else if ((globalThis.__Klrx ?? 1) && gInBox && passedGk && onFrame && fx(tm.ti, p.x) >= 3.5 && fx(tm.ti, b.x) < fx(tm.ti, p.x) && !p.diveT && !p.downT && !p.lateDive && !p.wf && p.rxLate !== b.shotT && S.t - (b.shotT ?? -9) < 0.6 && Math.abs(b.y - p.y) > 1.3 && Math.abs(b.y - p.y) < 4.5) lateLose(p, Math.sign(b.y - p.y) || 1);   // 版1542
               else if (gInBox && !passedGk && !overG && !bodyLn && !rollIn && !p.svPrep && !p.diveT && !p.downT && !p.lateDive && tG < 0.5 && Math.abs(gap) > 0.8 && (Math.abs(gap) < gkDiveMax(p) + 1 || onFrame)) {   /* 版460：飛び方は版457に戻した */
                 // 飛ぶ瞬間に「届くかどうか」を決めておく：届かない時は手前で落ち、届く時はしっかり触る（見た目と結果をそろえる）
                 const r0 = R.next(), g0 = gkSaveProb(p, b, 0.1, yG, Math.max(5, hyp(b.vx, b.vy) - 4)), est = (g0.prob + 0.04 + ((globalThis.__Khdc ?? 1) && b.style === 'head' ? 0.15 : 0.5) * clamp((g0.skill - 45) / 40, 0, 1)) * (b.rkS ? (globalThis.__Krke ?? 0.6) : 1) * (b.rmS && Math.abs(yG - GOAL_Y) > 2.4 ? (globalThis.__Krmc ?? 0.15) : 1) * (b.hnSSb ? (globalThis.__Khsse ?? 0.05) : 1) * (b.skTag === 'tk' ? (globalThis.__Ktke ?? 0.45) : b.skTag === 'ch' ? (globalThis.__Kche ?? 0.5) : 1) /* 版1464：トゥーキック・シャペウのボレーが隅をつけば、飛んでも届きにくい */ * (S.t - (S.lastSaveT ?? -9) < 2.5 ? (globalThis.__Kgk2 ?? 0.4) : 1), miss = r0 >= est;   /* 版1349：一度止めた直後のセカンドボールは、GKも体勢が戻らず止めにくい（止めればビッグセーブ） */   /* 版1348：押し込みのスライディングは、GKも間に合わない */   /* 版1346：ロイヤルミドルが隅をつけば、飛んでも届きにくい（正面なら止められる） */   /* 版1332：クリスティオの強烈な球は、飛んでも届ききらないことが多い */   /* 版1312：ヘディングは、飛ぶ前の読みでの上乗せを小さく（前は、枠に飛んだヘディングをほぼ全部止めていた） */   // 版790：上手なGK（D2・D1級）ほど、飛ぶ向きと間合いを外さない   // 届く頃の球の速さで見積もる
@@ -4814,6 +4830,10 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       p.wf = { dir: -gd, gd, t1: S.t + t1, t2: S.t + t1 + 0.3, end: S.t + t1 + 0.3 + 1.6, shot: b.shotT }; act(p, 'lose', t1 + 0.32, { dx: 0, dy: -gd, o: p.idx, wf: 1 }); if (rec) actions.push({ t: +(S.t + t1 + 0.3).toFixed(2), i: p.idx, a: 'fall', d: 1.5, dx: 0, dy: gd, wf: 1 }); p.vx *= 0.2; p.vy *= 0.2; p.lateDive = null; return true; }
     // 版988：止めた瞬間、GKの手（絵）がボールに届いているようにする：離れていたら、GKの体をボールの方へ伸ばす（触っていないのに止めて見えた）
     function gkReachTo(p, b) { if (!(globalThis.__Kgkr ?? 1)) return; const lim = p.diveT > 0 ? 1.3 : 0.85, dx = b.x - p.x, dy = b.y - p.y, dd = hyp(dx, dy); if (dd <= lim) return; const k = Math.min(1.1, dd - lim) / dd; p.x += dx * k; p.y += dy * k; if (globalThis.__reachLog) globalThis.__reachLog.push(+(dd - lim).toFixed(2)); }
+    // 版1542：前に出ていたGKの横を、反応する前に球が抜けた：見送らずに、ボールの方へ手を伸ばしかけて崩れる（届かない球。触らない）
+    function lateLose(p, dd) { const b = S.ball; p.wf = { dir: dd, gd: dd, t1: S.t + 0.05, t2: S.t + 0.35, end: S.t + 1.95, shot: b.shotT }; p.vx *= 0.2; p.vy *= 0.2; p.lateDive = null; p.dvShot = b.shotT; p.rxLate = b.shotT; p.noTouch = b.shotT;
+      if (globalThis.__dvLog) globalThis.__dvLog.push({ t: S.t, team: p.team, dir: dd, dist: 0, tHit: 0, kind: b.kind, lose: 1 });
+      if (rec) { actions.push({ t: +S.t.toFixed(2), i: p.idx, a: 'lose', d: 0.4, dx: 0, dy: dd, o: p.idx, wf: 1 }); actions.push({ t: +(S.t + 0.4).toFixed(2), i: p.idx, a: 'fall', d: 1.5, dx: 0, dy: dd, wf: 1 }); } }
     function missDive(p, gap, tHit, roll) {
       p.lateDive = { at: S.t + Math.max(0.04, tHit - (Math.abs(gap) > 2.4 ? R.range(0.1, 0.16) : R.range(0.0, 0.05))),   /* 版791：抜けた後ではなく、ボールが横を通るほんの少し前に飛び始める（遅すぎて見えた）。手が伸びきる前に球が通り過ぎる */ dir: Math.sign(gap) || 1, dist: Math.abs(gap) * (roll ? R.range(0.4, 0.55) : R.range(0.6, 0.75)), until: S.t + tHit + 2 };
       p.vx *= 0.2; p.vy *= 0.2;
@@ -10314,7 +10334,8 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
         const reach = reach0 + (p.uniq === 'perfect' && p.dt >= 3 && !p.gk && b.kind === 'shot' && b.lastTeam !== p.team ? (globalThis.__Kpfr ?? 1.5) + (P[b.kicker] && P[b.kicker].uniq && UNIQ[P[b.kicker].uniq] && UNIQ[P[b.kicker].uniq].dream ? 0.3 : 0) : 0)   /* 版1367：スーパーブロックの届く範囲を広げた（相手が強い（ドリームの選手）ほど集中して、さらに届く） */ + (p.uniq === 'perfect' && (p.pfRun || 0) > S.t && b.kind === 'pass' && b.lastTeam !== p.team ? (globalThis.__Kpfr2 ?? 0.45) : 0) + (p.dsk === 'thiago' && p.dt >= 2 && (p.glT || 0) > S.t - 0.5 && b.kind === 'shot' && b.lastTeam !== p.team && fx(p.team, b.x) < 7 ? (globalThis.__Kglr ?? 0.7) : 0);   // 版1437：ゴールラインクリア：足を伸ばして届く   // パーフェクトカット：足を伸ばして届く   // 版1353：スーパーブロック：体を投げ出して、遠くの球にも届く
         const ogX = (globalThis.__Kog ?? 1) && p.gk && !gkHands && b.lastTeam === p.team && b.z < 0.5 && fx(p.team, b.x) < 16 && Math.abs(b.vx) > 0.5 && (fx(p.team, 0) - b.x) * b.vx > 0 && Math.abs(b.y + b.vy * (fx(p.team, 0) - b.x) / b.vx - GOAL_Y) < POST + 0.5 ? 0.8 : 0;   // 版1151：味方の球が自分のゴールへ転がってくる時、GKは足を伸ばして止める（手が使えないので届かず、横を通されていた）
         const gkShot = gkHands && b.kind === 'shot' && b.lastTeam !== p.team;   // 版863：シュートには、キャッチできる範囲より少し遠く・高くまで、指先・こぶしで触れる（はじく・かき出す・パンチングだけ）
-        if (p.gk && p.wf && b.kind === 'shot' && b.shotT === p.wf.shot && S.t < p.wf.end) continue;   // 版989：逆を突かれたGKは、そのシュートに触れない（届かないと決まった球。崩れながら戻る途中で触って、止めてしまっていた）
+        if (p.gk && p.wf && b.kind === 'shot' && b.shotT === p.wf.shot && S.t < p.wf.end) continue;
+        if (p.gk && b.kind === 'shot' && p.noTouch != null && p.noTouch === b.shotT) continue;   // 版1542：反応が遅れて見送った球（届かない所を通る）には触らない   // 版989：逆を突かれたGKは、そのシュートに触れない（届かないと決まった球。崩れながら戻る途中で触って、止めてしまっていた）
         if (b.z > (gkHands ? gkReachZ(p) + (gkShot && b.shotSkill !== 'sharpCurve' ? 0.3 : 0) : 1.9)) continue;   // 版1326：シャープカーブは、本当に手が届く高さでだけ触れる
         if (gkHands && p.downT > 0 && !(p.diveT > 0) && b.z > 0.8) continue;   // 版867：倒れているGKは、高い球に手が届かない
         if (b.kind === 'shot' && b.shotSkill === 'sharpCurve' && p.gk && p.team !== b.lastTeam && !b.pkShot) { if (p.zsRoll !== b.shotT) { p.zsRoll = b.shotT; p.zsOk = R.next() < (globalThis.__Kzsgk ?? 0.55); } if (!p.zsOk) continue; }   // 版1413：シャープカーブは、GKの手にも当たりにくい（ファーの外から巻いて入る）
