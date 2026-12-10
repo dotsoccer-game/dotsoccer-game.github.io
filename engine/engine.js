@@ -4048,7 +4048,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
           if ((globalThis.__Kpsw ?? 1) && !reached && b.lastTeam === q.team && !(b.hari || b.byP || b.tsukiP || b.tact || b.aoP || b.mdP)) {
             const away = ((b.x - q.x) * b.vx + (b.y - q.y) * b.vy) > 0 && hyp(b.x - q.x, b.y - q.y) > 2;
             let alt = null, at = 99; for (const m of T[q.team].players) { if (m === q || m.off || (m.downT || 0) > 0 || m._ct >= 99) continue; if (m.gk && !(fx(q.team, m._cx) < 16.5 && Math.abs(m._cy - GOAL_Y) < 20.2)) continue; if (m._ct < at) { at = m._ct; alt = m; } }
-            if (alt && (away || ((globalThis.__Kthr ?? 1) && !alt.gk && q._ct != null && alt._ct < Math.min(99, q._ct) - 0.4))) { chasers[q.team] = alt.idx;   /* 版952：受け手が間に合わないスルーパスは、先に着ける味方（FWなど）が走って拾う */ b.intended = alt.idx; if (globalThis.__pswLog) globalThis.__pswLog.push({ t: S.t, from: q.idx, to: alt.idx, gk: alt.gk ? 1 : 0 }); }
+            if (alt && (away || ((globalThis.__Kthr ?? 1) && !alt.gk && q._ct != null && alt._ct < Math.min(99, q._ct) - 0.4))) { chasers[q.team] = alt.idx;   /* 版952：受け手が間に合わないスルーパスは、先に着ける味方（FWなど）が走って拾う */ b.intended = alt.idx; { const e9 = b.offSet && b.offSet.find((e) => e[0] === alt.idx); b.offside = !!e9; if (e9) { b.offX = e9[1]; b.offY = e9[2]; } }   /* 版1543：拾いに行く味方に替えた時は、その味方がパスの瞬間にオフサイドの位置にいたかで判定する（受け手を替えると、オフサイドが見のがされていた） */ if (globalThis.__pswLog) globalThis.__pswLog.push({ t: S.t, from: q.idx, to: alt.idx, gk: alt.gk ? 1 : 0 }); }
           }
           if (q.gk && (globalThis.__Kbpg ?? 1) && fx(q.team, q._cx) < 0.8) q._cx = fx(q.team, 0.8);   // 版936：GKはゴールの中へ走り込んで球を待たない
         }
