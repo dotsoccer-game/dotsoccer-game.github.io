@@ -29,8 +29,20 @@
       if (!save || save.spVer !== 2) return;
       const cs = got && got.save;
       if (cs && !(cs.spVer >= 2)) { const fs = new Set(save.spFound || []); for (const n of C.spFixOld(cs.spFound)) if (!fs.has(n)) { fs.add(n); save.spFound.push(n); } }
-      save.spVer = 3; store();
+      save.spVer = 3; store(); spMine();
     } catch (_) { /* 通信できない時は、次に開いた時にもう一度 */ }
+  }
+  // 版1538：宿毛FCのデータで、ドライブシュートが見つけた記録から消えたままだった分を戻す（番号を直したあと、1回だけ）
+  async function spMine() {
+    try {
+      if (!save || !(save.spVer >= 3) || save.spFix1538) return;
+      const c = String(save.cloudCode || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); if (!c || !crypto || !crypto.subtle) return;
+      const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(c)))).map((b) => b.toString(16).padStart(2, '0')).join('');
+      if (!DREAM_KEYS.includes(h)) { save.spFix1538 = 1; store(); return; }
+      const id = C.SP.findIndex((m) => m.name === 'ドライブシュート');
+      if (id >= 0 && !save.spFound.includes(id)) save.spFound.push(id);
+      save.spFix1538 = 1; store();
+    } catch (_) {}
   }
   function ensure() {
     if (!save) save = load();
@@ -42,6 +54,7 @@
     C.migrate(save);
     dreamGateCheck();   // 版1313
     spCloudFix();   // 版1537
+    spMine();   // 版1538
     setTimeout(() => { try { rkForfeit(); } catch (_) {} }, 0);   // 版1213：ランクマッチの途中で終わっていたら、負けにする
     if (save.lineupKeep) lineupRestore([]);   // 版804：試合の途中でアプリを閉じた時も、スタメンはクラブハウスの形に戻す
     save.phase = 'train';
