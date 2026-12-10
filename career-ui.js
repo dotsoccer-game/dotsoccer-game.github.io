@@ -2702,11 +2702,11 @@
     lg.rounds.forEach((pairs, r) => { const pr = pairs.find(([a2, b2]) => a2 === me || b2 === me); if (!pr) return; const res = lg.results[r] && lg.results[r].find((x) => x.a === pr[0] && x.b === pr[1]); const opp = lg.teams[pr[0] === me ? pr[1] : pr[0]]; const sc = res ? (pr[0] === me ? res.s : [res.s[1], res.s[0]]) : null; rows.push({ w: lg.weeks[r], now: r === lg.round, c: `第${r + 1}節`, ha: pr[0] === me ? 'ホーム' : 'アウェイ', opp: opp.name, res: resB(sc) }); });
     const cup = save.cup;
     if (cup) {
-      cup.log.forEach((g, k) => rows.push({ w: g.week || C.CUP_WEEKS[k], cup: true, c: `国内カップ ${g.label}`, ha: '', opp: g.opp, res: resB(g.s) + (g.pk ? `<small>PK${g.win ? '勝' : '負'}</small>` : '') }));
+      cup.log.forEach((g, k) => rows.push({ w: g.week || C.CUP_WEEKS[k], cup: true, c: `国内カップ ${g.label}`, ha: '', opp: g.opp, res: resB(g.s) + (g.pk ? `<small>PK${g.pkS ? ` ${g.pkS[0]}−${g.pkS[1]}` : ''}${g.win ? '勝' : '負'}</small>` : '') }));
       const nf = C.nextFixture(save);
       if (nf && nf.kind === 'cup') rows.push({ w: nf.week, cup: true, c: `国内カップ ${nf.label}`, ha: nf.home ? 'ホーム' : 'アウェイ', opp: nf.opp.name, res: '―' });
     }
-    if (save.post) for (const m of save.post.matches) if (m.a === save.team.name || m.b === save.team.name) { const mine = m.a === save.team.name; rows.push({ w: m.week, cup: true, c: `${m.comp} ${m.label}`, ha: '', opp: (mine ? m.b : m.a) || '未定', res: m.done ? resB(mine ? m.s : [m.s[1], m.s[0]]) : '―' }); }
+    if (save.post) for (const m of save.post.matches) if (m.a === save.team.name || m.b === save.team.name) { const mine = m.a === save.team.name; rows.push({ w: m.week, cup: true, c: `${m.comp} ${m.label}`, ha: '', opp: (mine ? m.b : m.a) || '未定', res: m.done ? resB(mine ? m.s : [m.s[1], m.s[0]]) + (m.pk ? `<small>PK ${mine ? m.pk[0] : m.pk[1]}−${mine ? m.pk[1] : m.pk[0]}${m.w === save.team.name ? '勝' : '負'}</small>` : '') : '―' }); }
     rows.sort((x, y) => x.w - y.w);
     const sched = rows.map((x) => { const k = cal(x.w); return `<tr class="${x.now ? 'now' : ''}${x.cup ? ' cupr' : ''}"><td>${esc(x.c)}</td><td>${k.m}月${k.w}週</td><td>${x.ha}</td><td>${esc(x.opp)}</td><td>${x.res}</td></tr>`; }).join('');
     const cupInfo = cup ? (cup.champion ? `国内カップ優勝：<b>${esc(cup.champion)}</b>` : (cup.waiting || []).includes(save.team.name) ? '国内カップ：<b>3回戦から登場</b>（D1・D2のチーム）' : cup.alive.includes(save.team.name) ? `国内カップ：<b>勝ち残り中</b>（残り${cup.alive.length}チーム）` : `国内カップ：敗退（残り${cup.alive.length}チーム）`) : '';
@@ -3822,7 +3822,7 @@
     });
     const cup = save.cup;
     if (cup) {
-      for (const g of cup.log) add(g.week, { badge: '<i class="sc-b cup">CUP</i>', opp: g.opp, s: g.s, played: true, match: true, note: (g.label || '') + (g.pk ? (g.win ? '・PK勝' : '・PK負') : '') });
+      for (const g of cup.log) add(g.week, { badge: '<i class="sc-b cup">CUP</i>', opp: g.opp, s: g.s, played: true, match: true, note: (g.label || '') + (g.pk ? (g.pkS ? `・PK ${g.pkS[0]}−${g.pkS[1]}` : '') + (g.win ? '・PK勝' : '・PK負') : '') });
       const inCup = C.cupIn(cup, myName), inPre = (cup.pre || []).some((x) => x.includes(myName));
       if (inCup) {
         const nf = C.nextFixture(save);
@@ -3837,7 +3837,7 @@
     }
     // シーズン終盤：組み合わせが決まっていれば自分の試合、まだなら自分のリーグの予定（順位しだい）
     const PW = C.POST_WEEKS;
-    if (save.post) { for (const m of save.post.matches) if (m.a === myName || m.b === myName) { const mine = m.a === myName; add(m.week, { badge: `<i class="sc-b post">${esc(m.label)}</i>`, opp: (mine ? m.b : m.a) || '', label: m.comp, ha: mine ? 'H' : 'A', s: m.done ? (mine ? m.s : [m.s[1], m.s[0]]) : null, played: !!m.done, match: true, note: m.comp }); } }
+    if (save.post) { for (const m of save.post.matches) if (m.a === myName || m.b === myName) { const mine = m.a === myName; add(m.week, { badge: `<i class="sc-b post">${esc(m.label)}</i>`, opp: (mine ? m.b : m.a) || '', label: m.comp, ha: mine ? 'H' : 'A', s: m.done ? (mine ? m.s : [m.s[1], m.s[0]]) : null, played: !!m.done, match: true, note: m.comp + (m.done && m.pk ? `・PK ${mine ? m.pk[0] : m.pk[1]}−${mine ? m.pk[1] : m.pk[0]}${m.w === myName ? '勝' : '負'}` : '') }); } }
     else {
       const id = lg.id, P = (w, b, l) => add(w, { badge: `<i class="sc-b post">${b}</i>`, label: l, plan: true });
       if (/^reg.2$/.test(id)) { P(PW[0], '準決勝', '地域2部 東西親善試合（1・2位。昇格には関係なし）'); P(PW[1], '決勝', '地域2部 東西親善試合'); }
@@ -4014,7 +4014,7 @@
     const post = save.post; if (!post) return '';
     const me = save.team.name, comps = [...new Set(post.matches.map((m) => m.comp))];
     const tm = (n) => (n ? `<span class="cg-t${n === me ? ' me' : ''}"><img src="${emblemURL(n, 32)}" alt="">${esc(n)}</span>` : '<span class="cg-t">未定</span>');
-    const blocks = comps.map((c) => `<div class="pm-h">${esc(c)}</div>${post.matches.filter((m) => m.comp === c).map((m) => { const k = cal(m.week); return `<div class="cg${m.a === me || m.b === me ? ' mine' : ''}"><small class="pm-w">${k.m}/${k.w} ${esc(m.label)}</small>${tm(m.a)}<b class="cg-s">${m.done ? `${m.s[0]}−${m.s[1]}` : 'vs'}</b>${tm(m.b)}</div>`; }).join('')}`).join('');
+    const blocks = comps.map((c) => `<div class="pm-h">${esc(c)}</div>${post.matches.filter((m) => m.comp === c).map((m) => { const k = cal(m.week); return `<div class="cg${m.a === me || m.b === me ? ' mine' : ''}"><small class="pm-w">${k.m}/${k.w} ${esc(m.label)}</small>${tm(m.a)}<b class="cg-s">${m.done ? `${m.s[0]}−${m.s[1]}` : 'vs'}${m.done && m.pk ? `<small class="cg-pk">PK ${m.pk[0]}−${m.pk[1]}</small>` : ''}</b>${tm(m.b)}</div>`; }).join('')}`).join('');
     return `<div class="std-body"><div class="std-h"><span>昇格・入れ替え戦</span></div><div class="std-list pm">${blocks}</div></div>`;
   }
   // ---- スター選手の専用の顔（シャツをチームの色に塗り替える。GKは黄色）----

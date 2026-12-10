@@ -5267,3 +5267,4 @@ html .h2-card .nm2-hd small{font-size:12px;letter-spacing:-.02em;margin-left:aut
 /* 版1532：固有スキルが効く3人は、名前の札を紫に（印は重なるのでやめた）。選ぶ時だけ、効かない固有スキル持ちを灰色に */
 .sq3 .q3n.uq{background:linear-gradient(#a23cf0,#5a12a8);border-color:#f0c8ff;box-shadow:0 0 1.2cqh rgba(220,120,255,.85)}
 .sq3 .q3n.uqz{background:linear-gradient(#5c6270,#3a3f4a);border-color:#9aa0ad;color:#c9ced8}
+#soCard .sp-type{width:auto;overflow:visible;padding:0 7px}   /* 版1535：PK戦のカードのタイプ名が切れないように */

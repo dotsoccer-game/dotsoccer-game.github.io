@@ -4429,7 +4429,8 @@
       ctx.strokeStyle = 'rgba(230,240,255,.8)'; ctx.lineWidth = 1.5; ctx.beginPath(); const a = P3(x0, yF, Hf), b = P3(x1, yF, Hf); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
   }
-  const soGr = (r, k) => { const C = window.DotCareer, v = r.ab ? r.ab[k] : r[k]; try { if (C && C.rankInfo && C.toPts) return C.rankInfo(C.toPts(v ?? 50)).g; } catch (_) {} return D.grade ? D.grade(v ?? 50) : ''; };   // 版1033：育成画面と同じランク
+  const soSrc = (r) => { try { for (const t of [mctx && mctx.mine, mctx && mctx.theirs]) { const q = t && t.players && t.players.find((x) => x.name === r.name && (r.number == null || x.number === r.number)); if (q) return q; } } catch (_) {} return null; };
+  const soGr = (r, k) => { const C = window.DotCareer, src = soSrc(r); if (src && C && C.rankInfo) { try { if (src.pts && src.pts[k] != null) return C.rankInfo(src.pts[k]).g; if (src[k] != null && C.toPts) return C.rankInfo(C.toPts(src[k])).g; } catch (_) {} }   /* 版1535：PK戦のカードも、試合前の本当の能力で（前は試合の終わりの疲れた値で、育成画面と違っていた） */ const v = r.ab ? r.ab[k] : r[k]; try { if (C && C.rankInfo && C.toPts) return C.rankInfo(C.toPts(v ?? 50)).g; } catch (_) {} return D.grade ? D.grade(v ?? 50) : ''; };   // 版1033：育成画面と同じランク
   function openSoPick() {
     const so = match && match.shootout; if (!so) { play(); return; }
     // 版1036：順番を決める画面（監督の案）：左に順番の表（つまみ≡を上下にドラッグ）、右に選んだ選手と「先攻／後攻」「この順番でPK開始」
@@ -4720,6 +4721,8 @@
   // ---------- 試合終了 ----------
   function finish(direct) {
     { const ws = document.getElementById('wStop'); if (ws) ws.hidden = true; }
+    for (const id of ['soBoard', 'soCard']) { const e = document.getElementById(id); if (e) e.hidden = true; }   // 版1535：試合が終わったら、PK戦の結果ボード・カードを消す（前はロッカールームの場面にも残っていた）
+    { const mt = document.getElementById('match'); if (mt) mt.classList.remove('so-run'); }
     SND().crowd(false);
     { const st = SND().state, playingPost = st && st.bgm === 'post';
       if (!direct && match && !(mctx && mctx.opts && mctx.opts.watch) && !playingPost) { const d = match.score[0] - match.score[1]; SND().play(d > 0 ? 'win' : d < 0 ? 'lose' : 'draw'); }

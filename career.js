@@ -1079,7 +1079,8 @@
     m.s = s; m.done = true;
     if (m.a !== save.team.name && m.b !== save.team.name) { addGoals(save, 'post', m.a, s[0], r); addGoals(save, 'post', m.b, s[1], r); }
     if (m.rr) { const lg = { teams: post.playoff }; record(lg, post.playoff.findIndex((t) => t.name === m.a), post.playoff.findIndex((t) => t.name === m.b), s[0], s[1]); return; }
-    m.w = forceW || (koWinner(r, lvlOf(save, m.a), lvlOf(save, m.b), s) ? m.b : m.a);   // 版1029：自分の試合のPK戦は、実際に蹴った結果で
+    m.w = forceW || (koWinner(r, lvlOf(save, m.a), lvlOf(save, m.b), s) ? m.b : m.a);
+    if (m.ko && s[0] === s[1] && !m.pk) { const wn = 3 + Math.floor(r() * 3), ls = Math.max(0, wn - 1 - Math.floor(r() * 2)); m.pk = m.w === m.a ? [wn, ls] : [ls, wn]; }   // 版1535：ほかのチームのPK戦も、点を残す   // 版1029：自分の試合のPK戦は、実際に蹴った結果で
     if (m.next) {   // 準決勝の勝者は決勝へ（決勝は12月4週）
       const fin = post.matches.find((x) => x.key === m.next);
       if (fin) fin.b = m.w; else post.matches.push({ comp: m.comp, label: '決勝', key: m.next, a: m.w, b: null, week: POST_WEEKS[1], ko: true, next: null });
@@ -1152,7 +1153,7 @@
     afterPlayed(save, playedIdx, r, false);
     if (fx.kind === 'cup') {
       let w = win; if (w === null) { w = so ? !!so.win : koWinner(r, teamLevel(save), fx.opp.lvl, [0, 0]) === 0; out.pk = true; if (so) out.pkScore = so.score.slice(); }
-      out.win = w; save.cup.log.push({ label: fx.label, opp: fx.opp.name, s: myScore, win: w, pk: out.pk, week: fx.week });
+      out.win = w; save.cup.log.push({ label: fx.label, opp: fx.opp.name, s: myScore, win: w, pk: out.pk, ...(out.pkScore ? { pkS: out.pkScore } : {}), week: fx.week });   // 版1535：PK戦の点も
       resolveCupRound(save, { win: w, s: myScore, pk: out.pk });
       if (w) { out.prize = addPrize(save, '国内カップ', 150); if (save.cup.champion === save.team.name) out.prize += addPrize(save, '国内カップ 優勝', 1000); }   // 版1177：カップは1勝ごとに150、優勝でさらに1000
       out.champion = save.cup.champion === save.team.name;
@@ -1163,6 +1164,7 @@
       return out;
     }
     const m = fx.m, s = m.a === save.team.name ? myScore : [myScore[1], myScore[0]];
+    if (so && myScore[0] === myScore[1] && so.score) m.pk = m.a === save.team.name ? so.score.slice() : [so.score[1], so.score[0]];   // 版1535：PK戦の点も残す（成績で見られるように）
     settlePost(save, m, s, so && myScore[0] === myScore[1] ? (so.win ? save.team.name : (m.a === save.team.name ? m.b : m.a)) : null);
     for (const m2 of postMatchesAt(save, m.week)) if (m2 !== m && m2.a !== save.team.name && m2.b !== save.team.name) { const s2 = quickScore(rng(save), lvlOf(save, m2.a), lvlOf(save, m2.b)); settlePost(save, m2, s2); }   // 版1018：自分の試合が終わったら、同じ週のほかの昇格・入れ替え戦の結果もすぐ出す
     if (m.ko) { out.win = m.w === save.team.name; out.pk = myScore[0] === myScore[1]; if (out.pk && so) out.pkScore = so.score.slice(); if (out.win) out.prize = addPrize(save, m.comp, m.label === '決勝' ? 20 : 10); if (out.win && m.label === '決勝') out.champion = true; }
