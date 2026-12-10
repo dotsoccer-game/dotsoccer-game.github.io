@@ -5268,3 +5268,6 @@ html .h2-card .nm2-hd small{font-size:12px;letter-spacing:-.02em;margin-left:aut
 .sq3 .q3n.uq{background:linear-gradient(#a23cf0,#5a12a8);border-color:#f0c8ff;box-shadow:0 0 1.2cqh rgba(220,120,255,.85)}
 .sq3 .q3n.uqz{background:linear-gradient(#5c6270,#3a3f4a);border-color:#9aa0ad;color:#c9ced8}
 #soCard .sp-type{width:auto;overflow:visible;padding:0 7px}   /* 版1535：PK戦のカードのタイプ名が切れないように */
+
+/* 版1539：国内／海外の切りかえは、コイン・カケラの右に並べる（数字が増えてもカケラに重ならない） */
+.gc3-pills .gc7-tabs{position:static;margin-left:10px;margin-top:-2px}

@@ -5040,7 +5040,7 @@
         ${SCOUT_ART[bn.key] ? `<img class="gc3-art" src="${SCOUT_ART[bn.key]}" alt="">` : `<div class="gc3-fc">${gcFace(bn.tid, q, 'gc3-face')}</div>`}
         <div class="gc3-ttl"><b>スカウト</b></div>
         <div class="gc3-pills"><span class="gc3-coin">${COIN}<b>${C.goldOf(save).toLocaleString()}</b></span>
-        <span class="gc3-kk"><img class="kk-ico" src="icons/kakera.png" alt="カケラ" draggable="false">覚醒のカケラ<b>${(save.kakera || 0).toLocaleString()}</b></span></div>
+        <span class="gc3-kk"><img class="kk-ico" src="icons/kakera.png" alt="カケラ" draggable="false">覚醒のカケラ<b>${(save.kakera || 0).toLocaleString()}</b></span>${tabsHTML()}</div>
         <button class="std-back gc-back gc3-back" title="もどる"><i class="bk-ico" aria-hidden="true"></i></button>
         <div class="gc3-rib"><span>今月のピックアップ</span><span>${esc(bn.until)}まで</span></div>
         <div class="gc3-star">${'<i>★</i>'.repeat(5)}</div>
@@ -5061,10 +5061,10 @@
       const cc = ['#c8141e', '#ffd23a', '#ffe45a'];
       box.innerHTML = `<div class="gc gc2 gc3 gc4" style="--c0:${cc[0]};--c1:${cc[1]};--c2:${cc[2]}">
         <div class="gc2-bg"></div>
-        <img class="gc4-art" src="img/scout_all_43.jpg" alt="国内屈指の18人">${puPanel()}${tabsHTML()}
+        <img class="gc4-art" src="img/scout_all_43.jpg" alt="国内屈指の18人">${puPanel()}
         <div class="gc3-ttl"><b>スカウト</b></div>
         <div class="gc3-pills"><span class="gc3-coin">${COIN}<b>${C.goldOf(save).toLocaleString()}</b></span>
-        <span class="gc3-kk"><img class="kk-ico" src="icons/kakera.png" alt="カケラ" draggable="false">覚醒のカケラ<b>${(save.kakera || 0).toLocaleString()}</b></span></div>
+        <span class="gc3-kk"><img class="kk-ico" src="icons/kakera.png" alt="カケラ" draggable="false">覚醒のカケラ<b>${(save.kakera || 0).toLocaleString()}</b></span>${tabsHTML()}</div>
         <button class="std-back gc-back gc3-back" title="もどる"><i class="bk-ico" aria-hidden="true"></i></button>
 
         <div class="gc3-side">
@@ -5084,10 +5084,10 @@
       box.innerHTML = `<div class="gc gc2 gc3 gc4 gc7" style="--c0:${cc[0]};--c1:${cc[1]};--c2:${cc[2]}">
         <div class="gc2-bg"></div>
         <div class="gc7-art"><div class="gc7-h"><b>${esc(bn.name)}</b><span>今月の組み合わせ：アジア＋ワールド（${esc(bn.until)}まで）</span></div><div class="gc7-tms">${bn.teams.map(team).join('')}</div>
-          <p class="gc7-n">☆5は、このスター選手（${bn.stars.length}人）のだれか。☆4は、このチームのふつうの選手のだれか。毎月1日に、アジア1チーム＋ワールド1チームの次の組み合わせに入れかわります。</p></div>${tabsHTML()}
+          <p class="gc7-n">☆5は、このスター選手（${bn.stars.length}人）のだれか。☆4は、このチームのふつうの選手のだれか。毎月1日に、アジア1チーム＋ワールド1チームの次の組み合わせに入れかわります。</p></div>
         <div class="gc3-ttl"><b>スカウト</b></div>
         <div class="gc3-pills"><span class="gc3-coin">${COIN}<b>${C.goldOf(save).toLocaleString()}</b></span>
-        <span class="gc3-kk"><img class="kk-ico" src="icons/kakera.png" alt="カケラ" draggable="false">覚醒のカケラ<b>${(save.kakera || 0).toLocaleString()}</b></span></div>
+        <span class="gc3-kk"><img class="kk-ico" src="icons/kakera.png" alt="カケラ" draggable="false">覚醒のカケラ<b>${(save.kakera || 0).toLocaleString()}</b></span>${tabsHTML()}</div>
         <button class="std-back gc-back gc3-back" title="もどる"><i class="bk-ico" aria-hidden="true"></i></button>
         <div class="gc3-side">
           <div class="gc3-pity"><span>☆5確定まで</span><b>あと<em>${left}</em>回</b><i><s style="width:${Math.max(4, Math.round((1 - left / C.GACHA_PITY) * 100))}%"></s></i></div>
