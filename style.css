@@ -5271,3 +5271,52 @@ html .h2-card .nm2-hd small{font-size:12px;letter-spacing:-.02em;margin-left:aut
 
 /* 版1539：国内／海外の切りかえは、コイン・カケラの右に並べる（数字が増えてもカケラに重ならない） */
 .gc3-pills .gc7-tabs{position:static;margin-left:10px;margin-top:-2px}
+/* 版1540：海外スカウト（監督のデザイン案に合わせた） */
+.gc8 .gc8-art{left:30px;top:76px;width:812px;height:618px;padding:0;background:linear-gradient(160deg,#0c2a66 0%,#0a1f4e 55%,#081738 100%);overflow:hidden}
+.gc8-art::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 75% 0%,rgba(120,170,255,.25),transparent 60%);pointer-events:none}
+.gc8-h{position:relative;height:146px}
+.gc8-h small{position:absolute;left:44px;top:12px;font:900 18px/1 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#f2c94c;letter-spacing:.06em}
+.gc8-h small::after{content:'';position:absolute;left:0;right:-220px;bottom:-6px;height:2px;background:linear-gradient(90deg,#f2c94c,rgba(242,201,76,0))}
+.gc8-h b{position:absolute;left:36px;top:38px;font:900 54px/1 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-style:italic;letter-spacing:.02em;background:linear-gradient(180deg,#fff8d8 0%,#ffe27a 45%,#d39a1c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.85));transform:skewX(-6deg)}
+.gc8-h b::after{content:'';position:absolute;left:-10px;right:-40px;bottom:-8px;height:2px;background:linear-gradient(90deg,rgba(242,201,76,0),#f2c94c 20%,rgba(242,201,76,0))}
+.gc8-h span{position:absolute;left:84px;top:108px;display:flex;align-items:center;gap:8px;font:900 18px/1 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#fff}
+.gc8-h span i{font-style:italic;font-weight:900;font-size:18px;padding:4px 12px;transform:skewX(-14deg);border:1px solid rgba(255,255,255,.5)}
+.gc8-h span i.as{background:linear-gradient(180deg,#24b06a,#0f7a46)}.gc8-h span i.wl{background:linear-gradient(180deg,#3b6fe0,#1a3fa0);margin-left:4px}
+.gc8-h span u{text-decoration:none;margin:0 8px;font-size:22px}
+.gc8-dl{position:absolute;right:18px;top:18px;display:flex;align-items:center;gap:10px;height:38px;padding:0 18px;border-radius:999px;background:rgba(4,10,30,.85);border:2px solid rgba(255,255,255,.4);font:900 18px/1 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-style:normal;color:#fff}
+.gc8-tms{position:relative;display:flex;gap:8px;padding:0 14px;height:398px}
+.gc8-tm{flex:var(--n) 1 0;display:flex;flex-direction:column;min-width:0}
+.gc8-th{height:52px;display:flex;align-items:center;gap:8px;padding:0 12px;border:2px solid rgba(242,201,76,.75);border-bottom:0;border-radius:12px 12px 0 0;position:relative}
+.gc8-th img{width:44px;height:44px;flex:none}
+.gc8-th b{font:900 19px/1.1 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.gc8-tm.asia .gc8-th{background:linear-gradient(180deg,#0f5a3a,#0b3f2a)}
+.gc8-tm.dream .gc8-th{background:linear-gradient(180deg,#14306e,#0e2456);justify-content:center}
+.gc8-tm.dream .gc8-th::before,.gc8-tm.dream .gc8-th::after{content:'';flex:1;max-width:160px;height:2px;background:linear-gradient(90deg,rgba(242,201,76,0),#f2c94c)}
+.gc8-tm.dream .gc8-th::after{transform:scaleX(-1)}
+.gc8-tm.dream .gc8-th img{margin-left:10px}.gc8-tm.dream .gc8-th b{flex:none}
+.gc8-cs{flex:1;display:flex;gap:8px}
+.gc8-c{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;border:2px solid #e8b52a;border-radius:12px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.45)}
+.gc8-tm.asia .gc8-c{background:linear-gradient(180deg,#1f8a52 0%,#0f6a3c 55%,#0a3f26 100%)}
+.gc8-tm.dream .gc8-c{background:linear-gradient(180deg,#2a5cc4 0%,#163a8a 55%,#0d2560 100%)}
+.gc8-f{display:block;width:100%;height:208px;object-fit:cover;object-position:50% 12%;flex:none}
+.gc8-cb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 6px 10px;background:linear-gradient(180deg,rgba(6,16,44,.9),rgba(6,16,44,.97))}
+.gc8-tm.asia .gc8-cb{background:linear-gradient(180deg,rgba(6,40,26,.92),rgba(4,30,20,.97))}
+.gc8-cb b{font:900 25px/1 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#fff;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 rgba(0,0,0,.7)}
+.gc8-st{font-style:normal;font-size:17px;letter-spacing:1px;color:#ffd23a;text-shadow:0 1px 0 #7a4a00}
+.gc8-cb span{display:flex;align-items:center;gap:6px;max-width:100%}
+.gc8-cb span i{font-style:normal;font:900 14px/1 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#fff;padding:4px 7px;border-radius:5px;flex:none}
+.gc8-cb span small{font:900 14px/1.1 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#e8eeff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc8-dt{width:120px;height:30px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:rgba(10,20,50,.85);color:#fff;font:900 15px/1 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;cursor:pointer;pointer-events:auto}
+.gc8-dt em{font-style:normal;margin-left:6px}
+.gc8-own{position:absolute;right:6px;top:6px;font:900 13px/1 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-style:normal;background:#ffe27a;color:#2a1a00;border-radius:6px;padding:3px 6px}
+.gc8-c.lk{align-items:center;justify-content:center;padding:14px;background:rgba(20,30,60,.8)!important}
+.gc8-c.lk p{margin:0;text-align:center;font:800 16px/1.6 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#cfd8f0}
+.gc8-n{position:relative;margin:12px 14px 0;display:flex;align-items:center;gap:16px;font:900 23px/1 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.gc8-n::before,.gc8-n::after{content:'';flex:1;height:2px;background:linear-gradient(90deg,rgba(242,201,76,0),#f2c94c)}
+.gc8-n::after{transform:scaleX(-1)}
+.gc8-tm.asia{flex-grow:calc(var(--n) * 1.18)}
+.gc8-tm.asia .gc8-th{padding:0 8px;gap:6px}.gc8-tm.asia .gc8-th img{width:38px;height:38px}.gc8-tm.asia .gc8-th b{font-size:16px;letter-spacing:-.02em}
+.gc8-st{font-size:20px}
+.gc8-tm.asia{flex-grow:calc(var(--n) * 1.1)}
+.gc8-tm.asia .gc8-th{padding:0 6px;gap:4px}.gc8-tm.asia .gc8-th img{width:34px;height:34px}.gc8-tm.asia .gc8-th b{font-size:15px;letter-spacing:-.05em;text-overflow:clip}
+.gc8-cb{padding:8px 4px 10px}.gc8-cb span{gap:4px}.gc8-cb span small{font-size:13px;letter-spacing:-.03em}.gc8-cb span i{padding:4px 5px;font-size:13px}

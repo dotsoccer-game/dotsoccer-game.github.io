@@ -5077,14 +5077,18 @@
     };
     const drawOv = (bn, left) => {   // 版1503：海外スカウト（今月の2チーム）
       const cc = ['#1a3fa0', '#ffd23a', '#9fc2ff'];
+      // 版1540：監督のデザイン案（1672×940）に合わせた。上に大きな題、下に今月の☆5を4人のカードで横に並べる
+      const card = (tm, x) => { const q = C.gachaQ ? C.gachaQ(x.tid, x.no) : C.rosterAt(x.tid, 1).players.find((y) => y.no === x.no), U = (q && q.uq && D.UNIQ[q.uq]) || {}, own = [...save.team.players, ...(save.reserve || [])].find((p) => p.gsrc === x.tid + '_' + x.no);
+        return `<div class="gc8-c">${gcFace(x.tid, q, 'gc8-f')}<div class="gc8-cb"><b>${esc(q.name)}</b><i class="gc8-st">★★★★★</i><span><i class="${POSC[q.pos] || ''}">${esc(q.pos)}</i><small>${esc((U.rn && Object.values(U.rn)[0]) || U.name || '')}</small></span><button class="gc8-dt" data-tid="${x.tid}" data-pn="${esc(q.name)}">詳細<em>›</em></button></div>${own ? `<em class="gc8-own">所持 ${own.totsu || 0}凸</em>` : ''}</div>`; };
       const team = (tm) => { const tid = tm.tid, t = C.TEAM_BY_ID[tid] || {}, ss = bn.stars.filter((x) => x.tid === tid);
-        if (!tm.open) return `<div class="gc7-tm ${tm.lg} lock"><div class="gc7-th"><i class="gc7-lg">ワールド</i><b>？？？</b></div><div class="gc7-ss"><p class="gc7-lk">ワールドリーグの招待が届くと、<br>このチームの選手も出るようになります</p></div></div>`;
-        return `<div class="gc7-tm ${tm.lg}"><div class="gc7-th"><img src="${emblemURL(t.name, 72)}" alt=""><b>${esc(t.name || '')}</b><i class="gc7-lg">${tm.lg === 'asia' ? 'アジア' : 'ワールド'}</i></div><div class="gc7-ss">${ss.map((x) => { const q = C.gachaQ ? C.gachaQ(x.tid, x.no) : C.rosterAt(x.tid, 1).players.find((y) => y.no === x.no), U = (q && q.uq && D.UNIQ[q.uq]) || {}, own = [...save.team.players, ...(save.reserve || [])].find((p) => p.gsrc === x.tid + '_' + x.no);
-          return `<div class="gc7-s">${gcFace(x.tid, q, 'gc7-f')}<b>${esc(q.name)}</b><span><i class="${POSC[q.pos] || ''}">${esc(q.pos)}</i>☆5</span><small>${esc((U.rn && Object.values(U.rn)[0]) || U.name || '')}</small>${own ? `<em>所持 ${own.totsu || 0}凸</em>` : ''}</div>`; }).join('')}</div></div>`; };
-      box.innerHTML = `<div class="gc gc2 gc3 gc4 gc7" style="--c0:${cc[0]};--c1:${cc[1]};--c2:${cc[2]}">
+        if (!tm.open) return `<div class="gc8-tm ${tm.lg} lock" style="--n:1"><div class="gc8-th"><b>？？？</b></div><div class="gc8-cs"><div class="gc8-c lk"><p>ワールドリーグの招待が届くと、このチームの選手も出るようになります</p></div></div></div>`;
+        return `<div class="gc8-tm ${tm.lg}" style="--n:${Math.max(1, ss.length)}"><div class="gc8-th"><img src="${emblemURL(t.name, 72)}" alt=""><b>${esc(t.name || '')}</b></div><div class="gc8-cs">${ss.map((x) => card(tm, x)).join('')}</div></div>`; };
+      const ud = String(bn.until || '').replace(/(\d+)月(\d+)日/, '$1/$2');
+      box.innerHTML = `<div class="gc gc2 gc3 gc4 gc7 gc8" style="--c0:${cc[0]};--c1:${cc[1]};--c2:${cc[2]}">
         <div class="gc2-bg"></div>
-        <div class="gc7-art"><div class="gc7-h"><b>${esc(bn.name)}</b><span>今月の組み合わせ：アジア＋ワールド（${esc(bn.until)}まで）</span></div><div class="gc7-tms">${bn.teams.map(team).join('')}</div>
-          <p class="gc7-n">☆5は、このスター選手（${bn.stars.length}人）のだれか。☆4は、このチームのふつうの選手のだれか。毎月1日に、アジア1チーム＋ワールド1チームの次の組み合わせに入れかわります。</p></div>
+        <div class="gc7-art gc8-art"><div class="gc8-h"><small>今月の登場クラブ</small><b>海外スタースカウト</b><span><i class="as">AS</i>アジア<u>×</u><i class="wl">WL</i>ワールド</span><em class="gc8-dl"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/><path d="M7 13h2v2H7zM11 13h2v2h-2zM15 13h2v2h-2zM7 17h2v2H7zM11 17h2v2h-2z" fill="currentColor"/></svg>${esc(ud)}まで</em></div>
+          <div class="gc8-tms">${bn.teams.map(team).join('')}</div>
+          <p class="gc8-n"><span>☆5獲得時は、この${bn.stars.length}人のいずれか！</span></p></div>
         <div class="gc3-ttl"><b>スカウト</b></div>
         <div class="gc3-pills"><span class="gc3-coin">${COIN}<b>${C.goldOf(save).toLocaleString()}</b></span>
         <span class="gc3-kk"><img class="kk-ico" src="icons/kakera.png" alt="カケラ" draggable="false">覚醒のカケラ<b>${(save.kakera || 0).toLocaleString()}</b></span>${tabsHTML()}</div>
@@ -5096,6 +5100,7 @@
           <button class="gc-rate gc3-sb s1">出る確率<em>›</em></button><button class="gc-rule gc3-sb s2">獲得ルール<em>›</em></button><button class="gc-auto gc3-sb s3${g.auto ? ' on' : ''}"><span>自動放出<small>${['しない', '★1', '★2以下', '★3以下'][g.auto || 0]}</small></span><i class="gc2-sw"></i></button>
         </div></div>`;
       wire({ chip: cc, ov: bn });
+      box.querySelectorAll('.gc8-dt').forEach((b) => b.onclick = (e) => { e.stopPropagation(); const tid = b.dataset.tid, pi = cpuList(tid).findIndex((q) => q.name === b.dataset.pn); if (pi >= 0) cpuCard(tid, pi, box.querySelector('.gc'), { noNav: true }); });
     };
     // 版981：ピックアップ（国内屈指18人から、自分で4人を選ぶ）
     const puInfo = (x) => { const U = D.UNIQ[x.key] || {}, q = C.rosterAt(x.tid, 1).players.find((y) => y.no === x.no) || {}, own = [...save.team.players, ...(save.reserve || [])].find((p) => p.gsrc === x.tid + '_' + x.no); return { U, q, own }; };
