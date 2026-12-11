@@ -809,7 +809,7 @@
   const rosterCache = new Map();
   function rosterOf(save, name) {
     if (name === save.team.name) return save.team.players.slice(0, 11).map((p) => ({ name: p.name, pos: p.position }));
-    if (!rosterCache.has(name)) { try { const t = opponentTeam(save, findTeam(save, name)); rosterCache.set(name, t.players.slice(0, 11).map((p) => ({ name: p.name, pos: p.position }))); } catch (e) { rosterCache.set(name, []); } }
+    if (!rosterCache.has(name)) { try { const t = opponentTeam(save, findTeam(save, name)); rosterCache.set(name, t.players.slice(0, 11).map((p) => ({ name: p.name, pos: p.position, atk: (p.kick || 50) * 0.45 + (p.technique || 50) * 0.35 + (p.dash || 50) * 0.2, uq: !!p.uniq }))); } catch (e) { rosterCache.set(name, []); } }
     return rosterCache.get(name);
   }
   function tallyOf(save, comp, team, player) {
@@ -818,12 +818,15 @@
     return (t[player] = t[player] || [0, 0]);
   }
   const G_W = { FW: 6, MF: 3, DF: 1, GK: 0 }, A_W = { FW: 3, MF: 5, DF: 2, GK: 0.2 };
-  function pickW(r, list, W, not) { const c = list.filter((p) => p.name !== not); const tot = c.reduce((a, p) => a + (W[p.pos] ?? 1), 0); let u = r() * tot; for (const p of c) { u -= W[p.pos] ?? 1; if (u <= 0) return p; } return c[c.length - 1]; }
+  // 版1544：見ていない試合の得点者は、ポジションだけでなく、決める力（キック・テクニック・ダッシュ）と固有スキルで決める。チームのエースが点を集める（エース1人でチームの得点の3〜5割）
+  const G_W2 = { FW: 8, MF: 2.5, DF: 0.6, GK: 0 };
+  const gw = (p) => p.atk == null ? (G_W[p.pos] ?? 1) : (G_W2[p.pos] ?? 0.6) * Math.pow(p.atk / 90, 8) * (p.uq && p.pos !== 'GK' ? 2 : 1);
+  function pickW(r, list, W, not) { const c = list.filter((p) => p.name !== not), wf = typeof W === 'function' ? W : (p) => W[p.pos] ?? 1; const tot = c.reduce((a, p) => a + wf(p), 0); let u = r() * tot; for (const p of c) { u -= wf(p); if (u <= 0) return p; } return c[c.length - 1]; }
   function addGoals(save, comp, team, n, r) {
     if (!n) return;
     const ro = rosterOf(save, team); if (!ro.length) return;
     for (let k = 0; k < n; k++) {
-      const sc = pickW(r, ro, G_W); if (!sc) continue;
+      const sc = pickW(r, ro, gw); if (!sc) continue;
       tallyOf(save, comp, team, sc.name)[0]++;
       if (r() < 0.7) { const as = pickW(r, ro, A_W, sc.name); if (as) tallyOf(save, comp, team, as.name)[1]++; }
     }

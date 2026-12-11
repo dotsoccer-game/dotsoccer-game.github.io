@@ -4016,8 +4016,8 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
           chasers[tm.ti] = best;
           // ゴールに向かうシュート・こぼれ球：守る側は2人目のDFも、ゴールラインの手前でコースに入って防ぎに行く（スライディングしてでも割らせない）
           chasers2[tm.ti] = -1;
-          const ownTo = (globalThis.__Kown ?? 1) && b.lastTeam === tm.ti && b.owner < 0 && (b.kind === 'shot' || b.kind === 'loose');   // 版929：味方（壁・DF）に当たってゴールへ向かう球も、守る（味方ボール扱いで放っておかない）
-          if ((b.lastTeam !== tm.ti || ownTo) && (b.kind === 'shot' || b.kind === 'loose')) {
+          const ownTo = (globalThis.__Kown ?? 1) && b.lastTeam === tm.ti && b.owner < 0 && (b.kind === 'shot' || b.kind === 'loose' || ((globalThis.__Kowp ?? 1) && b.kind === 'pass'));   /* 版1544：味方のバックパスが、そのままゴールの枠へ向かう時も（GKが見送って入っていた） */   // 版929：味方（壁・DF）に当たってゴールへ向かう球も、守る（味方ボール扱いで放っておかない）
+          if ((b.lastTeam !== tm.ti || ownTo) && (b.kind === 'shot' || b.kind === 'loose' || (ownTo && b.kind === 'pass'))) {
             const end = path[path.length - 1], gl0 = fx(tm.ti, 0), toGoal = fx(tm.ti, b.x) < (ownTo ? 30 : 14) && Math.abs(end[0] - gl0) < 1.2 && Math.abs(end[1] - GOAL_Y) < POST + 0.8;
             if (ownTo && !toGoal) { /* 自分たちの球でゴールへ向かっていなければ、今まで通り */ } else {
             if (toGoal) goalDanger[tm.ti] = path;
@@ -7911,7 +7911,7 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
       if (globalThis.__zDec) { const dG0 = hyp(L - fx(p.team, p.x), GOAL_Y - p.y); if (dG0 < 34) globalThis.__zDec.push(['L', pick.kind, dG0 < 16 ? 'near' : dG0 < 24 ? 'mid' : 'far', opts.some((o) => o.kind === 'shot') ? 'shotOpt' : 'noShot']); }
       if (globalThis.__pkDec && fx(p.team, p.x) > L - 16 && Math.abs(p.y - GOAL_Y) > 6 && Math.abs(p.y - GOAL_Y) < 20) globalThis.__pkDec.push(pick.kind + (pick.kind === 'pass' ? (pick.q && fx(p.team, pick.q.x) < fx(p.team, p.x) - 2 ? ':back' : ':fwd') + ((pick.q && pick.q.fRunK === 'm' && (pick.q.fRunT || 0) > S.t) ? ':M' : '') : '') + (opts.some((o) => o.q && o.q.fRunK === 'm' && (o.q.fRunT || 0) > S.t) ? '/有' : '/無'));
       if (globalThis.__strk && p.type === 'ストライカー' && p.position === 'FW' && dGoal < 18) globalThis.__strk.push(pick.kind === 'pass' ? 'pass' + (pick.through ? ':through' : '') + (pick.needle ? ':needle' : '') + (pick.kmPass ? ':km' : '') + (pick.mdPass ? ':md' : '') + (pick.skill ? ':' + pick.skill : '') + ':d' + Math.round(pick.danger || 0) + ':dq' + (pick.q ? Math.round(Math.hypot(L - fx(p.team, pick.q.x), GOAL_Y - pick.q.y)) : 0) + ':me' + Math.round(dGoal) + ':shw' + (opts.find((o) => o.kind === 'shot') ? (opts.find((o) => o.kind === 'shot').ww).toPrecision(2) : 'none') + ':pw' + (+pick.ww).toPrecision(2) + ':jw' + (S.t - (p.wonT ?? -9) < 0.7 ? 1 : 0) + ':sp' + (S.setPiece ? 1 : 0) : pick.kind);
-      if (p.uniq === 'zerog' && p.zgSharp && zgZone(p) && !S.setPiece && !S.restart && pick.kind !== 'shot' && zgGood(p) && R.next() < (globalThis.__Kzsf ?? 0)) { shoot(p); return; }   // 版1413：シャープカーブのエリアに入ったら、打てる時は打つ（シュートの選択肢がそもそも出ていない場面が多かった）
+      if (p.uniq === 'zerog' && p.zgSharp && zgZone(p) && !S.setPiece && !S.restart && pick.kind !== 'shot' && zgGood(p) && R.next() < (globalThis.__Kzsf ?? 0.35)) { shoot(p); return; }   /* 版1544：シャープカーブのエリアで、3〜4回に1回は迷わず打つ（シャープカーブが1試合2回→3〜4回。チームの得点はほぼ同じ） */   // 版1413：シャープカーブのエリアに入ったら、打てる時は打つ（シュートの選択肢がそもそも出ていない場面が多かった）
       if (pick.kind === 'shot') shoot(p);
       else if (pick.kind === 'pass') { S.spaceSpot = pick.space ? { q: pick.q.idx, x: pick.space[0], y: pick.space[1] } : null; if (pick.space && globalThis.__tacLog) globalThis.__tacLog.push(['space', +S.t.toFixed(1), p.team, p.idx, pick.q.idx]); S.hrWant = !!pick.needle; S.byWant = !!pick.byLong; S.uzWant = !!pick.uzLong || !!pick.aoLong || !!pick.aoSafe; S.mdWant = !!pick.mdPass; startPass(p, pick.q, pick.through, pick.chip, pick.skill); S.mdWant = false; S.hrWant = false; S.byWant = false; b.predD = pick.danger ?? -1; b.predLen = pick.d ?? -1; }
       else if (pick.kind === 'clear' && !p.gk && Math.abs(p.y - GOAL_Y) > 16 && near.d < 2.2 && R.next() < OUT_CLEAR * outK(p)) {
