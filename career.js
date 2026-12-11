@@ -809,7 +809,7 @@
   const rosterCache = new Map();
   function rosterOf(save, name) {
     if (name === save.team.name) return save.team.players.slice(0, 11).map((p) => ({ name: p.name, pos: p.position }));
-    if (!rosterCache.has(name)) { try { const t = opponentTeam(save, findTeam(save, name)); rosterCache.set(name, t.players.slice(0, 11).map((p) => ({ name: p.name, pos: p.position, atk: (p.kick || 50) * 0.45 + (p.technique || 50) * 0.35 + (p.dash || 50) * 0.2, uq: !!p.uniq }))); } catch (e) { rosterCache.set(name, []); } }
+    if (!rosterCache.has(name)) { try { const t = opponentTeam(save, findTeam(save, name)); rosterCache.set(name, t.players.slice(0, 11).map((p) => ({ name: p.name, pos: p.position, atk: (p.kick || 50) * 0.45 + (p.technique || 50) * 0.35 + (p.dash || 50) * 0.2, ast: (p.pass || 50) * 0.5 + (p.vision || 50) * 0.3 + (p.technique || 50) * 0.2, uq: p.uniq || '' }))); } catch (e) { rosterCache.set(name, []); } }
     return rosterCache.get(name);
   }
   function tallyOf(save, comp, team, player) {
@@ -820,7 +820,11 @@
   const G_W = { FW: 6, MF: 3, DF: 1, GK: 0 }, A_W = { FW: 3, MF: 5, DF: 2, GK: 0.2 };
   // 版1544：見ていない試合の得点者は、ポジションだけでなく、決める力（キック・テクニック・ダッシュ）と固有スキルで決める。チームのエースが点を集める（エース1人でチームの得点の3〜5割）
   const G_W2 = { FW: 8, MF: 2.5, DF: 0.6, GK: 0 };
-  const gw = (p) => p.atk == null ? (G_W[p.pos] ?? 1) : (G_W2[p.pos] ?? 0.6) * Math.pow(p.atk / 90, 8) * (p.uq && p.pos !== 'GK' ? 2 : 1);
+  // 版1545：世界屈指のエース（クリスティオ・ルナ）は、さらに点を集める。ルナはアシストも集める
+  const ACE_G = { rocket: 2.8, zerog: 2.8 }, ACE_A = { zerog: 4 };
+  const gw = (p) => p.atk == null ? (G_W[p.pos] ?? 1) : (G_W2[p.pos] ?? 0.6) * Math.pow(p.atk / 90, 8) * (p.uq && p.pos !== 'GK' ? 2 : 1) * (ACE_G[p.uq] || 1);
+  const A_W2 = { FW: 3, MF: 5, DF: 1.5, GK: 0.1 };
+  const aw = (p) => p.ast == null ? (A_W[p.pos] ?? 1) : (A_W2[p.pos] ?? 1) * Math.pow(p.ast / 90, 6) * (p.uq && p.pos !== 'GK' ? 1.5 : 1) * (ACE_A[p.uq] || 1);
   function pickW(r, list, W, not) { const c = list.filter((p) => p.name !== not), wf = typeof W === 'function' ? W : (p) => W[p.pos] ?? 1; const tot = c.reduce((a, p) => a + wf(p), 0); let u = r() * tot; for (const p of c) { u -= wf(p); if (u <= 0) return p; } return c[c.length - 1]; }
   function addGoals(save, comp, team, n, r) {
     if (!n) return;
@@ -828,7 +832,7 @@
     for (let k = 0; k < n; k++) {
       const sc = pickW(r, ro, gw); if (!sc) continue;
       tallyOf(save, comp, team, sc.name)[0]++;
-      if (r() < 0.7) { const as = pickW(r, ro, A_W, sc.name); if (as) tallyOf(save, comp, team, as.name)[1]++; }
+      if (r() < 0.7) { const as = pickW(r, ro, aw, sc.name); if (as) tallyOf(save, comp, team, as.name)[1]++; }
     }
   }
   // 自分の試合：本当に試合で決めた選手で数える（相手チームの得点も）
