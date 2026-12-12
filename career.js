@@ -773,7 +773,7 @@
       while (lg.round < lg.rounds.length && lg.weeks[lg.round] <= week) {
         const res = [];
         for (const [a, b] of lg.rounds[lg.round]) {
-          const A = lg.teams[a].name, B = lg.teams[b].name, pin = watchedOf(save, id, lg.round, a, b); let sc = quickScore(r, lvlOf(save, A), lvlOf(save, B));
+          const A = lg.teams[a].name, B = lg.teams[b].name, pin = watchedOf(save, id, lg.round, a, b); let sc = quickScore(r, lvlOf(save, A), lvlOf(save, B), atkOf(save, A), atkOf(save, B));
           if (pin) { sc = pin.s.slice(); pinGoals(save, id, A, B, pin); } else { addGoals(save, id, A, sc[0], r); addGoals(save, id, B, sc[1], r); }
           record(lg, a, b, sc[0], sc[1]); res.push({ a, b, s: sc, w: pin ? 1 : 0 });
         }
@@ -821,7 +821,7 @@
   // 版1544：見ていない試合の得点者は、ポジションだけでなく、決める力（キック・テクニック・ダッシュ）と固有スキルで決める。チームのエースが点を集める（エース1人でチームの得点の3〜5割）
   const G_W2 = { FW: 8, MF: 2.5, DF: 0.6, GK: 0 };
   // 版1545：世界屈指のエース（クリスティオ・ルナ）は、さらに点を集める。ルナはアシストも集める
-  const ACE_G = { rocket: 2.8, zerog: 2.8 }, ACE_A = { zerog: 4 };
+  const ACE_G = { rocket: 2.8, zerog: 2.8, batigol: 1.8 }, ACE_A = { zerog: 4 };   // 版1546：ハーラントも、チームの点をほとんど自分で決める
   const gw = (p) => p.atk == null ? (G_W[p.pos] ?? 1) : (G_W2[p.pos] ?? 0.6) * Math.pow(p.atk / 90, 8) * (p.uq && p.pos !== 'GK' ? 2 : 1) * (ACE_G[p.uq] || 1);
   const A_W2 = { FW: 3, MF: 5, DF: 1.5, GK: 0.1 };
   const aw = (p) => p.ast == null ? (A_W[p.pos] ?? 1) : (A_W2[p.pos] ?? 1) * Math.pow(p.ast / 90, 6) * (p.uq && p.pos !== 'GK' ? 1.5 : 1) * (ACE_A[p.uq] || 1);
@@ -883,10 +883,14 @@
     if (ga > gb) { A.W++; B.L++; A.Pts += 3; } else if (ga < gb) { B.W++; A.L++; B.Pts += 3; } else { A.D++; B.D++; A.Pts++; B.Pts++; }
   }
   // 自分以外の試合：チームの強さから点数を決める（すぐに終わる）
-  function quickScore(r, la, lb) {
+  // 版1546：攻撃型のチーム（点を取るが、取られもする）。[自分の得点に足す, 相手の得点に足す]
+  const ATK_X = { buenosaires: [0.35, 0.12] };
+  const atkOf = (save, name) => { if (!save || name === (save.team && save.team.name)) return null; const t = findTeam(save, name); return (t && ATK_X[t.id]) || null; };
+  function quickScore(r, la, lb, xa, xb) {
     const pois = (m) => { let k = 0, p = Math.exp(-m), s = p, u = r(); while (u > s && k < 9) { k++; p *= m / k; s += p; } return k; };
     const d = (la - lb) / 6;   // 版773：実際の試合（能力差5で8割勝つ）に近い差の出方に（前は /12 で差が出にくかった）
-    return [pois(clamp(1.3 + d * 0.9, 0.2, 5)), pois(clamp(1.3 - d * 0.9, 0.2, 5))];
+    const ea = (xa ? xa[0] : 0) + (xb ? xb[1] : 0), eb = (xb ? xb[0] : 0) + (xa ? xa[1] : 0);
+    return [pois(clamp(1.3 + d * 0.9 + ea, 0.2, 5)), pois(clamp(1.3 - d * 0.9 + eb, 0.2, 5))];
   }
   // トーナメント：引き分けはPK戦（メンタル＝強さで少しだけ有利）
   function koWinner(r, la, lb, s) { if (s[0] !== s[1]) return s[0] > s[1] ? 0 : 1; return r() < 0.5 + (la - lb) * 0.01 ? 0 : 1; }
@@ -951,7 +955,7 @@
     for (const [a, b] of lg.rounds[lg.round]) {
       let s;
       if (a === me || b === me) s = a === me ? myScore : [myScore[1], myScore[0]];
-      else { s = quickScore(r, lvlOf(save, lg.teams[a].name), lvlOf(save, lg.teams[b].name)); const pin = watchedOf(save, lg.id, lg.round, a, b); if (pin) { s = pin.s.slice(); pinGoals(save, lg.id, lg.teams[a].name, lg.teams[b].name, pin); } else gl.push([a, b, s]); }
+      else { s = quickScore(r, lvlOf(save, lg.teams[a].name), lvlOf(save, lg.teams[b].name), atkOf(save, lg.teams[a].name), atkOf(save, lg.teams[b].name)); const pin = watchedOf(save, lg.id, lg.round, a, b); if (pin) { s = pin.s.slice(); pinGoals(save, lg.id, lg.teams[a].name, lg.teams[b].name, pin); } else gl.push([a, b, s]); }
       record(lg, a, b, s[0], s[1]); res.push({ a, b, s });
     }
     for (const [a, b, s] of gl) { addGoals(save, lg.id, lg.teams[a].name, s[0], r); addGoals(save, lg.id, lg.teams[b].name, s[1], r); }   // 版1513：得点者は、全部の試合の点数を決めてから（前は途中で乱数を使って、ハーフタイムの途中経過・優勝の判定と、本当の結果がずれていた）
@@ -965,7 +969,7 @@
     const me = meIdx(save), tmp = { rs: save.rs }, r = rng(tmp), out = [];
     for (const [a, b] of lg.rounds[lg.round]) {
       if (a === me || b === me) { out.push({ a, b, me: true }); continue; }
-      let s = quickScore(r, lvlOf(save, lg.teams[a].name), lvlOf(save, lg.teams[b].name));
+      let s = quickScore(r, lvlOf(save, lg.teams[a].name), lvlOf(save, lg.teams[b].name), atkOf(save, lg.teams[a].name), atkOf(save, lg.teams[b].name));
       const pin = watchedOf(save, lg.id, lg.round, a, b); if (pin) s = pin.s.slice();
       let h = 0x9e3779b9 ^ (lg.round * 131 + a * 17 + b * 7); const hr = () => { h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0; return (h % 1000) / 1000; };
       // それぞれのゴールが入った分（前半 1〜45分／後半 46〜90分）
@@ -998,7 +1002,7 @@
   function simLeague(save, id, r) {
     const names = save.world.leagues[id].map((t) => t.name);
     const lg = { teams: names.map((name) => ({ name, stats: newStats() })) };
-    for (const rd of makeSchedule(names.length)) for (const [a, b] of rd) { const s = quickScore(r, lvlOf(save, names[a]), lvlOf(save, names[b])); record(lg, a, b, s[0], s[1]); }
+    for (const rd of makeSchedule(names.length)) for (const [a, b] of rd) { const s = quickScore(r, lvlOf(save, names[a]), lvlOf(save, names[b]), atkOf(save, names[a]), atkOf(save, names[b])); record(lg, a, b, s[0], s[1]); }
     return lg.teams.sort((x, y) => y.stats.Pts - x.stats.Pts || (y.stats.GF - y.stats.GA) - (x.stats.GF - x.stats.GA)).map((t) => t.name);
   }
 
@@ -1173,7 +1177,7 @@
     const m = fx.m, s = m.a === save.team.name ? myScore : [myScore[1], myScore[0]];
     if (so && myScore[0] === myScore[1] && so.score) m.pk = m.a === save.team.name ? so.score.slice() : [so.score[1], so.score[0]];   // 版1535：PK戦の点も残す（成績で見られるように）
     settlePost(save, m, s, so && myScore[0] === myScore[1] ? (so.win ? save.team.name : (m.a === save.team.name ? m.b : m.a)) : null);
-    for (const m2 of postMatchesAt(save, m.week)) if (m2 !== m && m2.a !== save.team.name && m2.b !== save.team.name) { const s2 = quickScore(rng(save), lvlOf(save, m2.a), lvlOf(save, m2.b)); settlePost(save, m2, s2); }   // 版1018：自分の試合が終わったら、同じ週のほかの昇格・入れ替え戦の結果もすぐ出す
+    for (const m2 of postMatchesAt(save, m.week)) if (m2 !== m && m2.a !== save.team.name && m2.b !== save.team.name) { const s2 = quickScore(rng(save), lvlOf(save, m2.a), lvlOf(save, m2.b), atkOf(save, m2.a), atkOf(save, m2.b)); settlePost(save, m2, s2); }   // 版1018：自分の試合が終わったら、同じ週のほかの昇格・入れ替え戦の結果もすぐ出す
     if (m.ko) { out.win = m.w === save.team.name; out.pk = myScore[0] === myScore[1]; if (out.pk && so) out.pkScore = so.score.slice(); if (out.win) out.prize = addPrize(save, m.comp, m.label === '決勝' ? 20 : 10); if (out.win && m.label === '決勝') out.champion = true; }
     else if (win) out.prize = addPrize(save, m.comp, 10);
     return out;
@@ -1337,7 +1341,7 @@
       if (wasIn && !cupIn(save.cup, save.team.name)) out.push('cupOut');
     }
     if (w === LEAGUE_TO && !save.post) setupPost(save);
-    for (const m of postMatchesAt(save, w)) { const s = quickScore(rng(save), lvlOf(save, m.a), lvlOf(save, m.b)); settlePost(save, m, s); }
+    for (const m of postMatchesAt(save, w)) { const s = quickScore(rng(save), lvlOf(save, m.a), lvlOf(save, m.b), atkOf(save, m.a), atkOf(save, m.b)); settlePost(save, m, s); }
     return out;
   }
 
@@ -1358,7 +1362,7 @@
   // シーズン終了（2月4週のあと）：昇格・降格して、次のシーズンを作る
   function endSeason(save) {
     if (!save.post) setupPost(save);
-    for (const m of save.post.matches) if (!m.done && m.a && m.b) settlePost(save, m, quickScore(rng(save), lvlOf(save, m.a), lvlOf(save, m.b)));
+    for (const m of save.post.matches) if (!m.done && m.a && m.b) settlePost(save, m, quickScore(rng(save), lvlOf(save, m.a), lvlOf(save, m.b), atkOf(save, m.a), atkOf(save, m.b)));
     const r = rng(save), W = save.world.leagues, fin = save.post.fin, me = save.team.name;
     const pos = fin[myLgId(save)].indexOf(me) + 1, fromId = myLgId(save);
     // 全チームの所属（自分も含む名前のリスト）
