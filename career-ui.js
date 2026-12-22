@@ -16,6 +16,7 @@
   /* 版1313：ドリームリーグの招待は、まずは決まったアカウント（引き継ぎコードで見分ける。コードそのものはファイルに書かず、ハッシュだけ）にだけ届く */
   const DREAM_KEYS = ['83491354dd4ee205ac8d67929d4cea4b184f9d33d120c963573a76df8b5dd3bf'];
   async function dreamGateCheck() {
+    if (globalThis.__dreamAll ?? true) { C.setDreamGate(true); return true; }   // 版1547：アジアチャレンジリーグの招待は、全員に届く（D1で優勝したら）
     let ok = false;
     try { const c = String((save && save.cloudCode) || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); if (c && crypto && crypto.subtle) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(c)); ok = DREAM_KEYS.includes([...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('')); } } catch (_) {}
     C.setDreamGate(ok); return ok;

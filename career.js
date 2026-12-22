@@ -2153,7 +2153,7 @@
     return { season: save.season, decided: !!d, go: !!(d && d.go), teams: (save.world.leagues.asia || []).map((t) => t.name) };   // 版1486：招待はアジアチャレンジリーグから
   }
   /* 招待は、まずは決まったアカウントだけ（DREAM_GATE。画面の側で決める）。一度招待が届いたセーブは、そのあともずっと届く */
-  let DREAM_GATE = false;
+  let DREAM_GATE = true;   // 版1547：全員に開いた
   const setDreamGate = (v) => { DREAM_GATE = !!v; };
   const dreamKnown = (save) => !!(save && save.dreamSeen);
   const dreamGo = (save) => !!(save.dream && save.dream.season === save.season && save.dream.go);
