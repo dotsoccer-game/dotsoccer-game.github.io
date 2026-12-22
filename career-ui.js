@@ -3736,13 +3736,16 @@
   }
 
   // ---- D1観戦：次の節のD1の試合を見る（見た試合の結果は、そのまま順位に入る）----
+  // 版1550：アジアチャレンジリーグ・ワールドリーグにいる間は、そのリーグの試合を観戦する
+  const WATCH_NM = { d1: ['D1', 'D1リーグ'], asia: ['アジア', 'アジアチャレンジリーグ'], dream: ['ワールド', 'ワールドリーグ'] };
+  const watchNm = () => WATCH_NM[C.watchLgId(save)] || WATCH_NM.d1;
   function watchHTML() {
-    const R = C.d1Round(save);
-    if (!R) return `<div class="std-body"><div class="std-h"><span>D1観戦</span></div><p class="std-soon">今シーズンのD1の試合は、すべて終わりました。</p></div>`;
+    const R = C.d1Round(save), [wS, wL] = watchNm();
+    if (!R) return `<div class="std-body"><div class="std-h"><span>${wS}観戦</span></div><p class="std-soon">今シーズンの${wL}の試合は、すべて終わりました。</p></div>`;
     const k = cal(R.week), sh = (n) => { const t = C.findTeam(save, n); return esc((t && t.short) || n); };
     const row = (f, i) => `<div class="wt-row"><span class="wt-t">${sh(f.A)}<img src="${emblemURL(f.A, 48)}" alt=""></span>${f.done ? `<b class="wt-s">${f.done.s[0]} − ${f.done.s[1]}</b>` : '<b class="wt-vs">VS</b>'}<span class="wt-t r"><img src="${emblemURL(f.B, 48)}" alt="">${sh(f.B)}</span>${f.done ? '<em class="wt-dn">観戦済み</em>' : `<button class="wt-go" data-watch="${i}">観戦する</button>`}</div>`;
     const last = R.last.length ? `<div class="wt-h2">前の節の結果</div>${R.last.map((x) => `<div class="wt-row past"><span class="wt-t">${sh(x.A)}<img src="${emblemURL(x.A, 48)}" alt=""></span><b class="wt-s">${x.s[0]} − ${x.s[1]}</b><span class="wt-t r"><img src="${emblemURL(x.B, 48)}" alt="">${sh(x.B)}</span>${x.w ? '<em class="wt-dn">観戦</em>' : '<em></em>'}</div>`).join('')}` : '';
-    return `<div class="std-body"><div class="std-h"><span>D1観戦</span><em>第${R.round + 1}節　${k.m}月${k.w}週</em></div><div class="wt"><p class="wt-note">D1リーグの次の節の試合を、試合の画面で観戦できます。観戦した試合の結果は、そのまま記録に残ります。</p>${R.list.map(row).join('')}${last}</div></div>`;
+    return `<div class="std-body"><div class="std-h"><span>${wS}観戦</span><em>第${R.round + 1}節　${k.m}月${k.w}週</em></div><div class="wt"><p class="wt-note">${wL}の次の節の試合を、試合の画面で観戦できます。観戦した試合の結果は、そのまま記録に残ります。</p>${R.list.map(row).join('')}${last}</div></div>`;
   }
   function watchD1(i, el) {
     const R = C.d1Round(save), f = R && R.list[i]; if (!f || f.done) return;
@@ -3752,7 +3755,7 @@
     A().startWith(ta, tb, seed, shA, shB, (score) => {
       C.pinWatch(save, R.id, R.round, f.a, f.b, score, (A().match || {}).events || []); store();
       open(); openAssoc({ tab: 'watch' });
-    }, { confirmQuit: () => coachAsk('観戦をやめますか？'), onQuit: () => { open(); openAssoc({ tab: 'watch' }); }, venue: 4, kits: C.kitsPair(save, f.A, f.B), watch: true, noIntro: true, comp: 'D1観戦', label: `第${R.round + 1}節`, homeName: f.A, awayName: f.B, embH: emblemURL(f.A, 48), embA: emblemURL(f.B, 48), grade: (q, k, tm) => { const tp = ((tm ? tb : ta) || {}).players || [], pl = tp.find((x) => x.name === q.name && x.number === q.number) || tp.find((x) => x.name === q.name); if (pl && pl.bg && pl.bg[k]) return pl.bg[k]; return C.rankInfo(C.toPts((q.params || q)[k])).g; } });   // 版629：クラブ画面と同じ、素の能力ランクを表示
+    }, { confirmQuit: () => coachAsk('観戦をやめますか？'), onQuit: () => { open(); openAssoc({ tab: 'watch' }); }, venue: 4, kits: C.kitsPair(save, f.A, f.B), watch: true, noIntro: true, comp: watchNm()[0] + '観戦', label: `第${R.round + 1}節`, homeName: f.A, awayName: f.B, embH: emblemURL(f.A, 48), embA: emblemURL(f.B, 48), grade: (q, k, tm) => { const tp = ((tm ? tb : ta) || {}).players || [], pl = tp.find((x) => x.name === q.name && x.number === q.number) || tp.find((x) => x.name === q.name); if (pl && pl.bg && pl.bg[k]) return pl.bg[k]; return C.rankInfo(C.toPts((q.params || q)[k])).g; } });   // 版629：クラブ画面と同じ、素の能力ランクを表示
   }
   // ================= サッカー協会（本家の N.LEAGUE の画面）：試合日程・成績・監督成績・移籍情報 =================
   const LG_ORDER = ['dream', 'asia', 'd1', 'd2', 'd3', 'regE1', 'regW1', 'regE2', 'regW2'];
@@ -3795,7 +3798,7 @@
       const S = assocState, myLg = save.league.id;
       const names = save.league.teams.map((t) => t.name);
       const head = `<div class="std-top">${lgIconsHTML()}<div class="std-logo"><b>D.LEAGUE</b><small>Professional Football League</small></div><div class="std-embs">${names.map((n) => `<img src="${emblemURL(n, 48)}" alt="" title="${esc(n)}">`).join('')}</div><button class="std-back" title="もどる"><i class="bk-ico" aria-hidden="true"></i></button></div>
-        <div class="std-tabs">${[['sched', '試合日程'], ['stats', '成績'], ['mgr', '監督成績'], ['watch', 'D1観戦']].map(([k, l]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+        <div class="std-tabs">${[['sched', '試合日程'], ['stats', '成績'], ['mgr', '監督成績'], ['watch', watchNm()[0] + '観戦']].map(([k, l]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
       let body = '';
       if (S.tab === 'sched') body = schedHTML();
       else if (S.tab === 'stats') body = S.sub ? statSubHTML(S.sub) : statMenuHTML(myLg);
