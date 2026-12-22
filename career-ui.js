@@ -3753,7 +3753,9 @@
     const shA = (C.findTeam(save, f.A) || {}).short || f.A, shB = (C.findTeam(save, f.B) || {}).short || f.B, seed = 1 + Math.floor(Math.random() * 999999);
     el.hidden = true; assocState = null; cancelAnimationFrame(raf);
     A().startWith(ta, tb, seed, shA, shB, (score) => {
-      C.pinWatch(save, R.id, R.round, f.a, f.b, score, (A().match || {}).events || []); store();
+      const mt9 = A().match || {}, D9 = window.DotSoccer, hT9 = mt9.halfTime || 225, mins9 = [[], []];   // 版1552：点が入った時間（前半は45分まで、後半は46〜90分）
+      for (const e of (mt9.events || [])) if (e.type === 'goal' && (e.team === 0 || e.team === 1)) { const m9 = Math.ceil((D9 && D9.gameSec ? D9.gameSec(mt9, e.t) : e.t * 12) / 60); mins9[e.team].push(e.t < hT9 ? Math.max(1, Math.min(45, m9)) : Math.max(46, Math.min(90, m9))); }
+      C.pinWatch(save, R.id, R.round, f.a, f.b, score, mt9.events || [], mins9); store();
       open(); openAssoc({ tab: 'watch' });
     }, { confirmQuit: () => coachAsk('観戦をやめますか？'), onQuit: () => { open(); openAssoc({ tab: 'watch' }); }, venue: 4, kits: C.kitsPair(save, f.A, f.B), watch: true, noIntro: true, comp: watchNm()[0] + '観戦', label: `第${R.round + 1}節`, homeName: f.A, awayName: f.B, embH: emblemURL(f.A, 48), embA: emblemURL(f.B, 48), grade: (q, k, tm) => { const tp = ((tm ? tb : ta) || {}).players || [], pl = tp.find((x) => x.name === q.name && x.number === q.number) || tp.find((x) => x.name === q.name); if (pl && pl.bg && pl.bg[k]) return pl.bg[k]; return C.rankInfo(C.toPts((q.params || q)[k])).g; } });   // 版629：クラブ画面と同じ、素の能力ランクを表示
   }

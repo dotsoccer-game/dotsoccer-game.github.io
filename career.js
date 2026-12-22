@@ -796,10 +796,11 @@
     const list = lg.rounds[lg.round].filter(([a, b]) => a !== me && b !== me).map(([a, b]) => ({ a, b, A: lg.teams[a].name, B: lg.teams[b].name, done: watchedOf(save, id, lg.round, a, b) }));
     return { id, round: lg.round, week: lg.weeks[lg.round], list, last: (lg.results[lg.round - 1] || []).filter((x) => x.a !== me && x.b !== me).map((x) => ({ A: lg.teams[x.a].name, B: lg.teams[x.b].name, s: x.s, w: x.w })) };
   }
-  function pinWatch(save, id, round, a, b, score, events) {
+  function pinWatch(save, id, round, a, b, score, events, mins) {
     save.watched = save.watched || {};
     for (const k of Object.keys(save.watched)) if (!k.startsWith(save.season + '|')) delete save.watched[k];   // 前のシーズンの分は消す
     save.watched[watchKey(save, id, round, a, b)] = { s: score.slice(), goals: (events || []).filter((e) => e.type === 'goal' && e.player !== 'オウンゴール').map((e) => [e.team, e.player, e.assist || ''].slice(0, e.assist ? 3 : 2)) };
+    if (mins && mins.length === 2) save.watched[watchKey(save, id, round, a, b)].mins = mins.map((l) => l.slice());   // 版1552：観戦した試合で、それぞれの点が入った時間（途中経過に使う）
   }
   // 古いセーブ：今の週までの試合をまとめて進めておく
   function ensureOthers(save) {
@@ -975,7 +976,8 @@
       const pin = watchedOf(save, lg.id, lg.round, a, b); if (pin) s = pin.s.slice();
       let h = 0x9e3779b9 ^ (lg.round * 131 + a * 17 + b * 7); const hr = () => { h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0; return (h % 1000) / 1000; };
       // それぞれのゴールが入った分（前半 1〜45分／後半 46〜90分）
-      const mins = [[], []]; for (let k = 0; k < 2; k++) for (let g = 0; g < s[k]; g++) mins[k].push(hr() < 0.47 ? 1 + Math.floor(hr() * 45) : 46 + Math.floor(hr() * 45));
+      const mins = pin && pin.mins && pin.mins[0].length === s[0] && pin.mins[1].length === s[1] ? pin.mins.map((l) => l.slice()) : [[], []];   // 版1552：観戦した試合は、本当に点が入った時間で
+      if (!(pin && pin.mins && pin.mins[0].length === s[0] && pin.mins[1].length === s[1])) for (let k = 0; k < 2; k++) for (let g = 0; g < s[k]; g++) mins[k].push(hr() < 0.47 ? 1 + Math.floor(hr() * 45) : 46 + Math.floor(hr() * 45));
       const half = mins.map((l) => l.filter((m) => m <= 45).length);
       out.push({ a, b, s, half, mins });
     }
