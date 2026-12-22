@@ -233,7 +233,7 @@
   //  hair＝試合のドット絵の髪の色（その選手だけの鮮やかな色。ほかの選手とかぶらない）、skin＝顔を入れ替えた選手のドット絵の肌（顔の絵に合わせる）
   //  p.uniq＝キー、p.uniqLv＝強さ（1＝ふつう、2＝凸で強化：出やすさ・効果・続く時間が上がる）
   //  dur＝効果が続く時間（秒）、cd＝次に出せるまでの間（秒）、ch＝条件がそろった時に出る確率
-  const UCD_MUL = { lastmin: 0.35, trivela: 0.4 };   // 版1530：固有スキルごとの「次に出るまでの間隔」の倍率（小さいほどよく出る）
+  const UCD_MUL = { lastmin: 0.22, trivela: 0.22 };   /* 版1551：マドリードをもう少し強く（ギロチンスライド・トリベーラがもっと出る） */   // 版1530：固有スキルごとの「次に出るまでの間隔」の倍率（小さいほどよく出る）
   const UNIQ = {
     guren:      { sw: 'シュートを打つとき', se: 'シュートの威力と精度が大きく上がり、GKが反応しにくくなる', st: '発動の間隔が短くなる', name: '紅蓮の牙', chip: ['#c8141e', '#ffd23a', '#ffe45a'],       who: 'かとう',   face: 'tokyo_9', hair: '#ff1e1e',     type: 'ストライカー',       when: 'シュート・ヘディングシュートをするとき（PK・直接FKは除く）', what: 'シュートの威力と精度が大きく上がり、GKが反応しにくくなる。シュートが赤い風をまとう。ほかのシュート技と同時に出せる（足で打つシュートだけ。ヘディングには効かない）', dur: 1.2, cd: 14, cd2: 3, ch: 1 },   // 覚醒（凸）：ほぼ毎回のシュートで出る
     tsukikage:  { sw: 'ボールを持った味方が近くにいるとき', se: 'DFラインの裏へ一瞬で抜け出し、オフサイドにならないスルーパスを受ける', st: '抜け出した後も速いまま', name: '月影の抜け出し', chip: ['#141c46', '#b8c8ff', '#e8eeff'], who: 'にしの',   face: 'sendai_9', hair: '#9db4ff',    type: 'アタッカー',         when: 'ボールを持った味方が近くにいるとき', what: 'DFラインの裏へ一瞬で抜け出し、オフサイドにかからない完璧なタイミングでスルーパスが届く。受けた後の速さは0.4秒（凸で1.5秒）', dur: 4, cd: 7, ch: 1 },
@@ -3515,7 +3515,7 @@
         if (q.uniq === 'croqueta' && !p.gk && pxf > L / 2 - 5 && danger < 1.3) v += globalThis.__Kcqv2 ?? 1.6;
         if (q.uniq === 'trivela' && !(q.uCd > S.t) && !p.gk && pxf > L / 2 - 30 && pxf < L - 22 && danger < 1.3) v += globalThis.__Ktvrv ?? 0;   // 版1530：トリベーラの持ち主へボールを集める（前を向けそうな所で）
         if (q.uniq === 'doublenine' && q.bzMode === 'f9' && !p.gk && pxf > L / 2 - 20 && pxf < L - 20 && danger < 1.2) v += globalThis.__Kbzv ?? 2.6;
-        if (q.uniq === 'doublenine' && q.dt >= 2 && !p.gk && pxf > L - 28 && Math.abs(py - GOAL_Y) < 18 && danger < 1.6) v += globalThis.__Kbzbx ?? 3.6;   // 版1394：ゴール前のベンゼールへ（ダイレクトフィニッシュ）   // 版1390：下りてきた偽9番のベンゼールに当てる   // 版1390：相手陣では、イニエストに預ける（そこから崩す）
+        if (q.uniq === 'doublenine' && q.dt >= 2 && !p.gk && pxf > L - 28 && Math.abs(py - GOAL_Y) < 18 && danger < 1.6) v += globalThis.__Kbzbx ?? 4.6;   /* 版1551：ゴール前のベンゼールへ、もっと集める。決める力も上げた */   // 版1394：ゴール前のベンゼールへ（ダイレクトフィニッシュ）   // 版1390：下りてきた偽9番のベンゼールに当てる   // 版1390：相手陣では、イニエストに預ける（そこから崩す）
         if (q.uniq === 'captain' && q.dt >= 3 && !p.gk && fx(p.team, q.x) > L - 14 && Math.abs(q.y - GOAL_Y) < 9 && Math.abs(p.y - GOAL_Y) > 12 && fx(p.team, p.x) > L - 38) v += (S.t * CLOCK_SCALE / 60 >= 70 ? 6 : 3) * (globalThis.__Kcph ?? 1);   /* 版1364：70分以降は、どんどんジェラルディの頭へ */   /* 版1362：レイトヘッダー：サイドから、ゴール前へ飛び込んだジェラルディへ */
         if (q.uniq === 'captain' && q.dt >= 1 && !p.gk && fx(p.team, q.x) > L - 37 && fx(p.team, q.x) < L - 16 && Math.abs(q.y - GOAL_Y) < 17 && danger < 1.5 && nearestOpp(q, q.x, q.y).d > 1.6) v += globalThis.__Kcpv ?? 5;   /* 版1359：エリア手前のジェラルディへ落とす */
         if (q.uniq === 'angel' && !p.gk && fx(p.team, q.x) > L / 2 && fx(p.team, q.x) < L - 8 && Math.abs(q.y - GOAL_Y) > 8 && danger < 1.5 && nearestOpp(q, q.x, q.y).d > 2.2) v += globalThis.__Kanv ?? 4;   /* 版1359：サイドで空いているビィマリアに、ボールを預ける（1対1を作らせる） */
@@ -5319,9 +5319,9 @@ if (icR && p._ct < 99) score -= 0.2;   // 版838
         { if (opt.pk) { const tg2 = opps(p).find((q) => q.gk && q.uniq === 'titan' && !q.off); if (tg2) menF *= globalThis.__Kttpk ?? 1.35; }   // 版1322：タイタンプレッシャー：PKでも、少し威圧が効く
         if (!opt.pk && (p.bzAst || 0) > S.t) menF *= globalThis.__Kbza ?? 0.55;
         if (!opt.pk && p.cqWin === S.t) menF *= globalThis.__Kcqwm ?? 0.4;   // 版1388：アシストキング
-        if (!opt.pk && p.uniq === 'doublenine' && d < 25) menF *= globalThis.__Kbzfin ?? 0.6;
+        if (!opt.pk && p.uniq === 'doublenine' && d < 25) menF *= globalThis.__Kbzfin ?? 0.42;
         if (!opt.pk && (p.bzDF === S.t || p.lwOT === S.t)) menF *= globalThis.__Kdfm ?? 0.45;   // 版1411：ダイレクトフィニッシュ・ワンタッチゴールは、止めずに打っても枠の隅へ正確に（枠を外す・GKの正面が多かった）   // 版1396：ベンゼールは、もともと決定力が高い
-        if (!opt.pk && p.uniq === 'doublenine') { const st9 = p.bzMode === 'st'; if (p.dt >= 3 && d < 20) menF *= st9 ? (globalThis.__Kbzc ?? 0.25) : 0.55; if (p.bzDF === S.t) menF *= st9 ? (globalThis.__Kbzdm ?? 0.12) : 0.3; }   // 版1393：ストライカーの技は偽9番でも出る。ストライカーの時はほぼ決まる   // クラッチショット・ダイレクトフィニッシュ
+        if (!opt.pk && p.uniq === 'doublenine') { const st9 = p.bzMode === 'st'; if (p.dt >= 3 && d < 20) menF *= st9 ? (globalThis.__Kbzc ?? 0.15) : 0.55; if (p.bzDF === S.t) menF *= st9 ? (globalThis.__Kbzdm ?? 0.07) : 0.3; }   // 版1393：ストライカーの技は偽9番でも出る。ストライカーの時はほぼ決まる   // クラッチショット・ダイレクトフィニッシュ
         const tg = !opt.pk && !opt.empty && d < (S.fkDirect ? 40 : (globalThis.__Kttd ?? 30)) ? opps(p).find((q) => q.gk && q.uniq === 'titan' && !q.off && q.dt >= 1) : null; if (tg && (ttOn(tg, p) || S.fkDirect)) { ttM = (1 + (globalThis.__Kttn ?? 3.0) * uP(tg)) * (tg.dt >= 3 && opt.one ? (globalThis.__Ktt1 ?? 1.6) : 1); menF *= ttM;   /* 版1320：シュートを乱すのは1凸から。3凸：1対1でも決めきれない */ if (opt.calm) opt = { ...opt, calm: false }; } }   // 版1315：タイタンプレッシャー：威圧されて、ゴール前のシュートが乱れる（1対1でも落ち着けない）
         ang += menF * ((globalThis.__Ksh2 ?? 1) ? Math.max(0.3, 1.7 - p.kick / 70) : Math.max(0.3, 2.1 - p.kick / 55)) *   /* 版963：下のリーグのシュートが枠に飛ばなさすぎた（地域2部で枠内32%） */ (1 - DOM[p.team] * 0.72) * R.gauss() * (opt.calm ? 0.3 + (1 - p.mental / 100) * 0.6 : 1) * (opt.pk ? 0.03 + (1 - p.mental / 100) * 0.03 : 0.065 + d * 0.0032 - p.kick * 0.0004 + pressure * 0.05 + fatigueK * 0.04);
         // 版932：能力の差がプレーに出る（設計24章）：シュート。キックが低いほど、向きも高さも大きくぶれる（上手い選手は今のまま）
